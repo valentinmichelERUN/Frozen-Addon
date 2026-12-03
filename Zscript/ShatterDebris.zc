@@ -57,6 +57,37 @@ class FzA_DebrisHandler : EventHandler
 		return frandom[FzADebris](0.0, 1.0) < keep;
 	}
 
+	// Nuages de givre (FreezeCloud, FreezeCloud3 : classes dérivées de
+	// SlowingCloud). Chaque impact d'arme cryo en lance des dizaines
+	// (FreezeCloudSpawner = 16 nuages), d'où un plafond global à part.
+	int liveClouds;
+
+	static int CloudSoftCap(int amount)
+	{
+		if (amount <= 0) return 40;
+		if (amount >= 2) return 200;
+		return 80;
+	}
+
+	static int CloudHardCap(int amount)
+	{
+		if (amount <= 0) return 80;
+		if (amount >= 2) return 400;
+		return 160;
+	}
+
+	bool KeepNewCloud()
+	{
+		int amount = CFzA_DebrisAmount;
+		int soft = CloudSoftCap(amount);
+		int hard = CloudHardCap(amount);
+
+		if (liveClouds >= hard) return false;
+		if (liveClouds <= soft) return true;
+		double keep = double(hard - liveClouds) / double(hard - soft);
+		return frandom[FzADebris](0.0, 1.0) < keep;
+	}
+
 	static FzA_DebrisHandler Get()
 	{
 		return FzA_DebrisHandler(EventHandler.Find("FzA_DebrisHandler"));
