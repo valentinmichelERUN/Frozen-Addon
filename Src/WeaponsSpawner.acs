@@ -81,7 +81,7 @@ Script "BDDisableBFGSPAWNERNew" (VOID)
     {
         SetActorState(0, spawnType[bd_BFGSpawner - 1]);
     }
-	else if (bd_PlasmaSpawner == 5)
+	else if (bd_BFGSpawner == 5)
     {
         int roll2 = Random(0, 255); // Generate a number between 0 and 255
 

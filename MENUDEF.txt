@@ -162,7 +162,7 @@ Title "Frozen Addon Gameplay Options"
   StaticText "------------------------------------------- Scientist ---------------------------------------------------"
   Option "Scientist Spawning", "CFzA_ScientistOption", "YesNo"
   Option "Scientist Rewards", "CFzA_RewardOption", "RewardOptionValue"
-  Slider "Reward Rate", "CFzA_RewardRate", 0, 6, 1 , 0
+  Slider "Reward Rate", "CFzA_RewardRate", 1, 6, 1 , 0
   Option "Inventory items", "CFzA_InventoryItems", "InventoryOption"
   StaticText " "
   StaticText "------------------------------------------- Monsters ----------------------------------------------------"

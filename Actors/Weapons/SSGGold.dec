@@ -50,9 +50,9 @@ ACTOR SSGGold : SSG
 	
 	SelectFromOtherShell:
 		TNT1 A 0 A_Giveinventory("GoSpecial",1)
-		TNT1 A 0 A_TakeInventory("SSG", 1,AAPTR_PLAYER1)
-		TNT1 A 0 A_TakeInventory("SSGPyro", 1,AAPTR_PLAYER1)
-		TNT1 A 0 A_TakeInventory("SSGCryo", 1,AAPTR_PLAYER1)
+		TNT1 A 0 A_TakeInventory("SSG", 1)
+		TNT1 A 0 A_TakeInventory("SSGPyro", 1)
+		TNT1 A 0 A_TakeInventory("SSGCryo", 1)
 		TNT1 A 0 A_GiveInventory("TokenCleaner")
 		TNT1 A 0 A_SetCrosshair( CallACS("GetCrosshair", 1) )
 		TNT1 AAAAAAAA 0 A_Raise

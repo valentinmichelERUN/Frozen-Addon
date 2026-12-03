@@ -16,7 +16,9 @@ int CFzA_DisableCryotron;
 
 script "RewardRate" (void)
 {
-	CFzA_RewardRate = Random (1, GetCVar("CFzA_RewardRate"));
+	int maxRate = GetCVar("CFzA_RewardRate");
+	if (maxRate < 1) maxRate = 1;
+	CFzA_RewardRate = Random (1, maxRate);
 	//CFzA_RewardRate = GetCVar("CFzA_RewardRate");
 	GiveInventory("RewardToken", CFzA_RewardRate);
 	delay(1);
@@ -206,6 +208,7 @@ Script "CheckScientist2" (VOID)
 	static str spawntype[4] = {"Standard", "StandardNoCryoASG", "NoAltAmmo", "NoWeaponAmmo" };
     delay(1);
 
+    if (CFzA_RewardOption < 0 || CFzA_RewardOption > 3) CFzA_RewardOption = 0;
     SetActorState(0, spawnType[CFzA_RewardOption]);
 }
 
@@ -215,6 +218,7 @@ Script "CheckScientist2" (VOID)
 	static str spawntype[2] = {"RewardLottery2", "InventoryItems" };
 	delay(1);
 
+    if (CFzA_InventoryItems < 0 || CFzA_InventoryItems > 1) CFzA_InventoryItems = 1;
     SetActorState(0, spawnType[CFzA_InventoryItems]);
  }
 
@@ -225,5 +229,6 @@ Script "CheckScientist2" (VOID)
 	static str spawntype[2] = {"Spawn2", "InventorySupply" };
 	delay(1);
 
+    if (CFzA_InventoryItems < 0 || CFzA_InventoryItems > 1) CFzA_InventoryItems = 1;
     SetActorState(0, spawnType[CFzA_InventoryItems]);
  }
