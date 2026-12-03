@@ -57,10 +57,27 @@ class FzA_DebrisHandler : EventHandler
 		return frandom[FzADebris](0.0, 1.0) < keep;
 	}
 
-	// Nuages de givre (FreezeCloud, FreezeCloud3 : classes dérivées de
-	// SlowingCloud). Chaque impact d'arme cryo en lance des dizaines
-	// (FreezeCloudSpawner = 16 nuages), d'où un plafond global à part.
+	// Nuages de givre (toutes les classes dérivées de FzA_CappedCloud :
+	// SlowingCloud -> FreezeCloud, FreezeCloud3/4/5, FreezeCloudSmall ; et
+	// BaronFreezeCloud). Chaque impact cryo en lançait des dizaines
+	// (un FreezeCloudSpawner = 16 nuages), d'où un plafond global à part.
 	int liveClouds;
+
+	// Nombre de boucles d'un générateur de nuages (4 nuages par boucle pour
+	// FreezeCloudSpawner) selon le réglage : 1/4, 1/2 ou tout.
+	static int CloudSpawnerLoops(int fullLoops)
+	{
+		int amount = CFzA_DebrisAmount;
+		int loops = fullLoops;
+		if (amount <= 0) loops = fullLoops / 4;
+		else if (amount == 1) loops = fullLoops / 2;
+		return max(1, loops);
+	}
+
+	bool CloudCapReached()
+	{
+		return liveClouds >= CloudHardCap(CFzA_DebrisAmount);
+	}
 
 	static int CloudSoftCap(int amount)
 	{
@@ -139,5 +156,77 @@ class FzA_ShatterDebris : Actor
 		vel = (0, 0, 0);
 		bNoGravity = true;
 		bNoInteraction = true;
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Nuage de givre plafonné et allégé.
+//  - plafond global (KeepNewCloud) ;
+//  - un nuage immobile (cas des FreezeCloudSpawner : vitesse nulle) passe en
+//    +NOINTERACTION : plus de calcul de déplacement ni de liaison aux
+//    secteurs. Immobile, il ne touchait de toute façon jamais rien
+//    (SpecialMissileHit n'est appelé que quand le projectile bouge) ; ses
+//    A_Explode (dégâts de zone) fonctionnent toujours.
+// ---------------------------------------------------------------------------
+class FzA_CappedCloud : Actor
+{
+	bool fzaCounted;
+
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		let h = FzA_DebrisHandler.Get();
+		if (h != null)
+		{
+			if (!h.KeepNewCloud())
+			{
+				Destroy();
+				return;
+			}
+			h.liveClouds++;
+			fzaCounted = true;
+		}
+
+		if (vel.LengthSquared() < 0.0001)
+		{
+			bNoGravity = true;
+			bNoInteraction = true;
+		}
+	}
+
+	override void OnDestroy()
+	{
+		if (fzaCounted)
+		{
+			fzaCounted = false;
+			let h = FzA_DebrisHandler.Get();
+			if (h != null && h.liveClouds > 0) h.liveClouds--;
+		}
+		Super.OnDestroy();
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Base des générateurs de nuages (FreezeCloudSpawner & co, en DECORATE).
+// Remplace le compteur d'inventaire FreezeSpawnerCheck : le nombre de boucles
+// suit le réglage, et le générateur s'arrête dès que le plafond est atteint.
+// ---------------------------------------------------------------------------
+class FzA_CloudSpawnerBase : Actor
+{
+	int fzaLoops;
+
+	// À appeler en début de boucle : saute vers "done" quand c'est fini.
+	action state A_FzA_CloudSpawnerCheck(int fullLoops, statelabel done)
+	{
+		let h = FzA_DebrisHandler.Get();
+		if (h != null && h.CloudCapReached()) return ResolveState(done);
+		if (invoker.fzaLoops >= FzA_DebrisHandler.CloudSpawnerLoops(fullLoops)) return ResolveState(done);
+		return null;
+	}
+
+	// À appeler en fin de boucle.
+	action void A_FzA_CloudSpawnerLoop()
+	{
+		invoker.fzaLoops++;
 	}
 }

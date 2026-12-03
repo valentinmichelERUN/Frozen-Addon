@@ -402,7 +402,7 @@ States
 }
 
 
-ACTOR FreezeCloudSpawnerLong
+ACTOR FreezeCloudSpawnerLong : FzA_CloudSpawnerBase
 	{
 	+NOGRAVITY
 	Height 0
@@ -411,9 +411,9 @@ ACTOR FreezeCloudSpawnerLong
 	States
 	{
 		Spawn:
-		TNT1 A 0 A_JumpIfInventory("FreezeSpawnerCheck",10,"cloudend")
+		TNT1 A 0 A_FzA_CloudSpawnerCheck(10, "cloudend") // nombre de boucles selon l'option, arrêt au plafond
 		TNT1 AAAAAA 2 A_SpawnItemEx("FreezeCloud",	frandom(-50,50),frandom(-50,50),frandom(0,40),		0,0,0)
-		TNT1 A 0 A_GiveInventory("FreezeSpawnerCheck",1)
+		TNT1 A 0 A_FzA_CloudSpawnerLoop
 		Loop
 
 		cloudend:
@@ -422,7 +422,7 @@ ACTOR FreezeCloudSpawnerLong
 	}
 }
 
-ACTOR FreezeCloudSpawner
+ACTOR FreezeCloudSpawner : FzA_CloudSpawnerBase
 	{
 	+NOGRAVITY
 	Height 0
@@ -431,9 +431,9 @@ ACTOR FreezeCloudSpawner
 	States
 	{
 		Spawn:
-		TNT1 A 0 A_JumpIfInventory("FreezeSpawnerCheck",4,"cloudend")
+		TNT1 A 0 A_FzA_CloudSpawnerCheck(4, "cloudend") // nombre de boucles selon l'option, arrêt au plafond
 		TNT1 AAAA 2 A_SpawnItemEx("FreezeCloud",	frandom(-50,50),frandom(-50,50),frandom(0,40),		0,0,0)
-		TNT1 A 0 A_GiveInventory("FreezeSpawnerCheck",1)
+		TNT1 A 0 A_FzA_CloudSpawnerLoop
 		Loop
 
 		cloudend:
@@ -442,7 +442,7 @@ ACTOR FreezeCloudSpawner
 	}
 }
 
-ACTOR FreezeCloudSpawnerShort
+ACTOR FreezeCloudSpawnerShort : FzA_CloudSpawnerBase
 {
 	+NOGRAVITY
 	Height 0
@@ -451,9 +451,9 @@ ACTOR FreezeCloudSpawnerShort
 	States
 	{
 		Spawn:
-		TNT1 A 0 A_JumpIfInventory("FreezeSpawnerCheck",2,"cloudend")
+		TNT1 A 0 A_FzA_CloudSpawnerCheck(2, "cloudend") // nombre de boucles selon l'option, arrêt au plafond
 		TNT1 AAAA 2 A_SpawnItemEx("FreezeCloud",	frandom(-50,50),frandom(-50,50),frandom(0,40),		0,0,0)
-		TNT1 A 0 A_GiveInventory("FreezeSpawnerCheck",1)
+		TNT1 A 0 A_FzA_CloudSpawnerLoop
 		Loop
 
 		cloudend:
@@ -462,7 +462,7 @@ ACTOR FreezeCloudSpawnerShort
 	}
 }
 					
-ACTOR BaronFreezeCloudSpawner
+ACTOR BaronFreezeCloudSpawner : FzA_CloudSpawnerBase
 {
 	+NOGRAVITY
 	Height 0
@@ -471,9 +471,9 @@ ACTOR BaronFreezeCloudSpawner
 	States
 	{
 		Spawn:
-		TNT1 A 0 A_JumpIfInventory("FreezeSpawnerCheck",2,"cloudend")
+		TNT1 A 0 A_FzA_CloudSpawnerCheck(2, "cloudend") // nombre de boucles selon l'option, arrêt au plafond
 		TNT1 AA 2 A_SpawnItemEx("BaronFreezeCloud",	frandom(-50,50),frandom(-50,50),frandom(0,40),		0,0,-0.5)
-		TNT1 A 0 A_GiveInventory("FreezeSpawnerCheck",1)
+		TNT1 A 0 A_FzA_CloudSpawnerLoop
 		Loop
 
 		cloudend:
@@ -547,7 +547,7 @@ ACTOR FreezeCloud : SlowingCloud
 
 }
 
-ACTOR BaronFreezeCloud //: FreezeCloud
+ACTOR BaronFreezeCloud : FzA_CappedCloud //: FreezeCloud
 {
 	//Translation "0:255=%[0.0,0.0,0.0]:[0.5,0.8,1.0]"
 	+BLOODLESSIMPACT
