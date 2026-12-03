@@ -171,11 +171,19 @@ Title "Frozen Addon Gameplay Options"
   Option "Frost Baron Spawning", "CFzA_DisableFrostBaron", "DisableFrostBaronValue"
   Option "Cryotron Spawning", "CFzA_DisableCryotron", "DisableCryotronValue"
   Option "Monsters stay frozen", "CFzA_StayFrozen", "YesNo"
+  Option "Shatter debris amount", "CFzA_DebrisAmount", "DebrisAmountValue"
   StaticText " "
   StaticText "------------------------------------------- Weapons ----------------------------------------------------"
   Option "Disable alternative shells spawning", "CFzA_DisableAltShells", "YesNo"
   StaticText " "
   Command "-Apply All Changes-", "Pukename ServerCVars_CFzA"
+}
+
+OptionValue "DebrisAmountValue"
+{
+	0, "Low"
+	1, "Medium"
+	2, "High"
 }
 
 OptionValue "InventoryOption"

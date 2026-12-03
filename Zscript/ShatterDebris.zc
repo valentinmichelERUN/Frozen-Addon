@@ -1,0 +1,112 @@
+// ---------------------------------------------------------------------------
+// Frozen Addon - allègement des débris d'éclatement (glace / viande gelée)
+//
+// Tous les débris de glace (XIceChunk1/2/3 remplacés, XIceChunkAdd1,
+// FrozenMeat*, FrozenGreenMeat*, IceChunk remplacé) héritent de
+// FzA_ShatterDebris. À la naissance, chaque débris décide s'il reste :
+//   - selon la CVar CFzA_DebrisAmount (0 = faible, 1 = moyenne, 2 = élevée)
+//   - selon le nombre de débris déjà présents (plafond global)
+// Une fois posé au sol, un débris passe en +NOINTERACTION (plus aucune
+// physique) puis disparaît en fondu au bout d'une durée courte.
+// ---------------------------------------------------------------------------
+
+class FzA_DebrisHandler : EventHandler
+{
+	int liveDebris;
+
+	// Proportion de débris conservés selon le réglage.
+	// ~100 débris par éclatement d'origine -> ~25 / ~50 / ~100.
+	static double KeepRatio(int amount)
+	{
+		if (amount <= 0) return 0.25;
+		if (amount >= 2) return 1.0;
+		return 0.5;
+	}
+
+	// Plafond global : en dessous de "soft", rien ne change ; entre "soft" et
+	// "hard", la proportion conservée baisse linéairement ; au-delà de "hard",
+	// plus aucun nouveau débris.
+	static int SoftCap(int amount)
+	{
+		if (amount <= 0) return 60;
+		if (amount >= 2) return 300;
+		return 150;
+	}
+
+	static int HardCap(int amount)
+	{
+		if (amount <= 0) return 150;
+		if (amount >= 2) return 600;
+		return 350;
+	}
+
+	bool KeepNewDebris()
+	{
+		int amount = CFzA_DebrisAmount;
+		int soft = SoftCap(amount);
+		int hard = HardCap(amount);
+
+		if (liveDebris >= hard) return false;
+
+		double keep = KeepRatio(amount);
+		if (liveDebris > soft)
+		{
+			keep *= double(hard - liveDebris) / double(hard - soft);
+		}
+		if (keep >= 1.0) return true;
+		return frandom[FzADebris](0.0, 1.0) < keep;
+	}
+
+	static FzA_DebrisHandler Get()
+	{
+		return FzA_DebrisHandler(EventHandler.Find("FzA_DebrisHandler"));
+	}
+}
+
+class FzA_ShatterDebris : Actor
+{
+	bool fzaCounted;
+
+	Default
+	{
+		+NOBLOCKMAP
+		+THRUACTORS
+		+NOTRIGGER
+	}
+
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+
+		let h = FzA_DebrisHandler.Get();
+		if (h == null) return;
+
+		if (!h.KeepNewDebris())
+		{
+			Destroy();
+			return;
+		}
+		h.liveDebris++;
+		fzaCounted = true;
+	}
+
+	override void OnDestroy()
+	{
+		if (fzaCounted)
+		{
+			fzaCounted = false;
+			let h = FzA_DebrisHandler.Get();
+			if (h != null && h.liveDebris > 0) h.liveDebris--;
+		}
+		Super.OnDestroy();
+	}
+
+	// À appeler en entrant dans l'état Death (débris posé) :
+	// le débris ne bouge plus, il n'a donc plus besoin d'aucune physique.
+	action void A_FzA_DebrisRest()
+	{
+		vel = (0, 0, 0);
+		bNoGravity = true;
+		bNoInteraction = true;
+	}
+}
