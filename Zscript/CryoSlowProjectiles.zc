@@ -233,7 +233,7 @@ Class CryoWind : Actor
 	}
 }
 
-Class SnowParticle : Actor
+Class NewSnowParticle : Actor
 {
 	default
 	{
