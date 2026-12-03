@@ -14,7 +14,7 @@ class BloodSampleEvent : EventHandler
   override void WorldThingDamaged(WorldEvent e)
   {
 	Actor spawnee;
-  	if (e.thing && e.thing.bSolid && e.thing.bIsMonster && e.thing.target && e.thing.target.player && e.thing.health <= 0)
+  	if (e.thing && e.thing.bSolid && e.thing.bIsMonster && e.DamageSource && e.DamageSource.player && e.thing.health <= 0)
 			{
 		if (e.thing.FindInventory("ScientistHere") && e.thing.SpawnHealth() >= 300)
 				{	

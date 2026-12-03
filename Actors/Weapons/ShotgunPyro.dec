@@ -95,9 +95,9 @@ ACTOR ShotgunPyro : Shot_gun
 
 	SelectFromOtherShell:
 		TNT1 A 0 A_Giveinventory("GoSpecial",1)
-		TNT1 A 0 A_TakeInventory("ShotgunGold", 1,AAPTR_PLAYER1)
-		TNT1 A 0 A_TakeInventory("ShotgunCryo", 1,AAPTR_PLAYER1)
-		TNT1 A 0 A_TakeInventory("Shot_gun", 1,AAPTR_PLAYER1)
+		TNT1 A 0 A_TakeInventory("ShotgunGold", 1)
+		TNT1 A 0 A_TakeInventory("ShotgunCryo", 1)
+		TNT1 A 0 A_TakeInventory("Shot_gun", 1)
 		TNT1 A 0 A_GiveInventory("TokenCleaner")
 		TNT1 A 0 A_SetCrosshair( CallACS("GetCrosshair", 1) )
 		TNT1 AAAAAAAA 0 A_Raise

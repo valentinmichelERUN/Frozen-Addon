@@ -38,7 +38,7 @@ ACTOR GRocket_Launcher : BrutalWeapon
 	SelectFromNormal:
 		TNT1 A 0 A_Giveinventory("GoSpecial",1)
 		TNT1 A 0 A_GiveInventory("TokenCleaner")
-		MISG A 0 A_TakeInventory("Rocket_Launcher", 1, AAPTR_PLAYER1)
+		MISG A 0 A_TakeInventory("Rocket_Launcher", 1)
 		TNT1 A 0 A_SetCrosshair( CallACS("GetCrosshair", 1) )
 		TNT1 AAAAAAAA 0 A_Raise
 		M1SS A 0 A_Takeinventory("SwitchRockets",1)
