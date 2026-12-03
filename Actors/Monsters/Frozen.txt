@@ -3864,7 +3864,11 @@ States
 ///				  Ice particles			       			   ///
 ///														   ///
 //////////////////////////////////////////////////////////////
-ACTOR NewXIceChunk1 replaces XIceChunk1
+// Les débris héritent de FzA_ShatterDebris (Zscript/ShatterDebris.zc) :
+// quantité réglable (CVar CFzA_DebrisAmount), plafond global, et plus
+// aucune physique (+NOINTERACTION) une fois posés. Durée de vie au sol
+// raccourcie (~1,5 s puis fondu) au lieu de ~6 s.
+ACTOR NewXIceChunk1 : FzA_ShatterDebris replaces XIceChunk1
 {
     Radius 4
     Height 4
@@ -3879,11 +3883,11 @@ ACTOR NewXIceChunk1 replaces XIceChunk1
 	-DONTSPLASH
 	+THRUGHOST
 	+THRUACTORS
+	+NOTRIGGER
 	+DOOMBOUNCE
 	Alpha 0.6
 	RenderStyle "Translucent"
 	BounceFactor 0.4
-	Mass 1
     States
     {
     Spawn:
@@ -3891,9 +3895,10 @@ ACTOR NewXIceChunk1 replaces XIceChunk1
         ICH1 ABCD 3
         Loop
     Death:
-        ICH1 B 100
-		ICH1 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB 1 A_FadeOut(0.01)
-		Stop
+        ICH1 B 45 A_FzA_DebrisRest
+    Fade:
+		ICH1 B 2 A_FadeOut(0.06)
+		Loop
     }
 }
 
@@ -3907,9 +3912,10 @@ ACTOR NewIceChunk2 : NewXIceChunk1 replaces XIceChunk2
         ICH2 ABCD 3
         Loop
     Death:
-        ICH2 D 100
-		ICH2 DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD 1 A_FadeOut(0.01)
-		Stop
+        ICH2 D 45 A_FzA_DebrisRest
+    Fade:
+		ICH2 D 2 A_FadeOut(0.06)
+		Loop
     }
 }
 
@@ -3927,9 +3933,10 @@ Speed 6
         ICH3 ABCD 3
         Loop
     Death:
-        ICH3 D 100
-		ICH3 DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD 1 A_FadeOut(0.01)
-		Stop
+        ICH3 D 45 A_FzA_DebrisRest
+    Fade:
+		ICH3 D 2 A_FadeOut(0.06)
+		Loop
     }
 }
 ACTOR XIceChunkAdd1 : NewXIceChunk1 
@@ -3943,9 +3950,10 @@ States
         ICH1 ABCD 3
         Loop
     Death:
-        ICH1 B 20
-		ICH1 BBBBBBBBBBBBBBBBBBBBBBBBBBBB 1 A_FadeOut(0.1)
-		Stop
+        ICH1 B 20 A_FzA_DebrisRest
+    Fade:
+		ICH1 B 1 A_FadeOut(0.1)
+		Loop
     }
 }
 
@@ -3960,9 +3968,10 @@ Actor FrozenMeat1 : NewXIceChunk1
 			FZM1 ABCD 3
 			Loop
 		Death:
-			FZM1 D 100
-			FZM1 DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD 1 A_FadeOut(0.01)
-			Stop
+			FZM1 D 45 A_FzA_DebrisRest
+		Fade:
+			FZM1 D 2 A_FadeOut(0.06)
+			Loop
 	}
 }
 Actor FrozenMeat2 : FrozenMeat1
@@ -3974,9 +3983,10 @@ Actor FrozenMeat2 : FrozenMeat1
 			FZM2 ABCD 3
 			Loop
 		Death:
-			FZM2 D 100
-			FZM2 DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD 1 A_FadeOut(0.01)
-			Stop
+			FZM2 D 45 A_FzA_DebrisRest
+		Fade:
+			FZM2 D 2 A_FadeOut(0.06)
+			Loop
 	}
 }
 Actor FrozenGreenMeat1 : FrozenMeat1
@@ -3988,9 +3998,10 @@ Actor FrozenGreenMeat1 : FrozenMeat1
 			FZG1 ABCD 3
 			Loop
 		Death:
-			FZG1 D 100
-			FZG1 DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD 1 A_FadeOut(0.01)
-			Stop
+			FZG1 D 45 A_FzA_DebrisRest
+		Fade:
+			FZG1 D 2 A_FadeOut(0.06)
+			Loop
 	}
 }
 Actor FrozenGreenMeat2 : FrozenMeat1
@@ -4002,20 +4013,20 @@ Actor FrozenGreenMeat2 : FrozenMeat1
 			FZG2 ABCD 3
 			Loop
 		Death:
-			FZG2 D 100
-			FZG2 DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD 1 A_FadeOut(0.01)
-			Stop
+			FZG2 D 45 A_FzA_DebrisRest
+		Fade:
+			FZG2 D 2 A_FadeOut(0.06)
+			Loop
 	}
 }
 
-ACTOR NewIceChunk replaces IceChunk
+ACTOR NewIceChunk : FzA_ShatterDebris replaces IceChunk
 {
    Radius 4
     Height 4
     Speed 8
 	vspeed 1
     Scale 1.0
-	Mass 2
     +NOBLOCKMAP
 	+MISSILE
     +NOTELEPORT
@@ -4024,6 +4035,7 @@ ACTOR NewIceChunk replaces IceChunk
 	-DONTSPLASH
 	+THRUGHOST
 	+THRUACTORS
+	+NOTRIGGER
 	+DOOMBOUNCE
 	Alpha 0.6
 	RenderStyle "Translucent"
@@ -4037,9 +4049,10 @@ ACTOR NewIceChunk replaces IceChunk
         ICH1 ABCD 3
         Loop
     Death:
-        ICH1 B 100
-		ICH1 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB 1 A_FadeOut(0.01)
-		Stop
+        ICH1 B 45 A_FzA_DebrisRest
+    Fade:
+		ICH1 B 2 A_FadeOut(0.06)
+		Loop
     }
 }
 

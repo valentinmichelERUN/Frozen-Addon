@@ -8,3 +8,4 @@ server int  CFzA_RewardOption = 0;
 server int  CFzA_InventoryItems = 1;
 server int  CFzA_StayFrozen = 0;
 server int  CFzA_RewardRate = 3;
+server int  CFzA_DebrisAmount = 1;
