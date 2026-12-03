@@ -293,9 +293,37 @@ Class NewSnowParticle : Actor
 
 Class SlowingCloud : Actor
 {
+	bool fzaCounted;
+
 	default
 	{
 	Projectile;
+	}
+
+	// Plafond global du nombre de nuages de givre (voir ShatterDebris.zc)
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		let h = FzA_DebrisHandler.Get();
+		if (h == null) return;
+		if (!h.KeepNewCloud())
+		{
+			Destroy();
+			return;
+		}
+		h.liveClouds++;
+		fzaCounted = true;
+	}
+
+	override void OnDestroy()
+	{
+		if (fzaCounted)
+		{
+			fzaCounted = false;
+			let h = FzA_DebrisHandler.Get();
+			if (h != null && h.liveClouds > 0) h.liveClouds--;
+		}
+		Super.OnDestroy();
 	}
 	States
 	{
