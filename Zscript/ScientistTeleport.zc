@@ -1,0 +1,67 @@
+// "ScientistTeleport" : place le scientifique pres de son joueur (master)
+// sans le mettre dans un mur ni devant le joueur.
+// Lance depuis Scientist.dec (TeleportToPlayer) par :
+//   A_SpawnItemEx("CFzA_ScientistTeleport", 0, 0, 0, 0, 0, 0, 0, SXF_SETMASTER|SXF_NOCHECKPOSITION|SXF_ORIGINATOR)
+// Avant : A_Warp(AAPTR_MASTER, -30, -20, ..., WARPF_NOCHECKPOSITION), sans
+// aucun test : avec un mur derriere le joueur, il atterrissait dedans.
+class CFzA_ScientistTeleport : CFzA_Script
+{
+	// Angles par rapport au regard du joueur, par ordre de preference :
+	// derriere, derriere en biais, puis sur les cotes. Jamais devant.
+	static const double OFFSET_ANGLES[] = { 180, 150, 210, 125, 235, 95, 265 };
+	static const double OFFSET_DISTS[] = { 56, 80, 40, 110 };
+
+	override bool Run()
+	{
+		Actor sci = master;
+		if (!sci) return false;
+		Actor pl = sci.master;
+		if (!pl) return false;
+
+		for (int a = 0; a < 7; a++)
+		{
+			for (int d = 0; d < 4; d++)
+			{
+				if (TryPlace(sci, pl, pl.angle + OFFSET_ANGLES[a], OFFSET_DISTS[d]))
+					return false;
+			}
+		}
+
+		// Aucune place libre : sur le joueur. Le scientifique devient non
+		// solide juste apres (TeleportToPlayer) et s'ecarte en le suivant.
+		sci.SetOrigin(pl.pos, false);
+		sci.angle = pl.angle;
+		sci.vel = (0, 0, 0);
+		return false;
+	}
+
+	static bool TryPlace(Actor sci, Actor pl, double ang, double dist)
+	{
+		Vector2 xy = pl.pos.xy + AngleToVector(ang, dist);
+		Sector sec = level.PointInSector(xy);
+		if (!sec) return false;
+		double fz = sec.floorplane.ZatPoint(xy);
+		double cz = sec.ceilingplane.ZatPoint(xy);
+
+		// Assez de place en hauteur, et pas trop haut ou bas par rapport au
+		// joueur (il doit pouvoir le suivre a pied).
+		if (cz - fz < sci.height) return false;
+		if (abs(fz - pl.floorz) > sci.MaxStepHeight) return false;
+
+		Vector3 p = (xy.x, xy.y, fz);
+		if (!level.IsPointInLevel(p)) return false;
+
+		Vector3 oldPos = sci.pos;
+		sci.SetOrigin(p, false);
+		// Pas dans un mur ni dans un monstre, et visible depuis le joueur
+		// (pas derriere une cloison).
+		if (sci.TestMobjLocation() && pl.CheckSight(sci, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY))
+		{
+			sci.angle = pl.angle;
+			sci.vel = (0, 0, 0);
+			return true;
+		}
+		sci.SetOrigin(oldPos, false);
+		return false;
+	}
+}

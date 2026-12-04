@@ -6,4 +6,5 @@ version "4.12.0"
 #include "Zscript/ShatterDebris.zc"
 #include "Zscript/CoopHelpers.zc"
 #include "Zscript/AcsPort.zc"
+#include "Zscript/ScientistTeleport.zc"
 
