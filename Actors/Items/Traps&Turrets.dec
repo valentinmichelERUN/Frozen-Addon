@@ -155,7 +155,7 @@ Actor HologramBabe
 			B4BH FGH 2
 		Idle:
 			TNT1 A 0
-			TNT1 A 0 ACS_NamedExecuteAlways("HoloTID")
+			TNT1 A 0 Thing_ChangeTID(0, 666661)
 			B4BH ABCDEDCB 4 A_Warp(AAPTR_MASTER, 0, 0, 30)
 			TNT1 A 0 A_AlertMonsters(5000,AMF_TARGETEMITTER)
 			TNT1 A 0 A_LookEx(0,0,1700,0,165,"See")
@@ -163,7 +163,7 @@ Actor HologramBabe
 			Loop
 		See:
 			B4BH ABCDEDCB 4 A_Warp(AAPTR_MASTER, 0, 0, 30) 
-			TNT1 A 0 ACS_NamedExecuteAlways("HoloTID")
+			TNT1 A 0 Thing_ChangeTID(0, 666661)
 			B4BH AAAAA 0 A_Chase( "melee", "missile", CHF_DONTMOVE)
 			TNT1 A 0 A_AlertMonsters(5000,AMF_TARGETEMITTER)
 			TNT1 A 0 A_Warp(AAPTR_MASTER, 0, 0, 30)
@@ -207,7 +207,7 @@ Actor HologramBabe
 		Death.Ice:
 		Death.Freeze:
 		Death.Frost:
-			TNT1 A 0 ACS_NamedExecuteAlways("HoloTIDEnd")
+			TNT1 A 0 Thing_ChangeTID(666661, 0)
 			B4BH A 1 A_Stop
 			B4BH AAAABBBBCCCCDDDDEEEEDDDDCCCCBBBB 1 A_FadeOut(0.2,1)
 			Stop
@@ -223,7 +223,7 @@ Actor HoloTriggered : CustomInventory
 	States
 		{
 		Pickup:
-			TNT1 A 0 ACS_NamedExecuteAlways("HoloTarget")
+			TNT1 A 0 Thing_Hate(0, 666661, 4)
 			stop
 		}
 }

@@ -2,6 +2,7 @@
 
 ACTOR AmmoShellRandomizer : BDWeaponSpawner Replaces Shell
 {
+	var int user_cfza_roll; // random roll of the spawner (was done in ACS)
 	Inventory.PickupMessage "$BDGOTSHELLS"
 	Inventory.Pickupsound "SHELPK1"
 	Scale 0.9
@@ -11,8 +12,15 @@ ACTOR AmmoShellRandomizer : BDWeaponSpawner Replaces Shell
 	{
 	Spawn:
 		TNT1 A 0
-		TNT1 A 0 ACS_NamedExecuteAlways("CFzA_DisableAltShells", 0, 0, 0, 0)
-		TNT1 A 5
+		// Was ACS "CFzA_DisableAltShells"
+		TNT1 A 1
+		TNT1 A 0 A_SetUserVar("user_cfza_roll", random(0, 255))
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_DisableAltShells") == 0 && user_cfza_roll <= 24, "Cryo")
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_DisableAltShells") == 0 && user_cfza_roll <= 48, "Pyro")
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_DisableAltShells") == 0 && user_cfza_roll <= 72, "Gold")
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_DisableAltShells") == 0, "NormalSpawn")
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_DisableAltShells") == 1, "NormalSpawn")
+		TNT1 A 4
 		TNT1 A 0 A_Jump(24,"Cryo","Pyro","Gold")
 	NormalSpawn:
 		TNT1 A -1 A_SpawnItemEx ("AmmoShell",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION | SXF_TRANSFERAMBUSHFLAG ,0)
@@ -33,6 +41,7 @@ ACTOR AmmoShellRandomizer : BDWeaponSpawner Replaces Shell
 
 ACTOR AmmoShellBoxRandomizer : BDWeaponSpawner Replaces SHellBox
 {
+	var int user_cfza_roll; // random roll of the spawner (was done in ACS)
 
 	Inventory.PickupMessage "$BDGOTSHELLBOX"
 	Inventory.Pickupsound "SHELPK2"
@@ -43,8 +52,15 @@ ACTOR AmmoShellBoxRandomizer : BDWeaponSpawner Replaces SHellBox
 	{
 	Spawn:
 		TNT1 A 0
-		TNT1 A 0 ACS_NamedExecuteAlways("CFzA_DisableAltShells", 0, 0, 0, 0)
-		TNT1 A 5
+		// Was ACS "CFzA_DisableAltShells"
+		TNT1 A 1
+		TNT1 A 0 A_SetUserVar("user_cfza_roll", random(0, 255))
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_DisableAltShells") == 0 && user_cfza_roll <= 24, "Cryo")
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_DisableAltShells") == 0 && user_cfza_roll <= 48, "Pyro")
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_DisableAltShells") == 0 && user_cfza_roll <= 72, "Gold")
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_DisableAltShells") == 0, "NormalSpawn")
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_DisableAltShells") == 1, "NormalSpawn")
+		TNT1 A 4
 		TNT1 A 0 A_Jump(24,"Cryo","Pyro","Gold")
 	NormalSpawn:
 		TNT1 A -1 A_SpawnItemEx ("AmmoShellBox",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION | SXF_TRANSFERAMBUSHFLAG ,0)

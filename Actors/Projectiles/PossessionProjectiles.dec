@@ -73,57 +73,7 @@ ACTOR PossessionGhostRoutine : CustomInventory
 
 // Possession state indicators (the things that spawn on top of the possessed monster) ------------
 
-ACTOR PossessionWarperA
-{
-  RenderStyle "Add"
-  Scale 0.75
-  +ISMONSTER
-  +NOINTERACTION
-  Alpha 0.6
-  var int user_angle;
-  var int user_xoffset;
-  var int user_yoffset;
-  var int user_zoffset;
-
-  States
-  {
-  Spawn:
-    TNT1 A 0 NoDelay A_SetUserVar("user_xoffset", 32)
-  SetVars:
-    TNT1 A 0 A_SetUserVar("user_yoffset", 0)
-    TNT1 A 0 A_SetUserVar("user_zoffset", CallACS("Pos - Adjust height"))
-    TNT1 A 0 A_SetUserVar("user_angle", 0)
-  AnimInit:
-    TNT1 A 1 A_Warp(AAPTR_MASTER, user_xoffset, user_yoffset, user_zoffset, user_angle,
-                    WARPF_NOCHECKPOSITION|WARPF_INTERPOLATE|WARPF_ABSOLUTEANGLE)
-  AnimLoop:
-    POBL A 1 Bright A_Warp(AAPTR_MASTER, user_xoffset, user_yoffset, user_zoffset, user_angle,
-                           WARPF_NOCHECKPOSITION|WARPF_INTERPOLATE|WARPF_ABSOLUTEANGLE)
-    TNT1 A 0 A_SetUserVar("user_angle", user_angle + 8)
-    TNT1 A 0 A_SpawnItemEx("PossessionWarperTrail", 0, 0, 0, 0, 0, 0, 0,
-                           SXF_NOCHECKPOSITION|SXF_TRANSFERTRANSLATION)
-    TNT1 A 0 A_JumpIf(CallACS("Pos - Check possession state") == TRUE, "Destroy")
-    Loop
-  Destroy:
-    POBL A 1 Bright A_Warp(AAPTR_MASTER, user_xoffset, user_yoffset, user_zoffset, user_angle,
-                           WARPF_NOCHECKPOSITION|WARPF_INTERPOLATE|WARPF_ABSOLUTEANGLE)
-    TNT1 A 0 A_SetUserVar("user_angle", user_angle + 8)
-    TNT1 A 0 A_SpawnItemEx("PossessionWarperTrail", 0, 0, 0, 0, 0, 0, 0,
-                           SXF_NOCHECKPOSITION|SXF_TRANSFERTRANSLATION)
-    TNT1 A 0 A_FadeOut(0.02)
-    Loop
-  }
-}
-
-ACTOR PossessionWarperB : PossessionWarperA
-{
-  States
-  {
-  Spawn:
-    TNT1 A 0 NoDelay A_SetUserVar("user_xoffset", -32)
-    Goto SetVars
-  }
-}
+// PossessionWarperA / PossessionWarperB : now in Zscript/AcsPort.zc
 
 ACTOR PossessionWarperTrail
 {
@@ -141,15 +91,7 @@ ACTOR PossessionWarperTrail
 
 // Possession setup "scripts" ---------------------------------------------------------------------
 
-ACTOR PossessMonster : CustomInventory
-{
-  States
-  {
-  Pickup: // "Forces" the to-be-possessed monster to enter the Possession state
-    TNT1 A 0 ACS_NamedExecuteAlways("Pos - Execute Possession state")
-    Stop
-  }
-}
+// PossessMonster : now in Zscript/AcsPort.zc
 
 ACTOR UnSkullFly : CustomInventory
 {
