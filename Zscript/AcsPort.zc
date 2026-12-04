@@ -541,6 +541,8 @@ class CFzA_RemoveScientistAlly : CFzA_Script
 		{
 			if (playeringame[p] && players[p].mo) players[p].mo.TakeInventory("NumberOfAlliesScientist", 1);
 		}
+		// he is gone for good (reward given or dead): forget his element
+		CFzA_ScientistElement.Forget();
 		return false;
 	}
 }
