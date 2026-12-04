@@ -2,6 +2,7 @@
 
 actor NewChaingunSpawnerReplacer : BasicWeaponPickup Replaces Chaingun
 {
+	var int user_cfza_roll; // random roll of the spawner (was done in ACS)
 	//$Category Weapons
 	//$Sprite MGUNA0
 	//$Title "Tweakable chaingun spawner"
@@ -17,8 +18,17 @@ actor NewChaingunSpawnerReplacer : BasicWeaponPickup Replaces Chaingun
 		TNT1 A 0 A_JumpIf(args[0] == 2, "ForceSpawn2")
 		TNT1 A 0 A_JumpIf(args[0] == 3, "Spawn3")
 		TNT1 A 0 A_JumpIf(args[0] == 4, "Spawn4")
-		TNT1 A 0 ACS_NamedExecuteAlways("NewBDDisableMinigunSpawner", 0, 0, 0, 0)
-		TNT1 A 5
+		// Was ACS "NewBDDisableMinigunSpawner" (CVar bd_ChaingunSpawner)
+		TNT1 A 1
+		TNT1 A 0 A_SetUserVar("user_cfza_roll", random(0, 255))
+		TNT1 A 0 A_JumpIf(GetCVar("bd_ChaingunSpawner") == 0 && user_cfza_roll <= 64, "ForceSpawn2")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_ChaingunSpawner") == 0 && user_cfza_roll <= 192, "Spawn4")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_ChaingunSpawner") == 0, "Vanilla")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_ChaingunSpawner") == 1, "Vanilla")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_ChaingunSpawner") == 2, "ForceSpawn2")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_ChaingunSpawner") == 3, "Spawn3")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_ChaingunSpawner") == 4, "Spawn2")
+		TNT1 A 4
 		TNT1 A 0 A_Jump(64, "Spawn2")
 	Vanilla:
 	Spawn1:
@@ -55,6 +65,7 @@ actor NewChaingunSpawnerReplacer : BasicWeaponPickup Replaces Chaingun
 
 actor NewPlasmagunReplacer : BasicWeaponPickup Replaces PLasmaRifle
 {
+	var int user_cfza_roll; // random roll of the spawner (was done in ACS)
 	States
 	{
     Spawn:
@@ -62,8 +73,18 @@ actor NewPlasmagunReplacer : BasicWeaponPickup Replaces PLasmaRifle
 		TNT1 A 0 A_JumpIf(args[0] == 1, "Spawn1")
 		TNT1 A 0 A_JumpIf(args[0] == 2, "ForceSpawn2")
 		TNT1 A 0 A_JumpIf(args[0] == 3, "ForceSpawn3")
-		TNT1 A 0 ACS_NamedExecuteAlways("BDDisablePlasmaRifleSpawnerNew", 0, 0, 0, 0)
-		TNT1 A 5
+		// Was ACS "BDDisablePlasmaRifleSpawnerNew" (CVar bd_PlasmaSpawner)
+		TNT1 A 1
+		TNT1 A 0 A_SetUserVar("user_cfza_roll", random(0, 255))
+		TNT1 A 0 A_JumpIf(GetCVar("bd_PlasmaSpawner") == 0 && user_cfza_roll <= 48, "ForceSpawn2")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_PlasmaSpawner") == 0 && user_cfza_roll <= 64, "ForceSpawn3")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_PlasmaSpawner") == 0, "Vanilla")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_PlasmaSpawner") == 1, "Vanilla")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_PlasmaSpawner") == 2, "ForceSpawn2")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_PlasmaSpawner") == 3, "ForceSpawn3")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_PlasmaSpawner") == 4 && user_cfza_roll <= 48, "ForceSpawn2")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_PlasmaSpawner") == 4, "Vanilla")
+		TNT1 A 4
 		TNT1 A 0 A_Jump(128, "Spawn3")
 		TNT1 A 0 A_Jump(48, "Spawn2")
 	Vanilla:
@@ -90,6 +111,7 @@ actor NewPlasmagunReplacer : BasicWeaponPickup Replaces PLasmaRifle
 
 actor NewBFGReplacer : BasicWeaponPickup Replaces BFG9000
 {
+	var int user_cfza_roll; // random roll of the spawner (was done in ACS)
 	//$Category Weapons
 	//$Sprite TNT1A0
 	//$Title "Tweakable BFG spawner"
@@ -111,9 +133,22 @@ actor NewBFGReplacer : BasicWeaponPickup Replaces BFG9000
 		TNT1 A 0 Thing_ChangeTID(0,736)
 		TNT1 A 2
 		TNT1 A 0 A_JumpIfInventory("NaziVerificate1", 1, "MG42")
-		TNT1 A 0 ACS_NamedExecuteAlways("BDDisableBFGSPAWNERNew", 0, 0, 0, 0)
-		TNT1 A 0 ACS_NamedExecuteAlways("D64D2_Unmaker_Patch", 0, 0, 0, 0)
-		TNT1 A 3
+		TNT1 A 0 ACS_NamedExecuteAlways("D64D2_Unmaker_Patch", 0, 0, 0, 0) // Brutal Doom script
+		// Was ACS "BDDisableBFGSPAWNERNew" (CVar bd_BFGSpawner)
+		TNT1 A 1
+		TNT1 A 0 A_SetUserVar("user_cfza_roll", random(0, 255))
+		TNT1 A 0 A_JumpIf(GetCVar("bd_BFGSpawner") == 0 && user_cfza_roll <= 4, "Unmaker")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_BFGSpawner") == 0 && user_cfza_roll <= 48, "ForceSpawn2")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_BFGSpawner") == 0 && user_cfza_roll <= 96, "ForceSpawn3")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_BFGSpawner") == 0, "Vanilla")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_BFGSpawner") == 1, "Vanilla")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_BFGSpawner") == 2, "ForceSpawn2")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_BFGSpawner") == 3, "ForceSpawn3")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_BFGSpawner") == 4, "Unmaker")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_BFGSpawner") == 5 && user_cfza_roll <= 4, "Unmaker")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_BFGSpawner") == 5 && user_cfza_roll <= 48, "ForceSpawn2")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_BFGSpawner") == 5, "Vanilla")
+		TNT1 A 2
 		TNT1 A 0 A_Jump(48, "BFG10K")
 		TNT1 A 0 A_Jump(48, "CatsFreezer")
 		TNT1 A 0 A_Jump(4, "Unmaker")
@@ -121,8 +156,21 @@ actor NewBFGReplacer : BasicWeaponPickup Replaces BFG9000
 
 	IdontwantafuckingMG42:
 		TNT1 A 2
-		TNT1 A 0 ACS_NamedExecuteAlways("BDDisableBFGSPAWNERNew", 0, 0, 0, 0)
-		TNT1 A 3
+		// Was ACS "BDDisableBFGSPAWNERNew" (CVar bd_BFGSpawner)
+		TNT1 A 1
+		TNT1 A 0 A_SetUserVar("user_cfza_roll", random(0, 255))
+		TNT1 A 0 A_JumpIf(GetCVar("bd_BFGSpawner") == 0 && user_cfza_roll <= 4, "Unmaker")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_BFGSpawner") == 0 && user_cfza_roll <= 48, "ForceSpawn2")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_BFGSpawner") == 0 && user_cfza_roll <= 96, "ForceSpawn3")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_BFGSpawner") == 0, "Vanilla")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_BFGSpawner") == 1, "Vanilla")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_BFGSpawner") == 2, "ForceSpawn2")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_BFGSpawner") == 3, "ForceSpawn3")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_BFGSpawner") == 4, "Unmaker")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_BFGSpawner") == 5 && user_cfza_roll <= 4, "Unmaker")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_BFGSpawner") == 5 && user_cfza_roll <= 48, "ForceSpawn2")
+		TNT1 A 0 A_JumpIf(GetCVar("bd_BFGSpawner") == 5, "Vanilla")
+		TNT1 A 2
 		TNT1 A 0 A_Jump(48, "BFG10K")
 				TNT1 A 0 A_Jump(48, "CatsFreezer")
 		TNT1 A 0 A_Jump(4, "Unmaker")
@@ -561,7 +609,8 @@ ACTOR AmmoSuply2 : AmmoSuply  Replaces Backpack
 	{
 	Spawn:
 		BPAK A 0
-		TNT1 A 0 ACS_NamedExecuteAlways("InventoryItemsSupply", 0, 0, 0, 0)
+		// Was ACS "InventoryItemsSupply": inventory items unless CFzA_InventoryItems is 0
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_InventoryItems") != 0, "InventorySupply")
 	Spawn2:
 		TNT1 A 0 A_JumpIf(args[0] == 1, "BDV22Style")
 		BPAK A 0 ACS_NamedExecuteAlways("AmmoSupplyChecker", 0, 0, 0, 0)

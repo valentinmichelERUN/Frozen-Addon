@@ -100,7 +100,7 @@ ACTOR SnowCasterWeapon : BrutalWeapon
 		TNT1 A 0 A_PlaySound("DSPIPARM",5)
 	AltHold:
 		5NWW GGGGG 1 
-		TNT1 A 0 ACS_NamedExecuteAlways("SnowCasterOn",0,0,0,0)
+		TNT1 A 0 A_SpawnItemEx("CFzA_SnowCasterOn", 0, 0, 0, 0, 0, 0, 0, SXF_SETMASTER|SXF_NOCHECKPOSITION|SXF_ORIGINATOR)
 		TNT1 A 0 A_Refire
 		5NWW GFFEEE 1 
 		TNT1 A 0 A_TakeInventory("DevicePlaced", 1)
