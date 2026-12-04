@@ -10,7 +10,7 @@
 //	Following behavior code edited from luvquita's Kemonomimi Daisy Companion and BD Marines by Sergeant_Mark_IV
 //
 
-ACTOR Scientist : SwitchableDecoration
+ACTOR Scientist : CFzA_ScientistBase // ZScript (CoopHelpers.zc) : master = joueur suivi
 {
 
 	Game Doom
