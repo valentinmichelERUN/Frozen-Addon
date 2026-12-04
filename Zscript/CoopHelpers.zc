@@ -105,12 +105,15 @@ class CFzA_ScientistBase : SwitchableDecoration
 		CFzA_UpdateLeader();
 		// element of his shots for his whole life (ScientistElement.zc)
 		CFzA_ScientistElement.Assign(self);
+		// samples already given on the previous map (ScientistTravel.zc)
+		CFzA_ScientistTravel.Restore(self);
 	}
 
 	override void Die(Actor source, Actor inflictor, int dmgflags, Name MeansOfDeath)
 	{
 		// a scientist who comes back later rolls a new element
 		CFzA_ScientistElement.Forget();
+		CFzA_ScientistTravel.Forget();
 		Super.Die(source, inflictor, dmgflags, MeansOfDeath);
 	}
 
@@ -124,6 +127,10 @@ class CFzA_ScientistBase : SwitchableDecoration
 			// (players who join late, or respawn with a fresh inventory).
 			if ((level.maptime % 5) == 0 && CountInv("ScientistGaveQuest") > 0)
 				CFzA_Coop.GiveAll("QuestGiven", 1);
+
+			// Keep his samples on the players for the next map (every tic:
+			// a sample given just before the exit must not be lost)
+			CFzA_ScientistTravel.Sync(self);
 
 			// Replaces A_CheckProximity("playersdead", "PlayerPawn", ..., CPXF_DEADONLY):
 			// in coop, the corpse left by a respawned player made the scientist vanish.

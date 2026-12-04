@@ -18,20 +18,28 @@ class CFzA_ScientistTeleport : CFzA_Script
 		Actor pl = sci.master;
 		if (!pl) return false;
 
-		for (int a = 0; a < 7; a++)
-		{
-			for (int d = 0; d < 4; d++)
-			{
-				if (TryPlace(sci, pl, pl.angle + OFFSET_ANGLES[a], OFFSET_DISTS[d]))
-					return false;
-			}
-		}
+		if (PlaceNear(sci, pl)) return false;
 
 		// Aucune place libre : sur le joueur. Le scientifique devient non
 		// solide juste apres (TeleportToPlayer) et s'ecarte en le suivant.
 		sci.SetOrigin(pl.pos, false);
 		sci.angle = pl.angle;
 		sci.vel = (0, 0, 0);
+		return false;
+	}
+
+	// Cherche une place libre pres de 'pl' ; false si aucune (sci n'a pas bouge).
+	// Sert aussi a l'arrivee en debut de map (ScientistTravel.zc).
+	static bool PlaceNear(Actor sci, Actor pl)
+	{
+		for (int a = 0; a < 7; a++)
+		{
+			for (int d = 0; d < 4; d++)
+			{
+				if (TryPlace(sci, pl, pl.angle + OFFSET_ANGLES[a], OFFSET_DISTS[d]))
+					return true;
+			}
+		}
 		return false;
 	}
 

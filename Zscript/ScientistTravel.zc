@@ -1,0 +1,246 @@
+// =============================================================================
+// Scientifique : il suit les joueurs d'une map a l'autre.
+//
+// 1) Arrivee en debut de map (CFzA_PlayerScripts -> CFzA_ScientistTravel.TryBring)
+//    Avant : un "ScientistSpawner" etait pose a pos + (50, 50) de CHAQUE joueur
+//    ayant le jeton NumberOfAlliesScientist, puis attendait de VOIR un joueur
+//    (A_LookEx, 600 unites). Sur une map ou ce point tombait dans un mur ou
+//    derriere une cloison, il ne voyait jamais personne : pas de scientifique.
+//    En coop, un spawner par joueur pouvait aussi en faire apparaitre plusieurs.
+//    Maintenant : UN seul scientifique, pose a une place libre et visible pres
+//    d'un joueur vivant (meme recherche que CFzA_ScientistTeleport), avec
+//    l'effet de teleportation.
+//
+// 2) Echantillons deja donnes
+//    Quest1sample et ScientistGaveQuest sont dans l'inventaire du scientifique,
+//    qui est un NOUVEL acteur sur chaque map. On les recopie donc sur chaque
+//    joueur (CFzA_SciSamplesMemo / CFzA_SciQuestMemo), comme l'element (PR 22),
+//    et le nouveau scientifique les reprend. Efface quand il meurt ou part
+//    apres la recompense (CFzA_ScientistElement.Forget).
+// =============================================================================
+
+class CFzA_SciSamplesMemo : Inventory
+{
+	Default
+	{
+		Inventory.MaxAmount 10;      // = Quest1sample
+		Inventory.InterHubAmount 10; // sinon ramene a 1 au changement de map
+		+INVENTORY.UNDROPPABLE
+		+INVENTORY.UNTOSSABLE
+	}
+}
+
+class CFzA_SciQuestMemo : Inventory
+{
+	Default
+	{
+		Inventory.MaxAmount 1;
+		Inventory.InterHubAmount 1;
+		+INVENTORY.UNDROPPABLE
+		+INVENTORY.UNTOSSABLE
+	}
+}
+
+class CFzA_ScientistTravel play
+{
+	// ---- Echantillons ----------------------------------------------------
+
+	// Un joueur a-t-il le jeton "le scientifique nous suit" ?
+	static bool IsAlly()
+	{
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (playeringame[i] && players[i].mo && players[i].mo.CountInv("NumberOfAlliesScientist") > 0)
+				return true;
+		}
+		return false;
+	}
+
+	static int Remembered(class<Inventory> memo)
+	{
+		int best = 0;
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (!playeringame[i] || !players[i].mo) continue;
+			best = max(best, players[i].mo.CountInv(memo));
+		}
+		return best;
+	}
+
+	static void SetAll(class<Inventory> memo, int amount)
+	{
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (!playeringame[i] || !players[i].mo) continue;
+			let mo = players[i].mo;
+			int have = mo.CountInv(memo);
+			if (have == amount) continue;
+			if (have > amount) mo.TakeInventory(memo, have - amount);
+			else mo.GiveInventory(memo, amount - have);
+		}
+	}
+
+	// Nouveau scientifique (CFzA_ScientistBase.PostBeginPlay) : reprend
+	// les echantillons et la quete du scientifique de la map d'avant.
+	static void Restore(Actor sci)
+	{
+		if (!sci) return;
+		int samples = Remembered("CFzA_SciSamplesMemo");
+		if (samples > sci.CountInv("Quest1sample"))
+			sci.GiveInventory("Quest1sample", samples - sci.CountInv("Quest1sample"));
+		if (Remembered("CFzA_SciQuestMemo") > 0 && sci.CountInv("ScientistGaveQuest") == 0)
+			sci.GiveInventory("ScientistGaveQuest", 1);
+	}
+
+	// Recopie l'etat du scientifique sur les joueurs, tant qu'il les suit
+	// (apres la recompense, le jeton est retire : on ne recopie plus).
+	static void Sync(Actor sci)
+	{
+		if (!sci || !IsAlly()) return;
+		SetAll("CFzA_SciSamplesMemo", sci.CountInv("Quest1sample"));
+		SetAll("CFzA_SciQuestMemo", sci.CountInv("ScientistGaveQuest") > 0 ? 1 : 0);
+	}
+
+	static void Forget()
+	{
+		CFzA_Coop.TakeAll("CFzA_SciSamplesMemo", 10);
+		CFzA_Coop.TakeAll("CFzA_SciQuestMemo", 1);
+	}
+
+	// ---- Arrivee en debut de map ------------------------------------------
+
+	// Le joueur que le scientifique suivra : un joueur vivant qui a le jeton,
+	// sinon n'importe quel joueur vivant (coop : jeton perdu au respawn).
+	static Actor PickLeader()
+	{
+		Actor any = null;
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (!playeringame[i]) continue;
+			let mo = players[i].mo;
+			if (!mo || mo.health <= 0) continue;
+			if (mo.CountInv("NumberOfAlliesScientist") > 0) return mo;
+			if (!any) any = mo;
+		}
+		return any;
+	}
+
+	// Renvoie true quand c'est regle (scientifique pose, ou plus rien a faire).
+	// 'force' : derniere tentative, on le pose sur le joueur si aucune place
+	// n'est libre (il s'ecarte ensuite tout seul, comme apres TeleportToPlayer).
+	static bool TryBring(bool force)
+	{
+		if (CFzA_Script.CFzA_CVarInt('CFzA_ScientistOption') != 1) return true;
+		if (!IsAlly()) return true;
+		// deja la (place dans la map, ou arrive autrement)
+		if (CFzA_Script.CFzA_CountAlive("Scientist") > 0) return true;
+
+		Actor pl = PickLeader();
+		if (!pl) return force; // personne de vivant : on reessaie
+		return SpawnNear(pl, force);
+	}
+
+	// Fait apparaitre le scientifique (effet de teleportation) a une place
+	// libre et visible pres de 'pl'. false si pas de place et pas 'force'.
+	static bool SpawnNear(Actor pl, bool force)
+	{
+		let sci = Actor.Spawn("Scientist", pl.pos, ALLOW_REPLACE);
+		if (!sci) return true;
+		sci.master = pl;
+		sci.angle = pl.angle;
+
+		bool placed = CFzA_ScientistTeleport.PlaceNear(sci, pl);
+		if (!placed && !force)
+		{
+			// pas de place pour l'instant (porte fermee, monstre...) : plus tard
+			sci.ClearCounters();
+			sci.Destroy();
+			return false;
+		}
+
+		Actor.Spawn("ScientistTeleportFog", sci.pos, ALLOW_REPLACE);
+		return true;
+	}
+}
+
+// =============================================================================
+// Rencontre du scientifique sur une map (il ne vient plus avec les objets de
+// soin, choisis au hasard en debut de map) :
+//  - entre RANDOM_MIN_SEC et RANDOM_MAX_SEC apres le debut de la map, un
+//    ScientistSpawner (l'acteur qui "teleporte" le scientifique quand il voit
+//    un joueur) est pose a un endroit au hasard : la place d'un objet ou d'un
+//    monstre de la map, loin des joueurs et hors de leur vue ;
+//  - si personne ne l'a encore rencontre entre DEADLINE_MIN_SEC et
+//    DEADLINE_MAX_SEC (grandes maps, endroit pas trouve...), il apparait pres
+//    d'un joueur.
+// Rien de tout ca si le scientifique est deja la (il suit les joueurs depuis
+// la map d'avant) ou si l'option "Scientist Spawning" est desactivee.
+// =============================================================================
+class CFzA_ScientistEncounter play
+{
+	// ---- Reglages (secondes) ----------------------------------------------
+	const RANDOM_MIN_SEC = 30;
+	const RANDOM_MAX_SEC = 90;
+	const DEADLINE_MIN_SEC = 300; // 5 minutes
+	const DEADLINE_MAX_SEC = 360; // 6 minutes
+	const FAR_DIST = 1024;        // distance mini aux joueurs pour l'endroit au hasard
+	const NEAR_DIST = 512;        // si rien d'assez loin (petite map)
+
+	// L'etat (moments tires au hasard, deja rencontre...) est dans
+	// CFzA_PlayerScripts (AcsPort.zc), qui est sauvegarde avec la partie.
+
+	// Un ScientistSpawner a la place d'un objet ou d'un monstre de la map,
+	// loin des joueurs et hors de leur vue. null si aucun endroit ne convient.
+	static Actor PlaceRandomSpawner()
+	{
+		Array<Actor> far;
+		Array<Actor> near;
+		let it = ThinkerIterator.Create("Actor");
+		Actor mo;
+		while ((mo = Actor(it.Next())))
+		{
+			if (mo.player || mo.health <= 0) continue;
+			let inv = Inventory(mo);
+			if (inv)
+			{
+				if (inv.Owner || !inv.bSpecial) continue; // seulement les objets a ramasser
+			}
+			else if (!mo.bIsMonster || mo.bFriendly) continue;
+			if (!level.IsPointInLevel(mo.pos)) continue;
+
+			double d = ClosestPlayerDist(mo);
+			if (d < NEAR_DIST) continue;
+			if (SeenByPlayer(mo)) continue;
+			if (d >= FAR_DIST) far.Push(mo);
+			else near.Push(mo);
+		}
+
+		Actor spot = null;
+		if (far.Size() > 0) spot = far[random[CFzA_Scientist](0, far.Size() - 1)];
+		else if (near.Size() > 0) spot = near[random[CFzA_Scientist](0, near.Size() - 1)];
+		if (!spot) return null;
+
+		return Actor.Spawn("ScientistSpawner", (spot.pos.xy, spot.floorz), ALLOW_REPLACE);
+	}
+
+	static double ClosestPlayerDist(Actor from)
+	{
+		double best = 1e30;
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (!playeringame[i] || !players[i].mo) continue;
+			best = min(best, from.Distance3D(players[i].mo));
+		}
+		return best;
+	}
+
+	static bool SeenByPlayer(Actor a)
+	{
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (!playeringame[i] || !players[i].mo) continue;
+			if (players[i].mo.CheckSight(a, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY)) return true;
+		}
+		return false;
+	}
+}
