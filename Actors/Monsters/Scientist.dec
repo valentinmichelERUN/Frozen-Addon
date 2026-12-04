@@ -463,13 +463,13 @@ ACTOR Scientist : CFzA_ScientistBase // ZScript (CoopHelpers.zc) : master = joue
 	Active2:
 		SZTW A 0 A_JumpIf((CountInv("BloodSampleRED", AAPTR_MASTER) + CountInv("BloodSampleBLUE", AAPTR_MASTER) + CountInv("BloodSampleGREEN", AAPTR_MASTER))==1,"EndingAnim")
 		SZTW A 0 A_JumpIf(CountInv("Quest1sample") == 4, "EndingAnim")
-		SZTW A 0 A_JumpIfInTargetInventory("BloodSampleRED",1,"TakeSampleRED", AAPTR_MASTER)
-		SZTW A 0 A_JumpIfInTargetInventory("BloodSampleGREEN",1,"TakeSampleGREEN", AAPTR_MASTER)
-		SZTW A 0 A_JumpIfInTargetInventory("BloodSampleBLUE",1,"TakeSampleBLUE", AAPTR_MASTER)
+		SZTW A 0 A_JumpIfInventory("BloodSampleRED", 1, "TakeSampleRED", AAPTR_MASTER)
+		SZTW A 0 A_JumpIfInventory("BloodSampleGREEN", 1, "TakeSampleGREEN", AAPTR_MASTER)
+		SZTW A 0 A_JumpIfInventory("BloodSampleBLUE", 1, "TakeSampleBLUE", AAPTR_MASTER)
 	EndingAnim:	
-		SZTW A 0 A_JumpIfInTargetInventory("BloodSampleRED",1,"TakeSampleREDEnding", AAPTR_MASTER)
-		SZTW A 0 A_JumpIfInTargetInventory("BloodSampleBLUE",1,"TakeSampleBLUEEnding", AAPTR_MASTER)
-		SZTW A 0 A_JumpIfInTargetInventory("BloodSampleGREEN",1,"TakeSampleGREENEnding", AAPTR_MASTER)
+		SZTW A 0 A_JumpIfInventory("BloodSampleRED", 1, "TakeSampleREDEnding", AAPTR_MASTER)
+		SZTW A 0 A_JumpIfInventory("BloodSampleBLUE", 1, "TakeSampleBLUEEnding", AAPTR_MASTER)
+		SZTW A 0 A_JumpIfInventory("BloodSampleGREEN", 1, "TakeSampleGREENEnding", AAPTR_MASTER)
 		SZT1 A 1 A_SetInvulnerable
 		SZT1 A 10
 		TNT1 A 0 A_SpawnItemEx("CFzA_BloodSampleMsg", 0, 0, 0, 0, 0, 0, 0, SXF_SETMASTER|SXF_NOCHECKPOSITION|SXF_ORIGINATOR)
