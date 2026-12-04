@@ -105,10 +105,13 @@ ACTOR BloodSamplePUREGREENPickup : BloodSamplePUREPickup
 		Loop
 	}
 }
-ACTOR BloodSampleRED : Inventory { Inventory.MaxAmount 5 }
-ACTOR BloodSampleGREEN : Inventory { Inventory.MaxAmount 5 }
-ACTOR BloodSampleBLUE : Inventory { Inventory.MaxAmount 5 }
-ACTOR BloodSamplePURE : Inventory { Inventory.MaxAmount 5 }
+// Echantillons portes par le joueur. InterHubAmount = MaxAmount : sinon, a
+// chaque changement de map, le moteur les ramene a 1 par couleur (valeur par
+// defaut), et ceux qu'on avait en plus disparaissaient (ex. 3 purs -> 1).
+ACTOR BloodSampleRED : Inventory { Inventory.MaxAmount 5 Inventory.InterHubAmount 5 }
+ACTOR BloodSampleGREEN : Inventory { Inventory.MaxAmount 5 Inventory.InterHubAmount 5 }
+ACTOR BloodSampleBLUE : Inventory { Inventory.MaxAmount 5 Inventory.InterHubAmount 5 }
+ACTOR BloodSamplePURE : Inventory { Inventory.MaxAmount 5 Inventory.InterHubAmount 5 }
 
 
 
