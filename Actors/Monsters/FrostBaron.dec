@@ -984,7 +984,7 @@ ACTOR FrostBaron : BaronofHell2
 ////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-actor FrostBaron_NobleHeadshot: NobleHeadshot
+actor FrostBaron_NobleHeadshot: NobleHeadshot2 // degats de tete du mod, comme le Baron normal
 {
 	
 	BloodType "Brutal_Blood", "SawBlood", "SawBlood"
