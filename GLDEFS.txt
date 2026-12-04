@@ -735,3 +735,31 @@ object Cryotron_Flash
 	frame ICEFE { light CRYO_FROSTBALL_X4 }
 	frame ICEFF { light CRYO_FROSTBALL_X4 }
 }
+// Scientifique : petite lumiere coloree sur ses traceurs elementaires (ScientistTracers.dec)
+PointLight CFzA_SciTracerIceLight
+{
+	color 0.3 0.85 1.0
+	size 24
+}
+PointLight CFzA_SciTracerFireLight
+{
+	color 1.0 0.35 0.1
+	size 24
+}
+PointLight CFzA_SciTracerLightningLight
+{
+	color 0.2 0.45 1.0
+	size 24
+}
+Object CFzA_SciTracerIce
+{
+	Frame SZTR { Light CFzA_SciTracerIceLight }
+}
+Object CFzA_SciTracerFire
+{
+	Frame SZTR { Light CFzA_SciTracerFireLight }
+}
+Object CFzA_SciTracerLightning
+{
+	Frame SZTR { Light CFzA_SciTracerLightningLight }
+}

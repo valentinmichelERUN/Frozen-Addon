@@ -9,11 +9,20 @@
 // + the Cryocubus slowdown on monsters that are hit.
 ACTOR CFzA_SciTracerIce : ZombieManTracer
 {
+	RenderStyle Add
+	Alpha 0.9
+	Scale 0.25
+	+FORCEXYBILLBOARD
+	MissileHeight 8
+	MissileType "FreezerTrailSparksShort"
 	DamageType "Freeze"
 	Decal "IceSmall"
 	+HITTRACER
 	States
 	{
+	Spawn: // traceur recolore (SZTR, d'apres TR4C et la palette de l'element)
+		SZTR A 1 BRIGHT
+		Loop
 	Crash:
 	XDeath:
 		TNT1 A 0 A_CheckFlag("ISMONSTER", "SlowVictim", AAPTR_TRACER)
@@ -32,9 +41,18 @@ ACTOR CFzA_SciTracerIce : ZombieManTracer
 // Fire: Brutal Doom's fire damage (burning deaths), decorative flames on impact.
 ACTOR CFzA_SciTracerFire : ZombieManTracer
 {
+	RenderStyle Add
+	Alpha 0.9
+	Scale 0.25
+	+FORCEXYBILLBOARD
+	MissileHeight 8
+	MissileType "TinyFlameTrails"
 	DamageType "Fire"
 	States
 	{
+	Spawn: // traceur recolore (SZTR, d'apres TR4C et la palette de l'element)
+		SZTR B 1 BRIGHT
+		Loop
 	Crash:
 	XDeath:
 	Death:
@@ -51,9 +69,18 @@ ACTOR CFzA_SciTracerFire : ZombieManTracer
 // does not hurt the players nor the scientist).
 ACTOR CFzA_SciTracerLightning : ZombieManTracer
 {
+	RenderStyle Add
+	Alpha 0.9
+	Scale 0.25
+	+FORCEXYBILLBOARD
+	MissileHeight 8
+	MissileType "CFzA_SciMuzzleZap"
 	DamageType "Lightning"
 	States
 	{
+	Spawn: // traceur recolore (SZTR, d'apres TR4C et la palette de l'element)
+		SZTR C 1 BRIGHT
+		Loop
 	Crash:
 	XDeath:
 		TNT1 A 0 A_Jump(192, "Death")
