@@ -1656,7 +1656,7 @@ ACTOR IceSpearBrain : IceSpike
 	Scale 0.5
 	Radius 6
 	Height 8
-	Speed 40
+	Speed 30
 	Damage (random(25,50))
 	Projectile
 	DamageType "Freeze"
@@ -1697,6 +1697,14 @@ ACTOR IceSpearBrain : IceSpike
 
 ACTOR IceSpearBaron : IceSpearBrain
 {
+Speed 35
+Species "HellNoble"
+Damage (random(40,65))
+}
+ACTOR IceSpearKnight : IceSpearBrain
+{
+Speed 25
+Scale 0.4
 Species "HellNoble"
 Damage (random(30,60))
 }

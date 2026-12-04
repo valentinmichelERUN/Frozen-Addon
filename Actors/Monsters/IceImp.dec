@@ -1,0 +1,149 @@
+
+ACTOR IceImp : DoomImp
+{
+
+	Scale 1.04
+	Health 80
+	Radius 16
+	Height 56
+	Mass 100
+	GibHealth 35
+	PainChance 255 
+	PainChance "Head", 256 
+	DamageFactor "Head", 1.3
+	damagefactor "HangingHook", 0 PainChance "Stealth", 255
+	PainChance "Taunt", 255	PainChance "Kick", 255	PainChance "Melee", 255
+	PainChance "Fatality", 255	PainChance "HelperMarineFatality", 255 Painchance "Slide", 256
+	damagefactor "TeleportRemover", 0.0	damagefactor "GibRemoving", 0.0
+	PainChance "ExplosiveImpact", 255 damagefactor "FallInLava", 500.0
+	damagefactor "Avoid", 0.0 DamageFactor "Fatality", 5.0 	DamageFactor "PussyGrab", 50.0	damagefactor "Trample", 1.5
+	damagefactor "KillMeBot", 0.0	damagefactor "SSG", 50.0	damagefactor "Crush", 10.0
+	DamageFactor "CauseSplash", 0.0 DamageFactor "CauseObjectsToSplashSlime", 0.0 DamageFactor "CauseObjectsToSplashNukage", 0.0
+	DamageFactor "CauseObjectsToSplashBlood", 0.0 DamageFactor "CauseObjectsToSplashLava", 0.0
+	DamageFactor "ExtremePunches", 2.0 DamageFactor "ExtremeKicks", 2.0
+	damagefactor "Shotgun", 1.8
+	PainChance "LowKick", 255
+	DamageFactor "Fire", 1.5
+	DamageFactor "Ice", 0
+	DamageFactor "Freeze", 0
+	Species "Imps"
+	DeathHeight 4
+	BurnHeight 0
+	damagefactor "Blood", 0.0 damagefactor "BlueBlood", 0.0 damagefactor "GreenBlood", 0.0
+	SeeSound "imp/sight"
+	PainSound "imp/pain"
+	DeathSound "imp/death"
+	ActiveSound "imp/active"
+	damagefactor "SSG", 5.0
+	damagefactor "explosiveimpact", 1.5
+	+FLOORCLIP
+	+MISSILEMORE
+	+SLIDESONWALLS
+	+RANDOMIZE
+	+MTHRUSPECIES
+	PainChance "Trample", 255
+	Speed 6
+	FastSpeed 12
+	+USEKILLSCRIPTS
+	BloodType "Ice_Blood"
+	Obituary "%o was taken down by an Ice Imp."
+	HitObituary "%o was lacerated by an Ice Imp."
+	Tag "Ice Imp"
+  
+  States
+  {
+  	Spawn:
+		BZSN A 1 
+		TNT1 A 0 ACS_NamedExecuteAlways("SlaughtermapCheck", 0, 0, 0, 0)
+		TNT1 A 0 ACS_NamedExecuteAlways("BDCHeckClassicMonsters", 0, 0, 0, 0)//Check if Vanilla Mode is activated
+		BZSN A 10
+		BZSN A 0 A_RadiusGive("SlaughterCounter", 500, RGF_MONSTERS, 1)
+		Goto Stand
+		Stand:
+		BZSN AB 10 A_Look
+		Loop
+	Idle:
+	LookingForPlayer:
+		BZSN A 10 A_Look
+		BZSN B 10 A_Look
+		BZSN A 10 A_Look
+		TNT1 A 0 A_SetAngle(angle - 40)
+		BZSN A 10 A_Look
+		BZSN B 10 A_Look
+		BZSN A 10 A_Look
+		TNT1 A 0 A_SetAngle(angle + 40)
+		BZSN B 10 A_Look
+		BZSN A 10 A_Look
+		BZSN B 10 A_Look
+
+	LookingForPlayer2:
+		BZSN DD 0 A_Wander
+		BZSN A 2 A_Look
+		BZSN DD 0 A_Wander
+		BZSN A 2 A_Look
+		BZSN DD 0 A_Wander
+		BZSN B 3 A_Look
+		BZSN DD 0 A_Wander
+		BZSN B 3 A_Look
+		//TNT1 A 0 A_SpawnItemEX("ImpStep",0,0,0,0,0,0,0,SXF_CLIENTSIDE)
+		BZSN CC 0 A_Wander
+		BZSN C 3 A_Look
+		BZSN CC 0 A_Wander
+		BZSN C 3 A_Look
+		BZSN DD 0 A_Wander
+		BZSN D 3 A_Look
+		BZSN DD 0 A_Wander
+		BZSN D 3 A_Look
+		//TNT1 A 0 A_SpawnItemEX("ImpStep",0,0,0,0,0,0,0,SXF_CLIENTSIDE)
+		TNT1 A 0 A_jump(196, "LookingForPlayer2")
+		Goto LookingForPlayer
+	
+  See:
+    BZSN AABBCCDD 3 A_Chase
+    Goto See
+	
+  Melee:
+    TNT1 A 0 A_FadeTo (1, 1, 0)
+    BZSN HG 8 A_FaceTarget
+    BZSN A 6 A_CustomMeleeAttack (3 * random(1, 8), "imp/melee", "", "Melee")
+    Goto See
+	
+  Missile:
+    TNT1 A 0 A_FadeTo (1, 1, 0)
+    BZSN EF 8 A_FaceTarget
+	BZSN G 4
+	TNT1 AAA 0 A_CustomMissile ("FreezerTrailSparksSmall", 34, 15, random (0, 40), 2, random (0, 160))
+    BZSN GGGGGGGG 2 A_CustomMissile("FreezeCloud4", 72)
+	BZSN GG 0 A_CustomMissile("IceShardSmall", 32)
+	TNT1 AAA 0 A_CustomMissile ("FreezerTrailSparksSmall", 34, 15, random (0, 40), 2, random (0, 160))
+	BZSN GGGGGGGG 2 A_CustomMissile("FreezeCloud4", 72)
+	BZSN G 2 A_CustomMissile("IceShardSmall", 32)
+	BZSN G 4
+    Goto See
+	
+  Pain:
+    TNT1 A 0 A_FadeTo (1, 1, 0)
+    BZSN H 2
+    BZSN H 2 A_Pain
+    Goto See
+	
+  Death:
+  Xdeath:
+		TNT1 A 0 A_PlaySound ("EnemyShatter", 3)
+        TNT1 AAAAAAAAAAAAAAAAAAA 0 A_CustomMissile ("XIceChunk1", random (15, 50), 0, random (0, 360), 2, random (0, 160))
+        TNT1 AAAAAAAAAAAAAAAAAAA 0 A_CustomMissile ("XIceChunk2", random (15, 50), 0, random (0, 360), 2, random (0, 160))
+        TNT1 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA 0 A_CustomMissile ("XIceChunk3", random (15, 50), 0, random (0, 360), 2, random (40, 120))
+        TNT1 AAAAAA 0 Bright A_SpawnItemEx("CryoSmoke", 0, 0, 20, random(10, 30)*0.1, 0, random(0, 10)*0.1, random(1,360), SXF_CLIENTSIDE|SXF_NOCHECKPOSITION)
+		TNT1 AAAA 0 Bright A_SpawnItemEx("CryoSmoke3", 0, 0, 20, random(10, 30)*0.04, 0, random(0, 10)*0.04, random(1,360), SXF_CLIENTSIDE|SXF_NOCHECKPOSITION,64)
+		TNT1 A 0 A_SpawnItemEx ("DetectFloorIce",0,0,1,0,0,0,0,SXF_NOCHECKPOSITION,0)
+		TNT1 A 0 A_SpawnItemEx ("DetectCeilIce",0,0,1,0,0,0,0,SXF_NOCHECKPOSITION,0)
+		TNT1 A 0 A_SpawnItemEx ("FreezeCloudSpawner",0,0,5,0,0,0,0,SXF_NOCHECKPOSITION,0)
+		TNT1 AAAAAA 0 A_CustomMissile ("MuchBlood", random (15, 50), 0, random (0, 360), 2, random (0, 160))
+		TNT1 A 0 A_SpawnItem ("GrowingBloodPool")
+		TNT1 A 0 A_SpawnItemEx("HealthPlusFatalityBonus", 0, 0, 0, random(-5,5), random(-5,5), 5)
+        TNT1 A 0 A_SpawnItemEx ("Imp",0,0,5,0,0,0,0,SXF_NOCHECKPOSITION,0)
+		TNT1 A 1
+       Stop
+	
+  }
+}

@@ -166,12 +166,12 @@ States
 		TNT1 A 0 A_JumpIf(GetCVar("CFzA_DisableFrostBaron") == 1, "BaronOfHell")
 		TNT1 A 0 A_JumpIf(GetCVar("CFzA_DisableFrostBaron") == 2, "FrostBaron")
 		TNT1 A 0 A_JumpIf(GetCVar("CFzA_DisableFrostBaron") != 0, "CFzA_Fallback")
-		TNT1 A 0 A_Jump(127, "FrostBaron")
+		TNT1 A 0 A_Jump(55, "FrostBaron") // v2.7.3 : ~22 % (avant ~50 %)
 		Goto BaronOfHell
 	CFzA_Fallback:
 		TNT1 A 4
 		TNT1 A 0 A_Jump(128, "BaronOfHell")
-		TNT1 A 0 A_Jump(128, "FrostBaron")
+		TNT1 A 0 A_Jump(64, "FrostBaron")
 	 BaronOfHell:
 		TNT1 A 0 A_SpawnItemEx ("Baronofhell2",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION | SXF_TRANSFERAMBUSHFLAG | SXF_TRANSFERPOINTERS | SXF_ISTRACER, 0)
 		Goto Check
@@ -190,6 +190,89 @@ States
 	Death:
 		TNT1 A 5 A_Fall
 		TNT1 A 2 A_BossDeath
+		Stop	
+	}
+}
+
+ACTOR KnightRandomizer : BaseSpawner Replaces HellKnight
+{
+	Scale 0.6 
+	RenderStyle "Translucent"
+	+BossDeath
+States
+    {
+	 Spawn:
+		TNT1 A 0
+		// Was ACS "CFzA_DisableFrostKnight": 1 = always HellKnight, 2 = always FrostKnight, 0 = random
+		TNT1 A 1
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_DisableFrostKnight") == 1, "HellKnight")
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_DisableFrostKnight") == 2, "FrostKnight")
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_DisableFrostKnight") != 0, "CFzA_Fallback")
+		TNT1 A 0 A_Jump(55, "FrostKnight") // ~22 %, comme dans la v2.7.3
+		Goto HellKnight
+	CFzA_Fallback:
+		TNT1 A 4
+		TNT1 A 0 A_Jump(128, "HellKnight")
+		TNT1 A 0 A_Jump(64, "FrostKnight")
+	 HellKnight:
+		TNT1 A 0 A_SpawnItemEx ("HellKnight2",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION | SXF_TRANSFERAMBUSHFLAG | SXF_TRANSFERPOINTERS | SXF_ISTRACER, 0)
+		Goto Check
+	FrostKnight:
+		TNT1 A 0 A_SpawnItemEx ("FrostKnight",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION | SXF_TRANSFERAMBUSHFLAG | SXF_TRANSFERPOINTERS | SXF_ISTRACER, 0)
+		Goto Check
+	Check:
+		// Was ACS "Live_Check" / "Get_Spawner_Status": the spawned monster is our tracer
+		TNT1 A 0 A_JumpIf(IsPointerEqual(AAPTR_TRACER, AAPTR_NULL), "Execute")
+		TNT1 A 5 A_JumpIfHealthLower(1, "Execute", AAPTR_TRACER)
+		TNT1 A 5 A_Warp(AAPTR_TRACER, 0, 0, 0, angle, WARPF_ABSOLUTEANGLE)
+		Loop
+	Execute:
+		TNT1 A 2 A_Die
+		Goto Death
+	Death:
+		TNT1 A 5 A_Fall
+		Stop	
+	}
+}
+
+ACTOR ImpRandomizer : BaseSpawner Replaces DoomImp
+{
+	Scale 0.6 
+	RenderStyle "Translucent"
+	+BossDeath
+States
+    {
+	 Spawn:
+		TNT1 A 0
+		// Was ACS "CFzA_DisableIceImp": 1 = always Imp, 2 = always IceImp, 0 = random
+		// (le script ACS de la v2.7.3 ecrivait par erreur dans CFzA_DisableCryotron)
+		TNT1 A 1
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_DisableIceImp") == 1, "Imp")
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_DisableIceImp") == 2, "IceImp")
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_DisableIceImp") != 0, "CFzA_Fallback")
+		TNT1 A 0 A_Jump(35, "IceImp") // ~14 %, comme dans la v2.7.3
+		Goto Imp
+	CFzA_Fallback:
+		TNT1 A 4
+		TNT1 A 0 A_Jump(128, "Imp")
+		TNT1 A 0 A_Jump(24, "IceImp")
+	 Imp:
+		TNT1 A 0 A_SpawnItemEx ("Imp",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION | SXF_TRANSFERAMBUSHFLAG | SXF_TRANSFERPOINTERS | SXF_ISTRACER, 0)
+		Goto Check
+	IceImp:
+		TNT1 A 0 A_SpawnItemEx ("IceImp",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION | SXF_TRANSFERAMBUSHFLAG | SXF_TRANSFERPOINTERS | SXF_ISTRACER, 0)
+		Goto Check
+	Check:
+		// Was ACS "Live_Check" / "Get_Spawner_Status": the spawned monster is our tracer
+		TNT1 A 0 A_JumpIf(IsPointerEqual(AAPTR_TRACER, AAPTR_NULL), "Execute")
+		TNT1 A 5 A_JumpIfHealthLower(1, "Execute", AAPTR_TRACER)
+		TNT1 A 5 A_Warp(AAPTR_TRACER, 0, 0, 0, angle, WARPF_ABSOLUTEANGLE)
+		Loop
+	Execute:
+		TNT1 A 2 A_Die
+		Goto Death
+	Death:
+		TNT1 A 5 A_Fall
 		Stop	
 	}
 }

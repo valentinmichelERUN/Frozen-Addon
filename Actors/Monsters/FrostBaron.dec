@@ -504,7 +504,7 @@ ACTOR FrostBaron : BaronofHell2
 		Stop
 
 	Death2:
-		8ADD ABCD 6
+		9ADD ABCD 6
 		TNT1 A 0 A_SpawnItem("DeadFrostBaron")
 		TNT1 A 0 A_SpawnItem ("GrowingBloodPool")
 		TNT1 A 0 A_DropItem("TimeFreezeSphereST",1,5)
@@ -533,9 +533,9 @@ ACTOR FrostBaron : BaronofHell2
 		TNT1 AAAA 0 A_CustomMissile ("BloodMistExtraBig", 50, 0, random (0, 360), 2, random (40, 90))
 		TNT1 AA 0 A_CustomMissile ("SuperGoreSpawner", 40, 0, random (0, 360), 2, random (40, 90))
 		TNT1 A 0 A_Stop
-		4SA8 ABCDEF 3
+		9SA8 ABCDEF 3
 		TNT1 A 0 A_DropItem("TimeFreezeSphereST",1,5)
-		4SA8 G -1
+		9SA8 G -1
 		Stop
 		
 	Raise:
@@ -599,26 +599,26 @@ ACTOR FrostBaron : BaronofHell2
 		TNT1 A 0 A_Jump(255, "Death.ExplosiveImpact1", "Death.ExplosiveImpact2")
 	
 	Death.ExplosiveImpact1:
-		8OH3 A 8 A_Scream
-		8OH3 B 8 A_NoBlocking
-		8OH3 CCCCCC  8 A_CheckFloor("Land1")
+		9OH3 A 8 A_Scream
+		9OH3 B 8 A_NoBlocking
+		9OH3 CCCCCC  8 A_CheckFloor("Land1")
 		Goto Land1
 
 	Land1:
-		8OH3 D 1
+		9OH3 D 1
 		TNT1 A 0 A_SpawnItemEx("DeadFrostBaronBOH3D", 0, 0, 0, 0, 0, 0, 0, SXF_TRANSFERTRANSLATION)
 		TNT1 A -1
 		Stop
 
 	Death.ExplosiveImpact2:
-		8OH3 E 8 A_Scream
-		8OH3 F 8 A_NoBlocking
+		9OH3 E 8 A_Scream
+		9OH3 F 8 A_NoBlocking
 		TNT1 A 0 A_BossDeath
-		8OH3 GGGGGG  8 A_CheckFloor("Land2")
+		9OH3 GGGGGG  8 A_CheckFloor("Land2")
 		Goto Land2
 
 	Land2:
-		8OH3 H 1
+		9OH3 H 1
 		TNT1 A 0 A_SpawnItemEx("DeadFrostBaronBOH3H", 0, 0, 0, 0, 0, 0, 0, SXF_TRANSFERTRANSLATION)
 		TNT1 A -1
 		Stop
@@ -633,7 +633,7 @@ ACTOR FrostBaron : BaronofHell2
 		TNT1 AA 0 A_CustomMissile ("MuchBlood2", 40, 0, random (0, 360), 2, random (0, 160))
 		TNT1 AAAAA 0 A_CustomMissile ("Guts", 32, 0, random (0, 360), 2, random (0, 160))
 		TNT1 A 0 A_CustomMissile ("XDeathHalfFBR", 32, 0, random (0, 360), 2, random (0, 160))
-		88O2 AABCD 10
+		98O2 AABCD 10
 		TNT1 A 0 A_SpawnItem ("DeadFrostBaronHalfDown", 1)
 		TNT1 A 0 A_SpawnItem ("GrowingBloodPool")
 		TNT1 A 0 A_DropItem("TimeFreezeSphereST",1,5)
@@ -653,7 +653,7 @@ ACTOR FrostBaron : BaronofHell2
 		TNT1 A 0
 		TNT1 A 0 A_NoBlocking
 		TNT1 A 0 A_BossDeath
-		4SA8 A 8
+		9SA8 A 8
 		TNT1 A 0 A_SpawnItemEx("DyingFrostBaron1", 0,0,0,0,0,0,0,SXF_NOCHECKPOSITION,0)
 		TNT1 A 0 A_DropItem("TimeFreezeSphereST",1,5)
 		Stop
@@ -679,10 +679,10 @@ ACTOR FrostBaron : BaronofHell2
 		TNT1 AA 0 A_CustomMissile ("muchblood2", 62, 0, random (0, 360), 2, random (0, 160))
 		TNT1 A 0 A_JumpIfInTargetInventory("HasCutingWeapon", 1, "Death.decaptate")
 		TNT1 A 0 A_SpawnItem("FrostBaronHeadExplode", 0, 62)
-		8ADH A 9
-		8ADH B 9
-		8ADH C 9 A_BossDeath
-		8ADH D  9 A_NoBlocking
+		9ADH A 9
+		9ADH B 9
+		9ADH C 9 A_BossDeath
+		9ADH D  9 A_NoBlocking
 		TNT1 A 0 A_SpawnItem ("DeadFrostBaronNoHead", 1)
 		TNT1 A 0 A_SpawnItem ("GrowingBloodPool")
 		TNT1 A 0 A_DropItem("TimeFreezeSphereST",1,5)
@@ -696,10 +696,10 @@ ACTOR FrostBaron : BaronofHell2
 		TNT1 AAAAA 0 A_CustomMissile ("Xdeath1", 62, 0, random (0, 360), 2, random (50, 130))
 		TNT1 A 0 A_SpawnItem("MuchBlood2", 0, 62)
 		TNT1 A 0 A_CustomMissile ("XDeathFrostBaronHead5", 62, 0, random (0, 360), 2, random (50, 130))
-		8ADH A 9
-		8ADH B 9
-		8ADH C 9 A_BossDeath
-		8ADH D  9 A_NoBlocking
+		9ADH A 9
+		9ADH B 9
+		9ADH C 9 A_BossDeath
+		9ADH D  9 A_NoBlocking
 		TNT1 A 0 A_SpawnItem ("DeadFrostBaronNoHead", 1)
 		TNT1 A 0 A_SpawnItem ("GrowingBloodPool")
 		TNT1 A 0 A_DropItem("TimeFreezeSphereST",1,5)
@@ -1208,9 +1208,9 @@ Actor DeadFrostBaron: CurbstompedMarine
 	States
 	{
 	Spawn:
-		8ADD F 0
-		8ADD F 0 ACS_NamedExecuteAlways("SlaughtermapCheckCorpse", 0, 0, 0, 0)
-		8ADD F -1
+		9ADD F 0
+		9ADD F 0 ACS_NamedExecuteAlways("SlaughtermapCheckCorpse", 0, 0, 0, 0)
+		9ADD F -1
 		Stop
 
 	Death.Plasma: 
@@ -1288,9 +1288,9 @@ Actor DeadFrostBaronHalfDown: DeadFrostBaron
 	States
 	{
 	Spawn:
-		8ADD F 0
-		8ADD F 0 ACS_NamedExecuteAlways("SlaughtermapCheckCorpse", 0, 0, 0, 0)
-		88O2 D -1
+		9ADD F 0
+		9ADD F 0 ACS_NamedExecuteAlways("SlaughtermapCheckCorpse", 0, 0, 0, 0)
+		98O2 D -1
 		Stop
 
 	Death:
@@ -1311,8 +1311,8 @@ Actor DeadFrostBaronHalfUp: DeadFrostBaron
 	States
 	{
 	Spawn:
-		8ADD F 0
-		8ADD F 0 ACS_NamedExecuteAlways("SlaughtermapCheckCorpse", 0, 0, 0, 0)
+		9ADD F 0
+		9ADD F 0 ACS_NamedExecuteAlways("SlaughtermapCheckCorpse", 0, 0, 0, 0)
 		8TO2 D -1
 		Stop
 
@@ -1336,9 +1336,9 @@ Actor FatalizedFrostBaron : DeadFrostBaron
 States
 	{
 	Spawn:
-		4SA9 F 0
-		4SA9 F 0 ACS_NamedExecuteAlways("SlaughtermapCheckCorpse", 0, 0, 0, 0)
-		4SA9 A -1
+		9SA9 F 0
+		9SA9 F 0 ACS_NamedExecuteAlways("SlaughtermapCheckCorpse", 0, 0, 0, 0)
+		9SA9 A -1
 		Stop		
 	}
 }
@@ -1348,9 +1348,9 @@ Actor DeadFrostBaronNoHead : DeadFrostBaron
 	States
 	{
 	Spawn:
-		8ADD F 0
-		8ADD F 0 ACS_NamedExecuteAlways("SlaughtermapCheckCorpse", 0, 0, 0, 0)
-		8ADH D -1
+		9ADD F 0
+		9ADD F 0 ACS_NamedExecuteAlways("SlaughtermapCheckCorpse", 0, 0, 0, 0)
+		9ADH D -1
 		Stop
 	Death:
 		TNT1 A 0 A_CustomMissile ("XDeathFrostBaronTorso", 2, 0, random (0, 360), 2, random (0, 160))
@@ -1375,9 +1375,9 @@ Actor DeadFrostBaronBOH3D : DeadBaron
 	States
 	{
 	Spawn:
-		8ADD F 0
-		8ADD F 0 ACS_NamedExecuteAlways("SlaughtermapCheckCorpse", 0, 0, 0, 0)
-		8OH3 D -1
+		9ADD F 0
+		9ADD F 0 ACS_NamedExecuteAlways("SlaughtermapCheckCorpse", 0, 0, 0, 0)
+		9OH3 D -1
 		Stop
 
 	Death:
@@ -1405,9 +1405,9 @@ Actor DeadFrostBaronBOH3H : DeadFrostBaronBOH3D
 	States
 	{
 	Spawn:
-		8ADD F 0
-		8ADD F 0 ACS_NamedExecuteAlways("SlaughtermapCheckCorpse", 0, 0, 0, 0)
-		8OH3 H -1
+		9ADD F 0
+		9ADD F 0 ACS_NamedExecuteAlways("SlaughtermapCheckCorpse", 0, 0, 0, 0)
+		9OH3 H -1
 		Stop
 	}
 }
@@ -1417,8 +1417,8 @@ Actor DeadFrostBaronBDSSV : DeadFrostBaron
 	States
 	{
 	Spawn:
-		8ADD F 0
-		8ADD F 0 ACS_NamedExecuteAlways("SlaughtermapCheckCorpse", 0, 0, 0, 0)
+		9ADD F 0
+		9ADD F 0 ACS_NamedExecuteAlways("SlaughtermapCheckCorpse", 0, 0, 0, 0)
 		FBSS V -1
 		Stop
 
@@ -1446,9 +1446,9 @@ Actor DeadFrostBaronClassic: DeadFrostBaron
 	States
 	{
 	Spawn:
-		8ADD F 0
-		8ADD F 0 ACS_NamedExecuteAlways("SlaughtermapCheckCorpse", 0, 0, 0, 0)
-		4SA8 G -1
+		9ADD F 0
+		9ADD F 0 ACS_NamedExecuteAlways("SlaughtermapCheckCorpse", 0, 0, 0, 0)
+		9SA8 G -1
 		Stop
 	}
 }
@@ -1508,41 +1508,41 @@ ACTOR DyingFrostBaron1
 		TNT1 A 0
 		TNT1 A 0 A_PlaySound ("PSXDPN")
 		TNT1 A 0 A_SpawnItemEx("FrostBaron_NobleHeadshot",0,0,62,0,0,0,0,SXF_SETMASTER|SXF_NOCHECKPOSITION)
-		4SA8 BC 6
+		9SA8 BC 6
 		TNT1 A 0 A_CustomMissile ("Brutal_LiquidBlood", 35, 0, random (0, 360), 2, random (30, 110))
-		4SA8 BC 6
-		TNT1 A 0 A_CustomMissile ("Brutal_LiquidBlood", 35, 0, random (0, 360), 2, random (30, 110))
-		TNT1 A 0 A_PlaySound ("PSXDPN")
-		4SA8 BC 6
-		TNT1 A 0 A_CustomMissile ("Brutal_LiquidBlood", 35, 0, random (0, 360), 2, random (30, 110))
-		4SA8 BC 6
+		9SA8 BC 6
 		TNT1 A 0 A_CustomMissile ("Brutal_LiquidBlood", 35, 0, random (0, 360), 2, random (30, 110))
 		TNT1 A 0 A_PlaySound ("PSXDPN")
-		4SA8 BC 6
+		9SA8 BC 6
 		TNT1 A 0 A_CustomMissile ("Brutal_LiquidBlood", 35, 0, random (0, 360), 2, random (30, 110))
-		4SA8 BC 6
-		TNT1 A 0 A_CustomMissile ("Brutal_LiquidBlood", 35, 0, random (0, 360), 2, random (30, 110))
-		TNT1 A 0 A_PlaySound ("PSXDPN")
-		4SA8 BC 6
-		TNT1 A 0 A_CustomMissile ("Brutal_LiquidBlood", 35, 0, random (0, 360), 2, random (30, 110))
-		4SA8 BC 6
+		9SA8 BC 6
 		TNT1 A 0 A_CustomMissile ("Brutal_LiquidBlood", 35, 0, random (0, 360), 2, random (30, 110))
 		TNT1 A 0 A_PlaySound ("PSXDPN")
-		4SA8 BC 6
+		9SA8 BC 6
 		TNT1 A 0 A_CustomMissile ("Brutal_LiquidBlood", 35, 0, random (0, 360), 2, random (30, 110))
-		4SA8 BC 6
-		TNT1 A 0 A_CustomMissile ("Brutal_LiquidBlood", 35, 0, random (0, 360), 2, random (30, 110))
-		TNT1 A 0 A_PlaySound ("PSXDPN")
-		4SA8 BC 6
-		TNT1 A 0 A_CustomMissile ("Brutal_LiquidBlood", 35, 0, random (0, 360), 2, random (30, 110))
-		4SA8 BC 6
+		9SA8 BC 6
 		TNT1 A 0 A_CustomMissile ("Brutal_LiquidBlood", 35, 0, random (0, 360), 2, random (30, 110))
 		TNT1 A 0 A_PlaySound ("PSXDPN")
-		4SA8 BC 6
+		9SA8 BC 6
 		TNT1 A 0 A_CustomMissile ("Brutal_LiquidBlood", 35, 0, random (0, 360), 2, random (30, 110))
-		4SA8 BC 6
+		9SA8 BC 6
 		TNT1 A 0 A_CustomMissile ("Brutal_LiquidBlood", 35, 0, random (0, 360), 2, random (30, 110))
-		4SA8 D 1 A_Die
+		TNT1 A 0 A_PlaySound ("PSXDPN")
+		9SA8 BC 6
+		TNT1 A 0 A_CustomMissile ("Brutal_LiquidBlood", 35, 0, random (0, 360), 2, random (30, 110))
+		9SA8 BC 6
+		TNT1 A 0 A_CustomMissile ("Brutal_LiquidBlood", 35, 0, random (0, 360), 2, random (30, 110))
+		TNT1 A 0 A_PlaySound ("PSXDPN")
+		9SA8 BC 6
+		TNT1 A 0 A_CustomMissile ("Brutal_LiquidBlood", 35, 0, random (0, 360), 2, random (30, 110))
+		9SA8 BC 6
+		TNT1 A 0 A_CustomMissile ("Brutal_LiquidBlood", 35, 0, random (0, 360), 2, random (30, 110))
+		TNT1 A 0 A_PlaySound ("PSXDPN")
+		9SA8 BC 6
+		TNT1 A 0 A_CustomMissile ("Brutal_LiquidBlood", 35, 0, random (0, 360), 2, random (30, 110))
+		9SA8 BC 6
+		TNT1 A 0 A_CustomMissile ("Brutal_LiquidBlood", 35, 0, random (0, 360), 2, random (30, 110))
+		9SA8 D 1 A_Die
 		stop
 
 	Death:
@@ -1551,7 +1551,7 @@ ACTOR DyingFrostBaron1
 		TNT1 A 0 A_NoBlocking
 		TNT1 A 0 A_Fall
 		TNT1 A 0 A_PlaySound("baron/death")
-		4SA8 DEFG 6
+		9SA8 DEFG 6
 		TNT1 A 0 A_SpawnItem("DeadFrostBaronClassic")
 		TNT1 A 0 A_SpawnItem ("GrowingBloodPool")
 		Stop
@@ -1562,10 +1562,10 @@ ACTOR DyingFrostBaron1
 		TNT1 A 0 A_SpawnItem("FrostBaronHeadExplode", 0, 62)
 		TNT1 A 0 A_SpawnItem ("ArmorShardFatalityBonus")
 		TNT1 AA 0 A_CustomMissile ("FrostBaronHeadPiece", 62, 0, random (0, 360), 2, random (0, 160))
-		8ADH A 9
-		8ADH B 9
-		8ADH C 9 A_BossDeath
-		8ADH D  9 A_NoBlocking
+		9ADH A 9
+		9ADH B 9
+		9ADH C 9 A_BossDeath
+		9ADH D  9 A_NoBlocking
 		TNT1 A 0 A_SpawnItem ("DeadFrostBaronNoHead", 1)
 		TNT1 A 0 A_SpawnItem ("GrowingBloodPool")
 		TNT1 A 0 A_SpawnItem ("DeadFrostBaronHalfDown", 1)
@@ -1601,7 +1601,7 @@ ACTOR DyingFrostBaron1
 		TNT1 AAAAA 0 A_CustomMissile ("Guts", 32, 0, random (0, 360), 2, random (0, 160))
 		TNT1 A 0 A_CustomMissile ("XDeathHalfFBR", 24, 0, random (0, 360), 2, random (0, 160))
 		TNT1 A 0 A_SpawnItem ("ArmorShardFatalityBonus")
-		88O2 AABCD 10
+		98O2 AABCD 10
 		TNT1 A 0 A_SpawnItem ("DeadFrostBaronHalfDown", 1)
 		TNT1 A 0 A_SpawnItem ("GrowingBloodPool")
 		Stop
@@ -1624,13 +1624,13 @@ ACTOR GenericFRBRGib1: XDeathArm1
 	States
 	{
 	Spawn:
-		8G71 A 4 A_CustomMissile ("Brutal_FlyingBloodTrail", 0, 0, random (0, 360), 2, random (0, 360))
+		9G71 A 4 A_CustomMissile ("Brutal_FlyingBloodTrail", 0, 0, random (0, 360), 2, random (0, 360))
 		Loop
 
 	Death:
 		TNT1 A 0
 		TNT1 A 0 A_QueueCorpse
-		8G71 A -1
+		9G71 A -1
 		Stop
 	}
 }
@@ -1642,13 +1642,13 @@ ACTOR GenericFrostBaronGib1: GenericFRBRGib1
 	States
 	{
 	Spawn:
-		8G71 E 4 A_CustomMissile ("Brutal_FlyingBloodTrail", 0, 0, random (0, 360), 2, random (0, 360))
+		9G71 E 4 A_CustomMissile ("Brutal_FlyingBloodTrail", 0, 0, random (0, 360), 2, random (0, 360))
 		Loop
 
 	Death:
 		TNT1 A 0
 		TNT1 A 0 A_QueueCorpse
-		8G71 E -1
+		9G71 E -1
 		Stop
 	}
 }
@@ -1666,13 +1666,13 @@ ACTOR GenericFrostBaronGib2: GenericFRBRGib1
 	States
 	{
 	Spawn:
-		8G71 F 4 A_CustomMissile ("Brutal_FlyingBloodTrail", 0, 0, random (0, 360), 2, random (0, 360))
+		9G71 F 4 A_CustomMissile ("Brutal_FlyingBloodTrail", 0, 0, random (0, 360), 2, random (0, 360))
 		Loop
 
 	Death:
 		TNT1 A 0
 		TNT1 A 0 A_QueueCorpse
-		8G71 F -1
+		9G71 F -1
 		Stop
 	}
 }
@@ -1695,12 +1695,12 @@ ACTOR XDeathFrostBaronTorso: XDeathArm1
 	{
 	Spawn:
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "Death")
-		8ORD ABCD 4 A_CustomMissile ("Brutal_FlyingBloodTrail", 0, 0, random (0, 360), 2, random (0, 360))
+		9ORD ABCD 4 A_CustomMissile ("Brutal_FlyingBloodTrail", 0, 0, random (0, 360), 2, random (0, 360))
 		Loop
 
 	Death:
 		TNT1 A 0 A_SpawnItem ("Brutal_BloodSpot", 0, 1)
-		8ORD E 1
+		9ORD E 1
 		HNDC A 0 A_SpawnItem("Gib_FrostBaronTorso",0,0,0,1)
 		Stop
 	}
@@ -1713,11 +1713,11 @@ actor Gib_FrostBaronLeg: LimbBase
 	States
 	{
 	Spawn:
-		8FBL I 1
+		9FBL I 1
 		TNT1 A 0 A_QueueCorpse
-		8FBL A 1900
+		9FBL A 1900
 		TNT1 A 0 A_JumpIfInventory("lowgraphicsmode", 1, "DoNothing")
-		8FBL A -1
+		9FBL A -1
 		Stop
 
 	Death.Desintegrate:
@@ -1732,7 +1732,7 @@ actor Gib_FrostBaronLeg: LimbBase
 	Pain:
 		TNT1 A 0
 		TNT1 A 0 ThrustThingZ(0,30,0,1)
-		8FBL ABCDEFGH 2
+		9FBL ABCDEFGH 2
 		Goto Spawn
 
 	Death.ExplosiveImpact:
@@ -1742,8 +1742,8 @@ actor Gib_FrostBaronLeg: LimbBase
 		TNT1 A 0 A_ChangeFlag("NOBLOCKMAP", 0)
 		TNT1 A 0
 		TNT1 A 0 ThrustThingZ(0,40,0,1)
-		8FBL A 5
-		8FBL ABCDEFGHABCDEFGH 5 A_CheckFloor("Landz")
+		9FBL A 5
+		9FBL ABCDEFGHABCDEFGH 5 A_CheckFloor("Landz")
 		Goto Landz
 
 	Landz:
@@ -1758,7 +1758,7 @@ actor Gib_FrostBaronTorso: LimbBase
 	States
 	{
 	Spawn:
-		8ORD E 1900 A_SpawnItem ("Brutal_BloodSpot", 0, 1)
+		9ORD E 1900 A_SpawnItem ("Brutal_BloodSpot", 0, 1)
 		Loop
 
 	Death:
@@ -1787,7 +1787,7 @@ ACTOR XDeathFrostBaronLeg: XDeathArm1
 	Spawn:
 		TNT1 A 0 A_SpawnItem ("Brutal_BloodSpot", 0, 1)
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "Death")
-		8FBL ABCDEFG 3 A_CustomMissile ("Brutal_FlyingBloodTrail", 0, 0, random (0, 360), 2, random (0, 360))
+		9FBL ABCDEFG 3 A_CustomMissile ("Brutal_FlyingBloodTrail", 0, 0, random (0, 360), 2, random (0, 360))
 		Loop
 
 	Death:
@@ -1867,13 +1867,13 @@ ACTOR XDeathFrostBaronHead5: XDeathBullArm1
 	Spawn:
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "Death")
 		TNT1 A 0 A_JumpIf(momz == 0, "Death")
-		XXE5 ABCDEFGH 3
+		0XE5 ABCDEFGH 3
 		Loop
 
 	Death:
 		TNT1 A 0 A_SpawnItem ("Brutal_BloodSpot", 0, 1)
-		XXE5 A 1 A_ChangeFlag("THRUACTORS",1)
-		XXE5 A 1 A_SpawnItem("FrostBaronHead",0,0,0,1)
+		0XE5 A 1 A_ChangeFlag("THRUACTORS",1)
+		0XE5 A 1 A_SpawnItem("FrostBaronHead",0,0,0,1)
 		Stop
 	}
 }
@@ -1900,17 +1900,17 @@ ACTOR FrostBaronHeadPiece
 	{
 	Spawn:
 		TNT1 A 0 A_JumpIf(waterlevel > 1, "Death")
-		XXE5 IJKL 4 //A_CustomMissile ("Green_FlyingBloodTrail", 0, 0, random (0, 360), 2, random (0, 360))
+		0XE5 IJKL 4 //A_CustomMissile ("Green_FlyingBloodTrail", 0, 0, random (0, 360), 2, random (0, 360))
 		Loop
 
 	Death:
-		XXE5 I 1
+		0XE5 I 1
 		TNT1 A 0 A_QueueCorpse
 		TNT1 A 0 ACS_NamedExecuteAlways("BDCheckJanitor", 0, 0, 0, 0)//Check Effects
 		Goto Rest
 
 	Rest:
-		XXE5 I 800
+		0XE5 I 800
 		TNT1 A 0 A_JumpIfInventory("lowgraphicsmode", 1, "DoNothing")
 		Loop
 
@@ -1962,10 +1962,10 @@ actor FrostBaronHead : LimbBase
 	States
 	{
 	Spawn:
-		XXE5 A 1
+		0XE5 A 1
 		TNT1 A 0 A_QueueCorpse
-		XXE5 A 1 A_SpawnItem ("Brutal_BloodSpot", 0, 1)
-		XXE5 A -1
+		0XE5 A 1 A_SpawnItem ("Brutal_BloodSpot", 0, 1)
+		0XE5 A -1
 		Loop
 
 	Pain:
@@ -1989,8 +1989,8 @@ actor FrostBaronHead : LimbBase
 	Death.Melee:
 	Death.SuperPunch:
 	Death.Kick:
-		XXE5 A 1 A_Pain
-		XXE5 A 1 A_FaceTarget
+		0XE5 A 1 A_Pain
+		0XE5 A 1 A_FaceTarget
 		TNT1 A 0 A_NoBlocking
 		TNT1 A 0 A_CustomMissile ("XDeathFrostBaronHeadKicked", 5, 0, random (170, 190), 2, random (20, 40))
 		TNT1 A 0 A_PlaySound("misc/xdeath5", 1)
@@ -2011,8 +2011,8 @@ actor FrostBaronHead : LimbBase
 	Death.ExplosiveImpact:
 		TNT1 A 0 A_NoBlocking
 		TNT1 A 0 ThrustThingZ(0,50,0,1)
-		XXE5 ABCDEFGH 3
-		XXE5 I 0 A_SpawnItem("XDeathFrostBaronHead5")
+		0XE5 ABCDEFGH 3
+		0XE5 I 0 A_SpawnItem("XDeathFrostBaronHead5")
 		Stop
 	}
 }

@@ -13,6 +13,14 @@
 #include "Actors/Monsters/Frozen.txt"
 #include "Actors/Monsters/MorphedMonsters.txt"
 
+// Marines : ne prennent plus le scientifique pour cible (remplacent NewMarine.txt)
+#include "Actors/Monsters/MarinesPatch.dec"
+#include "Actors/Monsters/BFGMarinePatch.dec"
+#include "Actors/Monsters/ChaingunMarinePatch.dec"
+#include "Actors/Monsters/PlasmagunMarinePatch.dec"
+#include "Actors/Monsters/RocketLauncherMarinePatch.dec"
+#include "Actors/Monsters/ShotgunMarinePatch.dec"
+
 #include "Actors/Monsters/PatchedMonsters/NewImp.txt"
 #include "Actors/Monsters/PatchedMonsters/NewRifleZombie.txt"
 #include "Actors/Monsters/PatchedMonsters/NewPistolZombie.txt"
@@ -36,7 +44,6 @@
 #include "Actors/Monsters/PatchedMonsters/NewCyberDemon.txt"
 #include "Actors/Monsters/PatchedMonsters/NewMastermind.txt"
 #include "Actors/Monsters/PatchedMonsters/NewNazi.txt"
-#include "Actors/Monsters/PatchedMonsters/NewMarine.txt"
 #include "Actors/Monsters/PatchedMonsters/FrozenBarrel.txt"
 #include "Actors/Monsters/PatchedMonsters/NewNightmareDemon.txt"
 #include "Actors/Monsters/PatchedMonsters/NewBrutalAnnihilator.txt"
@@ -44,9 +51,11 @@
 #include "Actors/Monsters/PatchedMonsters/NewAstralCaco.txt"
 
 #include "Actors/Monsters/FrostBaron.dec"
+#include "Actors/Monsters/FrostKnight.dec"
 #include "Actors/Monsters/Cryotron.dec"
 #include "Actors/Monsters/Cryocubus.txt"
 #include "Actors/Monsters/Frostbrain.dec"
+#include "Actors/Monsters/IceImp.dec"
 #include "Actors/Monsters/Scientist.dec"
 #include "Actors/Monsters/Rat.dec"
 #include "Actors/Monsters/Freezebot.txt"
