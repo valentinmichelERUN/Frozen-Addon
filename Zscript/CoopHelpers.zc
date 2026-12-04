@@ -83,6 +83,8 @@ class CFzA_UseUpgrader : SwitchableDecoration
 // DECORATE uses AAPTR_MASTER wherever it used AAPTR_PLAYER1.
 class CFzA_ScientistBase : SwitchableDecoration
 {
+	bool leftBecauseAllDead;
+
 	private bool IsValidLeader(Actor a)
 	{
 		return a && a.player && a.player.mo == a && a.health > 0;
@@ -111,21 +113,19 @@ class CFzA_ScientistBase : SwitchableDecoration
 			CFzA_UpdateLeader();
 			// Shared quest: once given, every player keeps "QuestGiven"
 			// (players who join late, or respawn with a fresh inventory).
-			if ((level.maptime % 35) == 0 && CountInv("ScientistGaveQuest") > 0)
+			if ((level.maptime % 5) == 0 && CountInv("ScientistGaveQuest") > 0)
 				CFzA_Coop.GiveAll("QuestGiven", 1);
+
+			// Replaces A_CheckProximity("playersdead", "PlayerPawn", ..., CPXF_DEADONLY):
+			// in coop, the corpse left by a respawned player made the scientist vanish.
+			// Now he only leaves when every player is dead.
+			if (!leftBecauseAllDead && CFzA_Coop.AllPlayersDead())
+			{
+				leftBecauseAllDead = true;
+				SetStateLabel("playersdead");
+			}
 		}
 		Super.Tick();
-	}
-
-	// Shared quest: give / take a token to/from every player in the game.
-	action void CFzA_GiveAllPlayers(class<Inventory> item, int amount = 1)
-	{
-		CFzA_Coop.GiveAll(item, amount);
-	}
-
-	action void CFzA_TakeAllPlayers(class<Inventory> item, int amount = 1)
-	{
-		CFzA_Coop.TakeAll(item, amount);
 	}
 
 	override void Activate(Actor activator)
@@ -139,13 +139,38 @@ class CFzA_ScientistBase : SwitchableDecoration
 		if (IsValidLeader(activator)) master = activator;
 		Super.Deactivate(activator);
 	}
+}
 
-	// Replaces A_CheckProximity("playersdead", "PlayerPawn", ..., CPXF_DEADONLY):
-	// in coop, the corpse left by a respawned player made the scientist vanish.
-	// Now he only leaves when every player is dead.
-	action state CFzA_JumpIfAllPlayersDead(statelabel label)
+// Tokens given by the scientist (DECORATE cannot call ZScript functions):
+// on pickup, they take the token from EVERY player, then disappear.
+class CFzA_TakeFromAllPlayers : Inventory
+{
+	class<Inventory> takeItem;
+
+	Default
 	{
-		if (CFzA_Coop.AllPlayersDead()) return ResolveState(label);
-		return null;
+		+INVENTORY.AUTOACTIVATE
+		Inventory.MaxAmount 0;
 	}
+
+	override bool Use(bool pickup)
+	{
+		CFzA_Coop.TakeAll(takeItem, 1);
+		return true;
+	}
+}
+
+class CFzA_TakeFirstMetAll : CFzA_TakeFromAllPlayers
+{
+	override void BeginPlay() { Super.BeginPlay(); takeItem = "ScientistFirstmet"; }
+}
+
+class CFzA_TakeInsaneAll : CFzA_TakeFromAllPlayers
+{
+	override void BeginPlay() { Super.BeginPlay(); takeItem = "scientinsanetoken"; }
+}
+
+class CFzA_TakeQuestGivenAll : CFzA_TakeFromAllPlayers
+{
+	override void BeginPlay() { Super.BeginPlay(); takeItem = "QuestGiven"; }
 }
