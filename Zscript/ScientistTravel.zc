@@ -43,6 +43,8 @@ class CFzA_SciQuestMemo : Inventory
 
 class CFzA_ScientistTravel play
 {
+	const SCIENTIST_TID = 213471;
+
 	// ---- Echantillons ----------------------------------------------------
 
 	// Un joueur a-t-il le jeton "le scientifique nous suit" ?
@@ -157,6 +159,12 @@ class CFzA_ScientistTravel play
 			sci.Destroy();
 			return false;
 		}
+
+		// meme TID que les autres apparitions (Scientist.dec, SpawnScientist) :
+		// le HUD CatsVisor trouve le scientifique par ce TID (barre de vie,
+		// echantillons donnes). Sans lui, rien ne s'affichait apres un
+		// changement de map.
+		sci.ChangeTid(SCIENTIST_TID);
 
 		Actor.Spawn("ScientistTeleportFog", sci.pos, ALLOW_REPLACE);
 		return true;
