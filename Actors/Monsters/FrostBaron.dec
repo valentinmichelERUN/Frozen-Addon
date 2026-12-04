@@ -539,8 +539,8 @@ ACTOR FrostBaron : BaronofHell2
 		Stop
 		
 	Raise:
-		BOSS O 8
-		BOSS NMLKJI 8
+		FRB9 E 8
+		FRB9 DCBA 8
 		TNT1 A 0 A_SpawnItemEx("FrostBaron_NobleHeadshot",0,0,62,0,0,0,0,SXF_SETMASTER|SXF_NOCHECKPOSITION)
 		Goto See
 
@@ -1336,8 +1336,8 @@ Actor FatalizedFrostBaron : DeadFrostBaron
 States
 	{
 	Spawn:
-		9SA9 F 0
-		9SA9 F 0 ACS_NamedExecuteAlways("SlaughtermapCheckCorpse", 0, 0, 0, 0)
+		9SA9 A 0
+		9SA9 A 0 ACS_NamedExecuteAlways("SlaughtermapCheckCorpse", 0, 0, 0, 0)
 		9SA9 A -1
 		Stop		
 	}
