@@ -31,7 +31,7 @@ ACTOR FrostBaron : BaronofHell2
 	damagefactor "DontCallTheBaron", 0.0
 	DamageFactor "Ice", 0.0 DamageFactor "Freeze", 0.0 DamageFactor "CauseSplash", 0.0 DamageFactor "CauseObjectsToSplashSlime", 0.0 DamageFactor "CauseObjectsToSplashNukage", 0.0
 	DamageFactor "CauseObjectsToSplashBlood", 0.0 DamageFactor "CauseObjectsToSplashLava", 0.0
-	DamageFactor "Head", 0.80
+	DamageFactor "Head", 0.50 // tirs a la tete (hitbox) : moins que le Baron de Brutal Doom (1.0)
 	damagefactor "Fatality", 3.0
 	damagefactor "Blood", 0.0 damagefactor "BlueBlood", 0.0 damagefactor "GreenBlood", 0.0
 	//BloodType "Blood_Noble", "GreenSawBlood", "GreenSawBlood"
@@ -986,6 +986,7 @@ ACTOR FrostBaron : BaronofHell2
 
 actor FrostBaron_NobleHeadshot: NobleHeadshot2 // degats de tete du mod, comme le Baron normal
 {
+	+NORADIUSDMG // les explosions touchent deja le corps, pas de degats doubles par la tete
 	
 	BloodType "Brutal_Blood", "SawBlood", "SawBlood"
 	BloodColor "Red"
