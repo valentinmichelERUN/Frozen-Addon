@@ -14,6 +14,13 @@ class BloodSampleEvent : EventHandler
 	// aussi lacher un echantillon, mais rarement.
 	const SAMPLE_MINCHANCE = 0.01;
 
+	// Echantillon pur (rare, vaut 2) : chance sur les boss et sur les
+	// variantes gelees du mod, avant facteur distance et CVar.
+	const PURE_BOSSCHANCE = 0.5;
+	const PURE_FROSTCHANCE = 0.08;
+	// PV max a partir desquels un monstre sans +BOSS compte comme un boss.
+	const PURE_BOSSHP = 3000;
+
 	clearscope static Vector3 WigglePos(Actor act)
 	{
 		return (
@@ -60,6 +67,39 @@ class BloodSampleEvent : EventHandler
 		return false;
 	}
 
+	// Facteur distance : 1 jusqu'a SAMPLE_FULLDIST, puis descend jusqu'a
+	// SAMPLE_FARFACTOR a la limite du rayon.
+	static double DistFactor(double dist)
+	{
+		double t = clamp((dist - SAMPLE_FULLDIST) / (SAMPLE_RANGE - SAMPLE_FULLDIST), 0., 1.);
+		return 1. - (1. - SAMPLE_FARFACTOR) * t;
+	}
+
+	static double DropMult()
+	{
+		let cv = CVar.FindCVar('CFzA_SampleDropMult');
+		return cv ? max(cv.GetFloat(), 0.) : 1.;
+	}
+
+	// Variantes gelees du mod. Cryotron est en ZScript (Cryotron1 en herite) ;
+	// les autres sont en DECORATE, donc comparees par nom de classe.
+	static bool IsFrostVariant(Actor mo)
+	{
+		if (mo is "Cryotron") return true;
+		Name n = mo.GetClassName();
+		return n == 'Cryocubus' || n == 'Frostbrain' || n == 'FrostBaron';
+	}
+
+	// Chance d'echantillon pur (0 pour les monstres normaux).
+	static double PureChance(Actor mo, double dist)
+	{
+		double base = 0;
+		if (mo.bBoss || mo.SpawnHealth() >= PURE_BOSSHP) base = PURE_BOSSCHANCE;
+		else if (IsFrostVariant(mo)) base = PURE_FROSTCHANCE;
+		if (base <= 0) return 0;
+		return clamp(base * DistFactor(dist) * DropMult(), 0., 1.);
+	}
+
 	// Chance de drop : monte avec les PV max, baisse avec la distance au
 	// scientifique, puis multipliee par la CVar CFzA_SampleDropMult.
 	static double DropChance(Actor mo, double dist)
@@ -68,17 +108,11 @@ class BloodSampleEvent : EventHandler
 		double hpChance = (hp * hp) / (hp * hp + SAMPLE_HPREF * SAMPLE_HPREF);
 		hpChance = max(hpChance, SAMPLE_MINCHANCE);
 
-		double t = clamp((dist - SAMPLE_FULLDIST) / (SAMPLE_RANGE - SAMPLE_FULLDIST), 0., 1.);
-		double distFactor = 1. - (1. - SAMPLE_FARFACTOR) * t;
-
-		double mult = 1.;
-		let cv = CVar.FindCVar('CFzA_SampleDropMult');
-		if (cv) mult = max(cv.GetFloat(), 0.);
-
-		return clamp(hpChance * distFactor * mult, 0., 1.);
+		return clamp(hpChance * DistFactor(dist) * DropMult(), 0., 1.);
 	}
 
 	// Couleur de l'echantillon selon le monstre (basee sur le Tag).
+	// 0 rouge, 1 bleu, 2 vert, 3 pur.
 	static int SampleColor(Actor mo)
 	{
 		String tag = mo.GetTag();
@@ -87,12 +121,17 @@ class BloodSampleEvent : EventHandler
 		return 0;
 	}
 
-	static void DropSample(Actor mo)
+	static void DropSample(Actor mo, bool pure = false)
 	{
 		Actor spawnee;
 		Color haloColor;
-		int c = SampleColor(mo);
-		if (c == 1)
+		int c = pure ? 3 : SampleColor(mo);
+		if (c == 3)
+		{
+			spawnee = Actor.Spawn("BloodSamplePUREPickup", WigglePos(mo));
+			haloColor = Color(255, 255, 200, 60);
+		}
+		else if (c == 1)
 		{
 			spawnee = Actor.Spawn("BloodSampleBLUEPickup", WigglePos(mo));
 			haloColor = Color(255, 64, 128, 255);
@@ -134,8 +173,11 @@ class BloodSampleEvent : EventHandler
 			dist = SAMPLE_RANGE; // jeton seul : on prend la limite du rayon
 		}
 
+		// Echantillon pur : boss et variantes gelees, a la place du normal.
+		if (frandom[CFzA_Samples](0., 1.) < PureChance(e.thing, dist))
+			DropSample(e.thing, true);
 		// Tue gele : drop garanti (si un scientifique est a portee).
-		if (KilledFrozen(e) || frandom[CFzA_Samples](0., 1.) < DropChance(e.thing, dist))
+		else if (KilledFrozen(e) || frandom[CFzA_Samples](0., 1.) < DropChance(e.thing, dist))
 			DropSample(e.thing);
 	}
 }
