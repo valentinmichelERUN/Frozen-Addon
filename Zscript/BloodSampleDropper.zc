@@ -111,7 +111,7 @@ class BloodSampleEvent : EventHandler
 	}
 
 	// Couleur de l'echantillon = couleur du sang du monstre.
-	// 0 rouge, 1 bleu, 2 vert (3 = pur, choisi ailleurs).
+	// 0 rouge, 1 bleu, 2 vert.
 	// Avant : base sur le Tag, qui est traduit (jeu en francais : "Cacodemon"
 	// ne correspond plus) et different selon les variantes de Brutal Doom.
 	static int SampleColor(Actor mo)
@@ -142,10 +142,13 @@ class BloodSampleEvent : EventHandler
 	{
 		Actor spawnee;
 		Color haloColor;
-		int c = pure ? 3 : SampleColor(mo);
-		if (c == 3)
+		int c = SampleColor(mo);
+		if (pure)
 		{
-			spawnee = Actor.Spawn("BloodSamplePUREPickup", WigglePos(mo));
+			// pur : couleur du sang du monstre, halo dore pour tous
+			if (c == 1) spawnee = Actor.Spawn("BloodSamplePUREBLUEPickup", WigglePos(mo));
+			else if (c == 2) spawnee = Actor.Spawn("BloodSamplePUREGREENPickup", WigglePos(mo));
+			else spawnee = Actor.Spawn("BloodSamplePUREPickup", WigglePos(mo));
 			haloColor = Color(255, 255, 200, 60);
 		}
 		else if (c == 1)
