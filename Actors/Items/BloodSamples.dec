@@ -86,6 +86,25 @@ ACTOR BloodSamplePUREPickup : CustomInventory
 		Stop
 	}
 }
+// Echantillons purs bleu et vert : meme objet (vaut 2), seule l'image change.
+ACTOR BloodSamplePUREBLUEPickup : BloodSamplePUREPickup
+{
+	States
+	{
+	Spawn:
+		BL0S MMMNNNOOO 2 Bright 
+		Loop
+	}
+}
+ACTOR BloodSamplePUREGREENPickup : BloodSamplePUREPickup
+{
+	States
+	{
+	Spawn:
+		BL0S PPPQQQRRR 2 Bright 
+		Loop
+	}
+}
 ACTOR BloodSampleRED : Inventory { Inventory.MaxAmount 5 }
 ACTOR BloodSampleGREEN : Inventory { Inventory.MaxAmount 5 }
 ACTOR BloodSampleBLUE : Inventory { Inventory.MaxAmount 5 }
