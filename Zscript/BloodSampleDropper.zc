@@ -54,15 +54,14 @@ class BloodSampleEvent : EventHandler
 	}
 
 	// Vrai si le monstre meurt gele (il se change en statue de glace).
-	static bool KilledFrozen(WorldEvent e)
+	static bool KilledFrozen(Actor mo, Actor killer, Name damageType)
 	{
-		Actor mo = e.thing;
-		if (e.DamageType == 'Ice')
+		if (damageType == 'Ice')
 			return mo.FindState("Death.Ice", true) != null;
-		if (e.DamageType == 'Freeze')
+		if (damageType == 'Freeze')
 			return mo.FindState("Death.Freeze", true) != null;
 		// Death.Head saute vers Death.Freeze quand le tueur a une arme a glace.
-		if (e.DamageType == 'Head' && e.DamageSource.FindInventory("HasFreezerWeapon"))
+		if (damageType == 'Head' && killer.FindInventory("HasFreezerWeapon"))
 			return mo.FindState("Death.Freeze", true) != null;
 		return false;
 	}
@@ -159,26 +158,77 @@ class BloodSampleEvent : EventHandler
 		}
 	}
 
+	// Monstres tues par leur hitbox de tete : on attend le degat du joueur
+	// sur la hitbox pour savoir qui a tue (vide a chaque tic).
+	Array<Actor> headKills;
+	Array<Name> headKillTypes;
+
+	// Hitbox de tete Brutal Doom (HeadHitbox2, NobleHeadshot...) ou statue
+	// de glace : pas de vrai monstre, jamais d'echantillon.
+	static bool IsHelperActor(Actor mo)
+	{
+		return mo.bGhost || mo.bNeverTarget;
+	}
+
+	override void WorldTick()
+	{
+		headKills.Clear();
+		headKillTypes.Clear();
+	}
+
 	override void WorldThingDamaged(WorldEvent e)
 	{
-		if (!e.thing || !e.thing.bSolid || !e.thing.bIsMonster || e.thing.health > 0)
+		Actor mo = e.thing;
+		Actor src = e.DamageSource;
+		if (!mo || !src) return;
+
+		// Degat du joueur sur une hitbox de tete dont le monstre vient de
+		// mourir par cette meme hitbox (A_DamageMaster) : le tueur est le joueur.
+		if (src.player && mo.master && IsHelperActor(mo))
+		{
+			int i = headKills.Find(mo.master);
+			if (i < headKills.Size())
+			{
+				Actor victim = headKills[i];
+				Name dmgType = headKillTypes[i];
+				headKills.Delete(i);
+				headKillTypes.Delete(i);
+				if (victim) TryDrop(victim, src, dmgType);
+			}
 			return;
-		if (!e.DamageSource || !e.DamageSource.player)
+		}
+
+		// Pas de test sur bSolid : l'evenement arrive apres la mort, et un
+		// monstre dont l'etat Death fait A_NoBlocking en 0 tic (Frost Baron)
+		// n'est deja plus solide.
+		if (!mo.bIsMonster || mo.health > 0 || IsHelperActor(mo))
 			return;
 
-		double dist = ScientistDistance(e.thing);
+		if (src.player)
+			TryDrop(mo, src, e.DamageType);
+		else if (src.master == mo)
+		{
+			// tue par sa hitbox : resolu juste apres, au degat sur la hitbox
+			headKills.Push(mo);
+			headKillTypes.Push(e.DamageType);
+		}
+	}
+
+	static void TryDrop(Actor mo, Actor killer, Name damageType)
+	{
+		double dist = ScientistDistance(mo);
 		if (dist < 0)
 		{
-			if (!e.thing.FindInventory("ScientistHere")) return;
+			if (!mo.FindInventory("ScientistHere")) return;
 			dist = SAMPLE_RANGE; // jeton seul : on prend la limite du rayon
 		}
 
 		// Echantillon pur : boss et variantes gelees, a la place du normal.
-		if (frandom[CFzA_Samples](0., 1.) < PureChance(e.thing, dist))
-			DropSample(e.thing, true);
+		if (frandom[CFzA_Samples](0., 1.) < PureChance(mo, dist))
+			DropSample(mo, true);
 		// Tue gele : drop garanti (si un scientifique est a portee).
-		else if (KilledFrozen(e) || frandom[CFzA_Samples](0., 1.) < DropChance(e.thing, dist))
-			DropSample(e.thing);
+		else if (KilledFrozen(mo, killer, damageType) || frandom[CFzA_Samples](0., 1.) < DropChance(mo, dist))
+			DropSample(mo);
 	}
 }
 
