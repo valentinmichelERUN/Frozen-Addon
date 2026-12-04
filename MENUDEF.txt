@@ -170,7 +170,9 @@ Title "Frozen Addon Gameplay Options"
   Option "Cryocubus Spawning", "CFzA_DisableCryocubus", "DisableCryocubusValue"
   Option "Frostbrain Spawning", "CFzA_DisableFrostbrain", "DisableFrostbrainValue"
   Option "Frost Baron Spawning", "CFzA_DisableFrostBaron", "DisableFrostBaronValue"
+  Option "Frost Knight Spawning", "CFzA_DisableFrostKnight", "DisableFrostKnightValue"
   Option "Cryotron Spawning", "CFzA_DisableCryotron", "DisableCryotronValue"
+  Option "Ice Imp Spawning", "CFzA_DisableIceImp", "DisableIceImpValue"
   Option "Monsters stay frozen", "CFzA_StayFrozen", "YesNo"
   Option "Shatter debris amount", "CFzA_DebrisAmount", "DebrisAmountValue"
   StaticText " "
@@ -227,6 +229,20 @@ OptionValue "DisableFrostbaronValue"
 	0, "Random"
 	1, "Baron Of Hell Only"
 	2, "Frost Baron Only"
+}
+
+OptionValue "DisableFrostKnightValue"
+{
+	0, "Random"
+	1, "Hell Knight Only"
+	2, "Frost Knight Only"
+}
+
+OptionValue "DisableIceImpValue"
+{
+	0, "Random"
+	1, "Imp Only"
+	2, "Ice Imp Only"
 }
 OptionValue "ChaingunSpawnerValue"
 {
