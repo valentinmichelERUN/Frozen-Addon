@@ -1184,11 +1184,13 @@ ACTOR Scientist : CFzA_ScientistBase // ZScript (CoopHelpers.zc) : master = joue
 	FireGunIce: // glace : degats Freeze + ralentissement
 		TNT1 A 0 A_PlaySound("Pistol/Fire")
 		TNT1 A 0 A_CustomMissile("DistantFireSoundRifle", 32, 0, 0, 1, 0)
+		TNT1 A 0 A_SpawnItemEx("CFzA_SciMuzzleIce", 24, 0, 44, 0, 0, 0, 0, SXF_NOCHECKPOSITION) // petit effet au canon
 		SZF1 D 2 BRIGHT A_CustomMissile("CFzA_SciTracerIce", 45, 0, random(-2, 2), 1, random(-2, 2))
 		TNT1 A 0 A_SpawnItem ("PistolCaseSpawn", 0, 30,0)
 		SZF1 B 12 A_FaceTarget
 		TNT1 A 0 A_PlaySound("Pistol/Fire")
 		TNT1 A 0 A_CustomMissile("DistantFireSoundRifle", 32, 0, 0, 1, 0)
+		TNT1 A 0 A_SpawnItemEx("CFzA_SciMuzzleIce", 24, 0, 44, 0, 0, 0, 0, SXF_NOCHECKPOSITION) // petit effet au canon
 		SZF1 D 2 BRIGHT A_CustomMissile("CFzA_SciTracerIce", 45, 0, random(-2, 2), 1, random(-2, 2))
 		TNT1 A 0 A_SpawnItem ("PistolCaseSpawn", 0, 30,0)
 		SZF1 B 12 A_FaceTarget
@@ -1198,11 +1200,13 @@ ACTOR Scientist : CFzA_ScientistBase // ZScript (CoopHelpers.zc) : master = joue
 	FireGunFire: // feu : degats Fire de Brutal Doom
 		TNT1 A 0 A_PlaySound("Pistol/Fire")
 		TNT1 A 0 A_CustomMissile("DistantFireSoundRifle", 32, 0, 0, 1, 0)
+		TNT1 A 0 A_SpawnItemEx("CFzA_SciMuzzleFire", 24, 0, 44, 0, 0, 0, 0, SXF_NOCHECKPOSITION) // petit effet au canon
 		SZF1 E 2 BRIGHT A_CustomMissile("CFzA_SciTracerFire", 45, 0, random(-2, 2), 1, random(-2, 2))
 		TNT1 A 0 A_SpawnItem ("PistolCaseSpawn", 0, 30,0)
 		SZF1 B 12 A_FaceTarget
 		TNT1 A 0 A_PlaySound("Pistol/Fire")
 		TNT1 A 0 A_CustomMissile("DistantFireSoundRifle", 32, 0, 0, 1, 0)
+		TNT1 A 0 A_SpawnItemEx("CFzA_SciMuzzleFire", 24, 0, 44, 0, 0, 0, 0, SXF_NOCHECKPOSITION) // petit effet au canon
 		SZF1 E 2 BRIGHT A_CustomMissile("CFzA_SciTracerFire", 45, 0, random(-2, 2), 1, random(-2, 2))
 		TNT1 A 0 A_SpawnItem ("PistolCaseSpawn", 0, 30,0)
 		SZF1 B 12 A_FaceTarget
@@ -1212,11 +1216,13 @@ ACTOR Scientist : CFzA_ScientistBase // ZScript (CoopHelpers.zc) : master = joue
 	FireGunLightning: // foudre : degats Lightning + arcs
 		TNT1 A 0 A_PlaySound("Pistol/Fire")
 		TNT1 A 0 A_CustomMissile("DistantFireSoundRifle", 32, 0, 0, 1, 0)
+		TNT1 A 0 A_SpawnItemEx("CFzA_SciMuzzleLightning", 24, 0, 44, 0, 0, 0, 0, SXF_NOCHECKPOSITION) // petit effet au canon
 		SZF1 F 2 BRIGHT A_CustomMissile("CFzA_SciTracerLightning", 45, 0, random(-2, 2), 1, random(-2, 2))
 		TNT1 A 0 A_SpawnItem ("PistolCaseSpawn", 0, 30,0)
 		SZF1 B 12 A_FaceTarget
 		TNT1 A 0 A_PlaySound("Pistol/Fire")
 		TNT1 A 0 A_CustomMissile("DistantFireSoundRifle", 32, 0, 0, 1, 0)
+		TNT1 A 0 A_SpawnItemEx("CFzA_SciMuzzleLightning", 24, 0, 44, 0, 0, 0, 0, SXF_NOCHECKPOSITION) // petit effet au canon
 		SZF1 F 2 BRIGHT A_CustomMissile("CFzA_SciTracerLightning", 45, 0, random(-2, 2), 1, random(-2, 2))
 		TNT1 A 0 A_SpawnItem ("PistolCaseSpawn", 0, 30,0)
 		SZF1 B 12 A_FaceTarget
