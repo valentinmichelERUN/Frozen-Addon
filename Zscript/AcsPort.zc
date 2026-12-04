@@ -349,6 +349,56 @@ class CFzA_PlayerScripts : EventHandler
 	const SCI_TRY_EVERY = 5;  // tics between two tries
 	const SCI_MAX_TRIES = 70; // about 10 seconds, then he is put on the player
 
+	// Scientist met on the map (settings in CFzA_ScientistEncounter,
+	// ScientistTravel.zc): a ScientistSpawner at a random spot a little after
+	// the start, and the scientist near a player if nobody met him by 5-6 min.
+	int sciPlaceTic;
+	int sciDeadlineTic;
+	bool sciMet;     // a living scientist was seen on this map
+	bool sciPlaced;  // the random spot was tried
+	Actor sciSpawner;
+
+	override void WorldLoaded(WorldEvent e)
+	{
+		if (e.IsSaveGame) return;
+		sciPlaceTic = TICRATE * random[CFzA_Scientist](CFzA_ScientistEncounter.RANDOM_MIN_SEC, CFzA_ScientistEncounter.RANDOM_MAX_SEC);
+		sciDeadlineTic = TICRATE * random[CFzA_Scientist](CFzA_ScientistEncounter.DEADLINE_MIN_SEC, CFzA_ScientistEncounter.DEADLINE_MAX_SEC);
+	}
+
+	void CFzA_ScientistEncounterTick()
+	{
+		if (sciMet) return;
+		if (level.maptime % TICRATE) return; // once a second is enough
+		if (CFzA_Script.CFzA_CVarInt('CFzA_ScientistOption') != 1) return;
+
+		// already here (follows the players from the previous map, or met)
+		if (sciPending || CFzA_Script.CFzA_CountAlive("Scientist") > 0)
+		{
+			sciMet = true;
+			if (sciSpawner) sciSpawner.Destroy();
+			return;
+		}
+
+		if (!sciPlaced && level.maptime >= sciPlaceTic)
+		{
+			sciPlaced = true;
+			if (CFzA_Script.CFzA_CountAlive("ScientistSpawner") == 0)
+				sciSpawner = CFzA_ScientistEncounter.PlaceRandomSpawner();
+		}
+
+		if (level.maptime >= sciDeadlineTic)
+		{
+			Actor pl = CFzA_ScientistTravel.PickLeader();
+			if (!pl) return; // everybody is dead: later
+			// put him on the player after 30 s without a free spot
+			if (CFzA_ScientistTravel.SpawnNear(pl, level.maptime >= sciDeadlineTic + 30 * TICRATE))
+			{
+				sciMet = true;
+				if (sciSpawner) sciSpawner.Destroy();
+			}
+		}
+	}
+
 	override void WorldTick()
 	{
 		if (sciPending && level.maptime >= 1 && (level.maptime % SCI_TRY_EVERY) == 1)
@@ -356,6 +406,8 @@ class CFzA_PlayerScripts : EventHandler
 			sciTries++;
 			if (CFzA_ScientistTravel.TryBring(sciTries >= SCI_MAX_TRIES)) sciPending = false;
 		}
+
+		CFzA_ScientistEncounterTick();
 
 		// The ACS loops ran every 2 tics
 		if (level.maptime % 2) return;
@@ -423,22 +475,8 @@ class CFzA_PlayerScripts : EventHandler
 // Scientist (SpawnerScripts.o, BloodSampleMsg.o)
 // =============================================================================
 
-// "CheckScientist": health items may bring the scientist into the map, if
-// he is enabled and not already there.
-class CFzA_CheckScientist : CFzA_Script
-{
-	override bool Run()
-	{
-		if (master
-			&& CFzA_CountAlive("ScientistSpawner") == 0
-			&& CFzA_CountAlive("Scientist") == 0
-			&& CFzA_CVarInt('CFzA_ScientistOption') == 1)
-		{
-			CFzA_JumpTo(master, "SpawnScientist");
-		}
-		return false;
-	}
-}
+// (The health items no longer bring the scientist: "CheckScientist" is gone.
+// He now appears at a random spot of the map, see ScientistTravel.zc.)
 
 // "CheckScientist2": the scientist spawner only spawns him if he is not
 // already there.
