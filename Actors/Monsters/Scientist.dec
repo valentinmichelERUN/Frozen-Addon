@@ -1084,7 +1084,7 @@ ACTOR Scientist : CFzA_ScientistBase // ZScript (CoopHelpers.zc) : master = joue
 	
 	CheckRetreat:
 		TNT1 A 0
-		TNT1 A 0 A_Jump(16, "Courage")
+		TNT1 A 0 A_Jump(20, "Courage")
 		TNT1 A 0 A_JumpIfCloser(500, "Retreat")
 		Goto TakeCover
 		
