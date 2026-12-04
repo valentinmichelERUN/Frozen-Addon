@@ -234,6 +234,11 @@ ACTOR Scientist : CFzA_ScientistBase // ZScript (CoopHelpers.zc) : master = joue
 		TNT1 A 0 A_UnSetInvulnerable
 		TNT1 A 0 a_lookEx(LOF_NOSOUNDCHECK , 0, 700, 0, 360)
 		SZTW A 0 A_JumpIfInTargetInventory("MonsterDetected",1,"CheckRetreat")
+		// Pas de danger : la cible redevient son joueur (master). Sinon les tests
+		// de distance ci-dessous visaient l'ancienne cible (souvent un monstre
+		// mort a cote de lui) et il restait plante la, jusqu'a ce qu'on le frappe.
+		TNT1 A 0 A_JumpIf(IsPointerEqual(AAPTR_MASTER, AAPTR_NULL), 2)
+		TNT1 A 0 A_RearrangePointers(AAPTR_MASTER)
 		TNT1 AA 0
 		tnt1 a 0 A_JumpIfCloser(95,"Waits")
 		TNT1 A 0 A_ChangeFlag(FRIENDLY,0)
