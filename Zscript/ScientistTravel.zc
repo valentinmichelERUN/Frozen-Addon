@@ -189,6 +189,16 @@ class CFzA_ScientistEncounter play
 	// L'etat (moments tires au hasard, deja rencontre...) est dans
 	// CFzA_PlayerScripts (AcsPort.zc), qui est sauvegarde avec la partie.
 
+	static int RandomPlaceTic()
+	{
+		return TICRATE * random[CFzA_Scientist](RANDOM_MIN_SEC, RANDOM_MAX_SEC);
+	}
+
+	static int RandomDeadlineTic()
+	{
+		return TICRATE * random[CFzA_Scientist](DEADLINE_MIN_SEC, DEADLINE_MAX_SEC);
+	}
+
 	// Un ScientistSpawner a la place d'un objet ou d'un monstre de la map,
 	// loin des joueurs et hors de leur vue. null si aucun endroit ne convient.
 	static Actor PlaceRandomSpawner()
