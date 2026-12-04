@@ -23,6 +23,28 @@ class CFzA_Coop play
 		return best;
 	}
 
+	static void GiveAll(class<Inventory> item, int amount)
+	{
+		if (!item) return;
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (!playeringame[i] || !players[i].mo) continue;
+			let mo = players[i].mo;
+			let maxAmt = GetDefaultByType(item).MaxAmount;
+			if (mo.CountInv(item) < maxAmt) mo.GiveInventory(item, amount);
+		}
+	}
+
+	static void TakeAll(class<Inventory> item, int amount)
+	{
+		if (!item) return;
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (!playeringame[i] || !players[i].mo) continue;
+			players[i].mo.TakeInventory(item, amount);
+		}
+	}
+
 	static bool AllPlayersDead()
 	{
 		bool anyone = false;
@@ -84,8 +106,26 @@ class CFzA_ScientistBase : SwitchableDecoration
 	override void Tick()
 	{
 		// Check before the states run, so AAPTR_MASTER is always a player
-		if (health > 0) CFzA_UpdateLeader();
+		if (health > 0)
+		{
+			CFzA_UpdateLeader();
+			// Shared quest: once given, every player keeps "QuestGiven"
+			// (players who join late, or respawn with a fresh inventory).
+			if ((level.maptime % 35) == 0 && CountInv("ScientistGaveQuest") > 0)
+				CFzA_Coop.GiveAll("QuestGiven", 1);
+		}
 		Super.Tick();
+	}
+
+	// Shared quest: give / take a token to/from every player in the game.
+	action void CFzA_GiveAllPlayers(class<Inventory> item, int amount = 1)
+	{
+		CFzA_Coop.GiveAll(item, amount);
+	}
+
+	action void CFzA_TakeAllPlayers(class<Inventory> item, int amount = 1)
+	{
+		CFzA_Coop.TakeAll(item, amount);
 	}
 
 	override void Activate(Actor activator)
