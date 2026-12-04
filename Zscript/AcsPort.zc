@@ -334,19 +334,29 @@ class CFzA_PlayerScripts : EventHandler
 		mo.TakeInventory("QuestGiven", 1);
 
 		// "ScientistAllySpawner": the scientist who follows the players comes
-		// along to the next map.
-		if (mo.health > 0)
+		// along to the next map. Only ONE for all players, placed in
+		// WorldTick (ScientistTravel.zc).
+		if (mo.CountInv("NumberOfAlliesScientist") > 0)
 		{
-			int allies = mo.CountInv("NumberOfAlliesScientist");
-			for (int i = 0; i < allies; i++)
-			{
-				Actor.Spawn("ScientistSpawner", mo.pos + (50, 50, 0), ALLOW_REPLACE);
-			}
+			sciPending = true;
+			sciTries = 0;
 		}
 	}
 
+	// Scientist arriving with the players (see PlayerEntered)
+	bool sciPending;
+	int sciTries;
+	const SCI_TRY_EVERY = 5;  // tics between two tries
+	const SCI_MAX_TRIES = 70; // about 10 seconds, then he is put on the player
+
 	override void WorldTick()
 	{
+		if (sciPending && level.maptime >= 1 && (level.maptime % SCI_TRY_EVERY) == 1)
+		{
+			sciTries++;
+			if (CFzA_ScientistTravel.TryBring(sciTries >= SCI_MAX_TRIES)) sciPending = false;
+		}
+
 		// The ACS loops ran every 2 tics
 		if (level.maptime % 2) return;
 
@@ -542,7 +552,9 @@ class CFzA_RemoveScientistAlly : CFzA_Script
 			if (playeringame[p] && players[p].mo) players[p].mo.TakeInventory("NumberOfAlliesScientist", 1);
 		}
 		// he is gone for good (reward given or dead): forget his element
+		// and the samples he had
 		CFzA_ScientistElement.Forget();
+		CFzA_ScientistTravel.Forget();
 		return false;
 	}
 }
