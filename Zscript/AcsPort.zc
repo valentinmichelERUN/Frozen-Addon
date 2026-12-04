@@ -387,7 +387,8 @@ class CFzA_PlayerScripts : EventHandler
 		if (mo.CountInv("SWITCHbloodsamplemsg")) return;
 		if (mo.CountInv("QuestGiven") != 1) return;
 
-		int samples = mo.CountInv("BloodSampleRED") + mo.CountInv("BloodSampleBLUE") + mo.CountInv("BloodSampleGREEN");
+		// un echantillon pur vaut 2
+		int samples = mo.CountInv("BloodSampleRED") + mo.CountInv("BloodSampleBLUE") + mo.CountInv("BloodSampleGREEN") + 2 * mo.CountInv("BloodSamplePURE");
 		if (samples <= 0) return;
 
 		// Number, in red
@@ -551,7 +552,7 @@ class CFzA_BloodSampleMsg : CFzA_Script
 	{
 		if (master)
 		{
-			A_PrintBold(String.Format("\cNYou collected \cG%d/5 \cNblood samples.", master.CountInv("Quest1sample")));
+			A_PrintBold(String.Format("\cNYou collected \cG%d/5 \cNblood samples.", min(master.CountInv("Quest1sample"), 5)));
 		}
 		return false;
 	}

@@ -65,9 +65,31 @@ ACTOR BloodSampleGREENPickup : CustomInventory
 		Stop
 	}
 }
+ACTOR BloodSamplePUREPickup : CustomInventory
+{
+	// Echantillon pur (rare) : vaut 2 echantillons pour le scientifique.
+	+FORCEXYBILLBOARD
+	Inventory.PickupMessage "You've got a pure blood sample! The scientist will love this one"
+	Inventory.PickupSound "FLECH4"
+	Tag "Pure Blood Sample"
+	States
+	{
+	Spawn:
+		BL0S JJJKKKLLL 2 Bright 
+		Loop
+
+	Pickup:
+		TNT1 A 0
+		TNT1 A 0 A_JumpIfInventory("BloodSamplePURE", 5, "Spawn")
+		TNT1 AAAAAAAAAAAAA 0 A_CustomMissile ("ShinnySmoke", 0, 0, random (0, 360), 2, random (0, 360))
+		TNT1 A 0 A_GiveInventory("BloodSamplePURE", 1)
+		Stop
+	}
+}
 ACTOR BloodSampleRED : Inventory { Inventory.MaxAmount 5 }
 ACTOR BloodSampleGREEN : Inventory { Inventory.MaxAmount 5 }
 ACTOR BloodSampleBLUE : Inventory { Inventory.MaxAmount 5 }
+ACTOR BloodSamplePURE : Inventory { Inventory.MaxAmount 5 }
 
 
 
