@@ -110,13 +110,31 @@ class BloodSampleEvent : EventHandler
 		return clamp(hpChance * DistFactor(dist) * DropMult(), 0., 1.);
 	}
 
-	// Couleur de l'echantillon selon le monstre (basee sur le Tag).
-	// 0 rouge, 1 bleu, 2 vert, 3 pur.
+	// Couleur de l'echantillon = couleur du sang du monstre.
+	// 0 rouge, 1 bleu, 2 vert (3 = pur, choisi ailleurs).
+	// Avant : base sur le Tag, qui est traduit (jeu en francais : "Cacodemon"
+	// ne correspond plus) et different selon les variantes de Brutal Doom.
 	static int SampleColor(Actor mo)
 	{
+		// 1. BloodColor, si le monstre en a une : canal dominant.
+		Color bc = mo.BloodColor;
+		if (bc.r || bc.g || bc.b)
+		{
+			if (bc.b > bc.r && bc.b >= bc.g) return 1;
+			if (bc.g > bc.r && bc.g > bc.b) return 2;
+			return 0;
+		}
+
+		// 2. Sinon : Tag (anglais ou francais) et nom de classe.
 		String tag = mo.GetTag();
-		if (tag == "Cacodemon") return 1;
-		if (tag == "Hell Knight" || tag == "Baron of Hell") return 2;
+		tag = tag.MakeLower();
+		String cls = String.Format("%s", mo.GetClassName());
+		cls = cls.MakeLower();
+		if (cls.IndexOf("frost") >= 0) return 0;
+		if (tag.IndexOf("caco") >= 0 || cls.IndexOf("caco") >= 0) return 1;
+		if (tag.IndexOf("knight") >= 0 || tag.IndexOf("baron") >= 0 || tag.IndexOf("chevalier") >= 0
+			|| cls.IndexOf("knight") >= 0 || cls.IndexOf("baron") >= 0)
+			return 2;
 		return 0;
 	}
 
