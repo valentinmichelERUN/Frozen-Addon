@@ -48,7 +48,7 @@ class CFzA_Script : Actor
 	// ---- Helpers shared by the scripts -------------------------------------
 
 	// ACS GetCvar() on a server CVar (0 if the CVar does not exist).
-	static int GetCVarInt(Name cvarName)
+	static int CFzA_CVarInt(Name cvarName)
 	{
 		let cv = CVar.FindCVar(cvarName);
 		return cv ? cv.GetInt() : 0;
@@ -56,7 +56,7 @@ class CFzA_Script : Actor
 
 	// ACS ThingCountName(class, 0): living actors of exactly this class,
 	// not counting items held in an inventory.
-	static int CountAlive(class<Actor> cls)
+	static int CFzA_CountAlive(class<Actor> cls)
 	{
 		if (!cls) return 0;
 		int count = 0;
@@ -73,7 +73,7 @@ class CFzA_Script : Actor
 	}
 
 	// ACS SetActorState(0, "Name"): jump to a state if the actor has it.
-	static void JumpTo(Actor mo, String stateName, bool exact = false)
+	static void CFzA_JumpTo(Actor mo, String stateName, bool exact = false)
 	{
 		if (!mo) return;
 		let st = mo.FindStateByString(stateName, exact);
@@ -82,7 +82,7 @@ class CFzA_Script : Actor
 
 	// ACS SetActorProperty(0, APROP_Friendly, ...): also keeps the monster
 	// count right, like ACS did.
-	static void SetFriendly(Actor mo, bool friendly)
+	static void CFzA_SetFriendly(Actor mo, bool friendly)
 	{
 		if (!mo) return;
 		if (mo.CountsAsKill()) level.total_monsters--;
@@ -91,7 +91,7 @@ class CFzA_Script : Actor
 	}
 
 	// ACS SetWeapon("Class") on a player.
-	static bool SelectWeapon(Actor who, class<Inventory> cls)
+	static bool CFzA_SetWeapon(Actor who, class<Inventory> cls)
 	{
 		if (!who || !who.player || !cls) return false;
 		let wpn = Weapon(who.FindInventory(cls));
@@ -122,7 +122,7 @@ class CFzA_SnowCasterOn : CFzA_Script
 		Actor mo;
 		while ((mo = it.Next()))
 		{
-			JumpTo(mo, "explode");
+			CFzA_JumpTo(mo, "explode");
 		}
 		return false;
 	}
@@ -137,7 +137,7 @@ class CFzA_SnowCasterOn : CFzA_Script
 class CFzA_ModPistolSwitcher : CFzA_Script
 {
 	// Token given to the player once the ModPistol is selected
-	virtual class<Inventory> RewardToken() { return "StartDualWield"; }
+	virtual class<Inventory> CFzA_RewardToken() { return "StartDualWield"; }
 
 	override bool Run()
 	{
@@ -145,18 +145,18 @@ class CFzA_ModPistolSwitcher : CFzA_Script
 		{
 			// Remember the player now, like SetActivator(0, AAPTR_TRACER) did.
 			tracer = master ? master.tracer : null;
-			SelectWeapon(tracer, "ModPistol");
+			CFzA_SetWeapon(tracer, "ModPistol");
 			return true;
 		}
 		if (scriptTics < 10) return true;
-		if (tracer) tracer.GiveInventory(RewardToken(), 1);
+		if (tracer) tracer.GiveInventory(CFzA_RewardToken(), 1);
 		return false;
 	}
 }
 
 class CFzA_ModPistolSwitcher2 : CFzA_ModPistolSwitcher
 {
-	override class<Inventory> RewardToken() { return "NeverSelectedModPistol"; }
+	override class<Inventory> CFzA_RewardToken() { return "NeverSelectedModPistol"; }
 }
 
 // =============================================================================
@@ -199,7 +199,7 @@ class CFzA_PossessionFlicker : CFzA_Script
 			if (savedStyle >= 0) mon.A_SetRenderStyle(savedAlpha, savedStyle);
 			mon.Alpha = savedAlpha;
 			// Friendly to the players while possessed
-			SetFriendly(mon, true);
+			CFzA_SetFriendly(mon, true);
 			// Spawn the possession indicators on the possessed monster
 			mon.A_GiveInventory("SpawnPossessionWarpers", 1);
 			return true;
@@ -209,7 +209,7 @@ class CFzA_PossessionFlicker : CFzA_Script
 		if (mon.CountInv("PossessionEffect") > 0) return true;
 
 		// Hostile again, but only if alive, so the kill count stays right
-		if (mon.health > 0) SetFriendly(mon, false);
+		if (mon.health > 0) CFzA_SetFriendly(mon, false);
 		return false;
 	}
 }
@@ -228,7 +228,7 @@ class PossessMonster : CustomInventory
 			{
 				// A_SkullAttack charging monsters need SKULLFLY removed and their speed set to 0
 				if (bSkullFly) A_GiveInventory("UnSkullFly", 1);
-				CFzA_Script.JumpTo(self, "Possession", true);
+				CFzA_Script.CFzA_JumpTo(self, "Possession", true);
 			}
 		}
 		Stop;
@@ -325,7 +325,7 @@ class CFzA_PlayerScripts : EventHandler
 		if (!mo.CountInv("IsPlayingFrozenAddon")) mo.GiveInventory("IsPlayingFrozenAddon", 1);
 
 		// "ServerCVars_CFzA"
-		if (CFzA_Script.GetCVarInt('CFzA_StayFrozen')) mo.GiveInventory("StayFrozen", 1);
+		if (CFzA_Script.CFzA_CVarInt('CFzA_StayFrozen')) mo.GiveInventory("StayFrozen", 1);
 		else mo.TakeInventory("StayFrozen", 1);
 
 		// "QuestReset"
@@ -419,11 +419,11 @@ class CFzA_CheckScientist : CFzA_Script
 	override bool Run()
 	{
 		if (master
-			&& CountAlive("ScientistSpawner") == 0
-			&& CountAlive("Scientist") == 0
-			&& GetCVarInt('CFzA_ScientistOption') == 1)
+			&& CFzA_CountAlive("ScientistSpawner") == 0
+			&& CFzA_CountAlive("Scientist") == 0
+			&& CFzA_CVarInt('CFzA_ScientistOption') == 1)
 		{
-			JumpTo(master, "SpawnScientist");
+			CFzA_JumpTo(master, "SpawnScientist");
 		}
 		return false;
 	}
@@ -436,10 +436,10 @@ class CFzA_CheckScientist2 : CFzA_Script
 	override bool Run()
 	{
 		if (master
-			&& CountAlive("Scientist") == 0
-			&& GetCVarInt('CFzA_ScientistOption') == 1)
+			&& CFzA_CountAlive("Scientist") == 0
+			&& CFzA_CVarInt('CFzA_ScientistOption') == 1)
 		{
-			JumpTo(master, "SpawnScientist");
+			CFzA_JumpTo(master, "SpawnScientist");
 		}
 		return false;
 	}
@@ -464,8 +464,8 @@ class CFzA_SpawnScientist5 : CFzA_Script
 
 		if (chosen < 0)
 		{
-			if (CountAlive("ScientistSpawner") != 0 || CountAlive("Scientist") != 0
-				|| GetCVarInt('CFzA_ScientistOption') != 1)
+			if (CFzA_CountAlive("ScientistSpawner") != 0 || CFzA_CountAlive("Scientist") != 0
+				|| CFzA_CVarInt('CFzA_ScientistOption') != 1)
 			{
 				return false;
 			}
@@ -495,11 +495,11 @@ class CFzA_SpawnScientist5 : CFzA_Script
 		if (!playeringame[chosen] || !players[chosen].mo) return false;
 		let pmo = players[chosen].mo;
 		Vector3 spot = pmo.pos + (random[CFzA_Scientist](-50, 50) / 65536., random[CFzA_Scientist](-50, 50) / 65536., 0);
-		return !TrySpawn("ScientistSpawner", spot, pmo.angle);
+		return !CFzA_TrySpawn("ScientistSpawner", spot, pmo.angle);
 	}
 
 	// Same as ACS Spawn(): fails if the spot is blocked.
-	static bool TrySpawn(class<Actor> cls, Vector3 spot, double ang)
+	static bool CFzA_TrySpawn(class<Actor> cls, Vector3 spot, double ang)
 	{
 		let mo = Actor.Spawn(cls, spot, ALLOW_REPLACE);
 		if (!mo) return false;
@@ -564,7 +564,7 @@ class CFzA_RewardRate : CFzA_Script
 	{
 		if (master)
 		{
-			int maxRate = GetCVarInt('CFzA_RewardRate');
+			int maxRate = CFzA_CVarInt('CFzA_RewardRate');
 			if (maxRate < 1) maxRate = 1;
 			master.GiveInventory("RewardToken", random[CFzA_Scientist](1, maxRate));
 		}
