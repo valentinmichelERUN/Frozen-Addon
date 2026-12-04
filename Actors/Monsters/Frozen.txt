@@ -35,7 +35,7 @@ ACTOR NewFrozenZombieman : FrozenZombieman replaces FrozenZombieman
         TNT1 A 0 A_PlaySound("EnemyFreeze",3 )
 	Frozen:
 		ZFZD A 800
-		TNT1 A 0 A_JumpIfInventory("StayFrozen", 1, "Frozen", AAPTR_PLAYER1)
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_StayFrozen"), "Frozen")
 		ZFZD A 2
 		TNT1 A 0 A_PlaySound("ICEBRK1", 7)
 		ZFZD A 50
@@ -203,7 +203,7 @@ ACTOR NewFrozenMarine : FrozenZombieman
         TNT1 A 0 A_PlaySound("EnemyFreeze",3 )
 	Frozen:
 		FZMA A 800
-		TNT1 A 0 A_JumpIfInventory("StayFrozen", 1, "Frozen", AAPTR_PLAYER1 )
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_StayFrozen"), "Frozen")
 		FZMA A 2
 		TNT1 A 0 A_PlaySound("ICEBRK1", 7)
 		FZMA A 50
@@ -348,7 +348,7 @@ ACTOR FrozenPistolZombie : NewFrozenZombieman
         TNT1 A 0 A_PlaySound("EnemyFreeze",3 )
 	Frozen:
 		HFZD A 800
-		TNT1 A 0 A_JumpIfInventory("StayFrozen", 1, "Frozen", AAPTR_PLAYER1 )
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_StayFrozen"), "Frozen")
 		HFZD A 2
 		TNT1 A 0 A_PlaySound("ICEBRK1", 7)
 		HFZD A 50
@@ -493,7 +493,7 @@ ACTOR FrozenPig : NewFrozenZombieman
         TNT1 A 0 A_PlaySound("EnemyFreeze",3 )
 	Frozen:
 		FZPY A 800
-		TNT1 A 0 A_JumpIfInventory("StayFrozen", 1, "Frozen", AAPTR_PLAYER1 )
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_StayFrozen"), "Frozen")
 		FZPY A 2
 		TNT1 A 0 A_PlaySound("ICEBRK1", 7)
 		FZPY A 50
@@ -568,7 +568,7 @@ ACTOR FrozenRat : NewFrozenZombieman
         TNT1 A 0 A_PlaySound("EnemyFreeze",3 )
 	Frozen:
 		RATF A 800
-		TNT1 A 0 A_JumpIfInventory("StayFrozen", 1, "Frozen", AAPTR_PLAYER1 )
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_StayFrozen"), "Frozen")
 		RATF A 2
 		TNT1 A 0 A_PlaySound("ICEBRK1", 7)
 		RATF A 50
@@ -641,7 +641,7 @@ ACTOR FrozenChicken : NewFrozenZombieman
         TNT1 A 0 A_PlaySound("EnemyFreeze",3 )
 	Frozen:
 		FZCK A 800
-		TNT1 A 0 A_JumpIfInventory("StayFrozen", 1, "Frozen", AAPTR_PLAYER1 )
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_StayFrozen"), "Frozen")
 		FZCK A 2
 		TNT1 A 0 A_PlaySound("ICEBRK1", 7)
 		FZCK A 50
@@ -750,7 +750,7 @@ ACTOR FrozenLabGuy : NewFrozenZombieman
         TNT1 A 0 A_PlaySound("EnemyFreeze",3 )
 	Frozen:
 		LFZD A 800
-		TNT1 A 0 A_JumpIfInventory("StayFrozen", 1, "Frozen", AAPTR_PLAYER1 )
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_StayFrozen"), "Frozen")
 		LFZD A 2
 		TNT1 A 0 A_PlaySound("ICEBRK1", 7)
 		LFZD A 50
@@ -894,7 +894,7 @@ States
         TNT1 A 0 A_PlaySound("EnemyFreeze",3 )
 	Frozen:
 		SFZD A 800
-		TNT1 A 0 A_JumpIfInventory("StayFrozen", 1, "Frozen", AAPTR_PLAYER1 )
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_StayFrozen"), "Frozen")
 		SFZD A 2
 		TNT1 A 0 A_PlaySound("ICEBRK1", 7)
 		SFZD A 50
@@ -1038,7 +1038,7 @@ States
         TNT1 A 0 A_PlaySound("EnemyFreeze",3 )
 	Frozen:
 		UFZD A 800
-		TNT1 A 0 A_JumpIfInventory("StayFrozen", 1, "Frozen", AAPTR_PLAYER1 )
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_StayFrozen"), "Frozen")
 		UFZD A 2
 		TNT1 A 0 A_PlaySound("ICEBRK1", 7)
 		UFZD A 50
@@ -1183,7 +1183,7 @@ States
         TNT1 A 0 A_PlaySound("EnemyFreeze",3 )
 	Frozen:
 		XFZD A 800
-		TNT1 A 0 A_JumpIfInventory("StayFrozen", 1, "Frozen", AAPTR_PLAYER1 )
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_StayFrozen"), "Frozen")
 		XFZD A 2
 		TNT1 A 0 A_PlaySound("ICEBRK1", 7)	
 		XFZD A 50
@@ -1326,7 +1326,7 @@ States
         TNT1 A 0 A_PlaySound("EnemyFreeze",3 )
 	Frozen:
 		FZNZ A 800
-		TNT1 A 0 A_JumpIfInventory("StayFrozen", 1, "Frozen", AAPTR_PLAYER1 )
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_StayFrozen"), "Frozen")
 		FZNZ A 2
 		TNT1 A 0 A_PlaySound("ICEBRK1", 7)
 		FZNZ A 50
@@ -1415,7 +1415,7 @@ States
         TNT1 A 0 A_PlaySound("EnemyFreeze",3 )
 	Frozen:
 		IFZD A 800
-		TNT1 A 0 A_JumpIfInventory("StayFrozen", 1, "Frozen", AAPTR_PLAYER1 )
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_StayFrozen"), "Frozen")
 		IFZD A 2
 		TNT1 A 0 A_PlaySound("ICEBRK1", 7)
 		IFZD A 50
@@ -1559,7 +1559,7 @@ States
         TNT1 A 0 A_PlaySound("EnemyFreeze",3 )
 	Frozen:
 		FZSH A 800
-		TNT1 A 0 A_JumpIfInventory("StayFrozen", 1, "Frozen", AAPTR_PLAYER1 )
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_StayFrozen"), "Frozen")
 		FZSH A 2
 		TNT1 A 0 A_PlaySound("ICEBRK1", 7)
 		FZSH A 50
@@ -1693,7 +1693,7 @@ ACTOR FrozenLostSoul : NewFrozenZombieman
         TNT1 A 0 A_PlaySound("EnemyFreeze",3 )
 	Frozen:
 		KFZD A 800
-		TNT1 A 0 A_JumpIfInventory("StayFrozen", 1, "Frozen", AAPTR_PLAYER1 )
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_StayFrozen"), "Frozen")
 		KFZD A 2
 		TNT1 A 0 A_PlaySound("ICEBRK1", 7)
 		KFZD A 50
@@ -1770,7 +1770,7 @@ States
         TNT1 A 0 A_PlaySound("EnemyFreeze",3 )
 	Frozen:
 		PFZD A 800
-		TNT1 A 0 A_JumpIfInventory("StayFrozen", 1, "Frozen", AAPTR_PLAYER1 )
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_StayFrozen"), "Frozen")
 		PFZD A 2
 		TNT1 A 0 A_PlaySound("ICEBRK1", 7)
 		PFZD A 50
@@ -1925,7 +1925,7 @@ States
         TNT1 A 0 A_PlaySound("EnemyFreeze",3 )
 	Frozen:
 		FZNI A 800
-		TNT1 A 0 A_JumpIfInventory("StayFrozen", 1, "Frozen", AAPTR_PLAYER1 )
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_StayFrozen"), "Frozen")
 		FZNI A 2
 		TNT1 A 0 A_PlaySound("ICEBRK1", 7)
 		FZNI A 50
@@ -2075,7 +2075,7 @@ States
         TNT1 A 0 A_PlaySound("EnemyFreeze",3 )
 	Frozen:
 		MFZD A 800
-		TNT1 A 0 A_JumpIfInventory("StayFrozen", 1, "Frozen", AAPTR_PLAYER1 )
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_StayFrozen"), "Frozen")
 		MFZD A 2
 		TNT1 A 0 A_PlaySound("ICEBRK1", 7)
 		MFZD A 50
@@ -2227,7 +2227,7 @@ States
         TNT1 A 0 A_PlaySound("EnemyFreeze",3 )
 	Frozen:
 		FZVB A 800
-		TNT1 A 0 A_JumpIfInventory("StayFrozen", 1, "Frozen", AAPTR_PLAYER1 )
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_StayFrozen"), "Frozen")
 		FZVB A 2
 		TNT1 A 0 A_PlaySound("ICEBRK1", 7)
 		FZVB A 50
@@ -2308,7 +2308,7 @@ States
         TNT1 A 0 A_PlaySound("EnemyFreeze",3 )
 	Frozen:
 		RFZD A 800
-		TNT1 A 0 A_JumpIfInventory("StayFrozen", 1, "Frozen", AAPTR_PLAYER1 )
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_StayFrozen"), "Frozen")
 		RFZD A 2
 		TNT1 A 0 A_PlaySound("ICEBRK1", 7)
 		RFZD A 50
@@ -2463,7 +2463,7 @@ States
         TNT1 A 0 A_PlaySound("EnemyFreeze",3 )
 	Frozen:
 		BFZD A 800
-		TNT1 A 0 A_JumpIfInventory("StayFrozen", 1, "Frozen", AAPTR_PLAYER1 )
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_StayFrozen"), "Frozen")
 		BFZD A 2
 		TNT1 A 0 A_PlaySound("ICEBRK1", 7)
 		BFZD A 50
@@ -2621,7 +2621,7 @@ States
         TNT1 A 0 A_PlaySound("EnemyFreeze",3 )
 	Frozen:
 		BFZD A 800
-		TNT1 A 0 A_JumpIfInventory("StayFrozen", 1, "Frozen", AAPTR_PLAYER1 )
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_StayFrozen"), "Frozen")
 		BFZD A 2
 		TNT1 A 0 A_PlaySound("ICEBRK1", 7)	
 		BFZD A 50
@@ -2768,7 +2768,7 @@ States
         TNT1 A 0 A_PlaySound("EnemyFreeze",3 )
 	Frozen:
 		FZBG A 800
-		TNT1 A 0 A_JumpIfInventory("StayFrozen", 1, "Frozen", AAPTR_PLAYER1 )
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_StayFrozen"), "Frozen")
 		FZBG A 2
 		TNT1 A 0 A_PlaySound("ICEBRK1", 7)	
 		FZBG A 50
@@ -2859,7 +2859,7 @@ States
         TNT1 A 0 A_PlaySound("EnemyFreeze",3 )
 	Frozen:
 		CFZD A 800
-		TNT1 A 0 A_JumpIfInventory("StayFrozen", 1, "Frozen", AAPTR_PLAYER1 )
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_StayFrozen"), "Frozen")
 		CFZD A 2
 		TNT1 A 0 A_PlaySound("ICEBRK1", 7)	
 		CFZD A 50
@@ -3019,7 +3019,7 @@ States
         TNT1 A 0 A_PlaySound("EnemyFreeze",3 )
 	Frozen:
 		TFZD A 800
-		TNT1 A 0 A_JumpIfInventory("StayFrozen", 1, "Frozen", AAPTR_PLAYER1 )
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_StayFrozen"), "Frozen")
 		TFZD A 2
 		TNT1 A 0 A_PlaySound("ICEBRK1", 7)
 		TFZD A 50
@@ -3166,7 +3166,7 @@ States
         TNT1 A 0 A_PlaySound("EnemyFreeze",3 )
 	Frozen:
 		FZ4R A 800
-		TNT1 A 0 A_JumpIfInventory("StayFrozen", 1, "Frozen", AAPTR_PLAYER1 )
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_StayFrozen"), "Frozen")
 		FZ4R A 2
 		TNT1 A 0 A_PlaySound("ICEBRK1", 7)	
 		FZ4R A 50
@@ -3257,7 +3257,7 @@ States
         TNT1 A 0 A_PlaySound("EnemyFreeze",3 )
 	Frozen:
 		EFZD A 800
-		TNT1 A 0 A_JumpIfInventory("StayFrozen", 1, "Frozen", AAPTR_PLAYER1 )
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_StayFrozen"), "Frozen")
 		EFZD A 2
 		TNT1 A 0 A_PlaySound("ICEBRK1", 7)
 		EFZD A 50
@@ -3342,7 +3342,7 @@ States
         TNT1 A 0 A_PlaySound("EnemyFreeze",3 )
 	Frozen:
 		AFZD A 800
-		TNT1 A 0 A_JumpIfInventory("StayFrozen", 1, "Frozen", AAPTR_PLAYER1 )
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_StayFrozen"), "Frozen")
 		AFZD A 2
 		TNT1 A 0 A_PlaySound("ICEBRK1", 7)
 		AFZD A 50
@@ -3486,7 +3486,7 @@ States
         TNT1 A 0 A_PlaySound("EnemyFreeze",3 )
 	Frozen:
 		CYFZ A 800
-		TNT1 A 0 A_JumpIfInventory("StayFrozen", 1, "Frozen", AAPTR_PLAYER1 )
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_StayFrozen"), "Frozen")
 		CYFZ A 2
 		TNT1 A 0 A_PlaySound("ICEBRK1", 7)	
 		CYFZ A 50
@@ -3568,7 +3568,7 @@ States
         TNT1 A 0 A_PlaySound("EnemyFreeze",3 )
 	Frozen:
 		SPFZ A 800
-		TNT1 A 0 A_JumpIfInventory("StayFrozen", 1, "Frozen", AAPTR_PLAYER1 )
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_StayFrozen"), "Frozen")
 		SPFZ A 2
 		TNT1 A 0 A_PlaySound("ICEBRK1", 7)
 		SPFZ A 50
@@ -3710,7 +3710,7 @@ States
         TNT1 A 0 A_PlaySound("EnemyFreeze",3 )
 	Frozen:
 		FZ4H A 800
-		TNT1 A 0 A_JumpIfInventory("StayFrozen", 1, "Frozen", AAPTR_PLAYER1 )
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_StayFrozen"), "Frozen")
 		FZ4H A 2
 		TNT1 A 0 A_PlaySound("ICEBRK1", 7)	
 		FZ4H A 50

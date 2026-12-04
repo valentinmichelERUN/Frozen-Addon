@@ -1,0 +1,111 @@
+// Coop helpers: let DECORATE actors know WHICH player they deal with,
+// instead of always assuming player 1 (AAPTR_PLAYER1).
+
+// Returns the closest living player to 'from' (null if none).
+class CFzA_Coop play
+{
+	static Actor ClosestLivingPlayer(Actor from)
+	{
+		Actor best = null;
+		double bestDist = 0;
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (!playeringame[i]) continue;
+			let mo = players[i].mo;
+			if (!mo || mo.health <= 0) continue;
+			double d = from ? from.Distance3D(mo) : 0;
+			if (!best || d < bestDist)
+			{
+				best = mo;
+				bestDist = d;
+			}
+		}
+		return best;
+	}
+
+	static bool AllPlayersDead()
+	{
+		bool anyone = false;
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (!playeringame[i]) continue;
+			anyone = true;
+			let mo = players[i].mo;
+			if (mo && mo.health > 0) return false;
+		}
+		return anyone;
+	}
+}
+
+// Upgrade stations (laser / electro module): the player who presses Use
+// is stored in 'tracer', so DECORATE and ACS can use AAPTR_TRACER.
+class CFzA_UseUpgrader : SwitchableDecoration
+{
+	override void Activate(Actor activator)
+	{
+		if (activator && activator.player) tracer = activator;
+		Super.Activate(activator);
+	}
+
+	override void Deactivate(Actor activator)
+	{
+		if (activator && activator.player) tracer = activator;
+		Super.Deactivate(activator);
+	}
+}
+
+// Scientist: 'master' is the player he follows ("leader").
+// - at spawn: the closest living player;
+// - a player who presses Use on him becomes his leader;
+// - if the leader dies or leaves, the closest living player takes over.
+// DECORATE uses AAPTR_MASTER wherever it used AAPTR_PLAYER1.
+class CFzA_ScientistBase : SwitchableDecoration
+{
+	private bool IsValidLeader(Actor a)
+	{
+		return a && a.player && a.player.mo == a && a.health > 0;
+	}
+
+	void CFzA_UpdateLeader()
+	{
+		if (!IsValidLeader(master))
+		{
+			let p = CFzA_Coop.ClosestLivingPlayer(self);
+			if (p) master = p;
+		}
+	}
+
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		CFzA_UpdateLeader();
+	}
+
+	override void Tick()
+	{
+		// Check before the states run, so AAPTR_MASTER is always a player
+		if (health > 0) CFzA_UpdateLeader();
+		Super.Tick();
+	}
+
+	override void Activate(Actor activator)
+	{
+		if (IsValidLeader(activator)) master = activator;
+		Super.Activate(activator);
+	}
+
+	override void Deactivate(Actor activator)
+	{
+		if (IsValidLeader(activator)) master = activator;
+		Super.Deactivate(activator);
+	}
+
+	// Replaces A_CheckProximity("playersdead", "PlayerPawn", ..., CPXF_DEADONLY):
+	// in coop, the corpse left by a respawned player made the scientist vanish.
+	// Now he only leaves when every player is dead.
+	action state CFzA_JumpIfAllPlayersDead(statelabel label)
+	{
+		if (CFzA_Coop.AllPlayersDead()) return ResolveState(label);
+		return null;
+	}
+}

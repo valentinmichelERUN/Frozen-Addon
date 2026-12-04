@@ -137,7 +137,7 @@ Script "CFzA_DisableAltShells" (VOID)
 
 script "ModPistolSwitcher" (VOID)
 {
-       SetActivator(0, AAPTR_PLAYER1);
+       SetActivator(0, AAPTR_TRACER); // joueur qui a utilise la station (coop)
 	   SetWeapon("ModPistol");
 	   Delay(10);
 	   GiveActorInventory(0,"StartDualWield",1);
@@ -146,7 +146,7 @@ script "ModPistolSwitcher" (VOID)
 
 script "ModPistolSwitcher2" (VOID)
 {
-       SetActivator(0, AAPTR_PLAYER1);
+       SetActivator(0, AAPTR_TRACER); // joueur qui a utilise la station (coop)
 	   SetWeapon("ModPistol");
        Delay(10);
 	   GiveActorInventory(0,"NeverSelectedModPistol",1);
