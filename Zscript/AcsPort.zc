@@ -503,8 +503,8 @@ class CFzA_SpawnScientist5 : CFzA_Script
 	{
 		let mo = Actor.Spawn(cls, spot, ALLOW_REPLACE);
 		if (!mo) return false;
-		bool oldPassMobj = mo.bPassMobj;
-		mo.bPassMobj = true;
+		bool oldPassMobj = mo.bCanPass;
+		mo.bCanPass = true;
 		if (!mo.TestMobjLocation())
 		{
 			mo.ClearCounters();
@@ -513,7 +513,7 @@ class CFzA_SpawnScientist5 : CFzA_Script
 		}
 		mo.angle = ang;
 		if (mo.bSpecial) mo.bDropped = true;
-		mo.bPassMobj = oldPassMobj;
+		mo.bCanPass = oldPassMobj;
 		return true;
 	}
 }
