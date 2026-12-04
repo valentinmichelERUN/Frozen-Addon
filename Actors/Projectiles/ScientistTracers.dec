@@ -38,7 +38,7 @@ ACTOR CFzA_SciTracerIce : ZombieManTracer
 	}
 }
 
-// Fire: Brutal Doom's fire damage (burning deaths), decorative flames on impact.
+// Fire: Brutal Doom's fire damage (burning deaths), no trail, decorative flames on impact.
 ACTOR CFzA_SciTracerFire : ZombieManTracer
 {
 	RenderStyle Add
@@ -46,7 +46,7 @@ ACTOR CFzA_SciTracerFire : ZombieManTracer
 	Scale 0.25
 	+FORCEXYBILLBOARD
 	MissileHeight 8
-	MissileType "TinyFlameTrails"
+	MissileType "CFzA_SciMuzzleBase" // pas de trainee de flammes (acteur invisible, disparait aussitot)
 	DamageType "Fire"
 	States
 	{
