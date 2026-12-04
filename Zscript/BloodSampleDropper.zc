@@ -11,12 +11,30 @@ class BloodSampleEvent : EventHandler
   
   }
   
+  // Vrai si un scientifique vivant est a moins de 1000 unites du monstre.
+  // Le jeton ScientistHere ne dure que 200 tics et n'est donne que quand le
+  // scientifique passe par son etat See : sur la map suivante il pouvait ne
+  // jamais etre donne, et plus aucun echantillon ne tombait.
+  static bool ScientistNear(Actor mo)
+  {
+    // Scientist est une classe DECORATE : on compare le nom au lieu de la
+    // reference de classe, inconnue au moment ou ZScript est compile.
+    let it = BlockThingsIterator.Create(mo, 1000);
+    while (it.Next())
+    {
+      Actor sci = it.thing;
+      if (sci && sci.GetClassName() == 'Scientist' && sci.health > 0 && mo.Distance3D(sci) <= 1000)
+        return true;
+    }
+    return false;
+  }
+
   override void WorldThingDamaged(WorldEvent e)
   {
 	Actor spawnee;
   	if (e.thing && e.thing.bSolid && e.thing.bIsMonster && e.DamageSource && e.DamageSource.player && e.thing.health <= 0)
 			{
-		if (e.thing.FindInventory("ScientistHere") && e.thing.SpawnHealth() >= 300)
+		if ((e.thing.FindInventory("ScientistHere") || ScientistNear(e.thing)) && e.thing.SpawnHealth() >= 300)
 				{	
 					if (e.thing.GetTag() == "Cacodemon")
 						{
