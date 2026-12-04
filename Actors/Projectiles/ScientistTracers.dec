@@ -65,7 +65,7 @@ ACTOR CFzA_SciTracerFire : ZombieManTracer
 }
 
 // Lightning: the mod's lightning damage (Pain.Lightning stuns), a faint spark trail,
-// a small zap on impact and, sometimes, a small seeking arc (LightningMissile1, friendly, "Marines" species: it
+// sparks on impact and, sometimes, a small seeking arc (LightningMissile1, friendly, "Marines" species: it
 // does not hurt the players nor the scientist).
 ACTOR CFzA_SciTracerLightning : ZombieManTracer
 {
@@ -87,7 +87,8 @@ ACTOR CFzA_SciTracerLightning : ZombieManTracer
 		TNT1 A 0 A_SpawnItemEx("LightningMissile1", 0, 0, 0, 15, 0, 0, random(-180, 180), SXF_NOCHECKPOSITION|SXF_TRANSFERPOINTERS)
 	Death:
 		TNT1 A 0 A_SpawnItemEx("BlueRicoChet", 0, 0, 0, 0, 0, 0, 0, SXF_NOCHECKPOSITION)
-		TNT1 A 0 A_SpawnItemEx("CFzA_SciImpactZap", 0, 0, 0, 0, 0, 0, random(0, 359), SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_SpawnItemEx("MiniBlueShockWave", 0, 0, 0, 0, 0, 0, random(-180, 180), SXF_NOCHECKPOSITION)
+		TNT1 AA 0 A_SpawnItemEx("StunLightningsSmall", 0, 0, random(-6, 6), 0, 0, 0, random(-180, 180), SXF_NOCHECKPOSITION)
 		TNT1 A 1
 		Stop
 	}
@@ -114,12 +115,6 @@ ACTOR CFzA_SciLightningTrail
 		TNT1 A 1
 		Stop
 	}
-}
-
-// Lightning impact: one small zap, a bit bigger than the muzzle crackle
-ACTOR CFzA_SciImpactZap : StunLightningsSmall
-{
-	Scale 0.12
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////
