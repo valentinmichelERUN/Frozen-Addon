@@ -125,6 +125,11 @@ MINE001 MINE001
 FLECH4	FLECH4
 ARTIUSE ARTIUSE
 $pitchset 	FLECH4 1.5
+
+// Apparition d'un echantillon de sang
+samples/drop ARTIUSE
+$pitchset samples/drop 1.3
+$rolloff samples/drop 200 1400
 iceimpa "sounds/iceimpact3.wav"
 coldcst "sounds/coldcast.wav"
 icespik "sounds/icespike3.wav"

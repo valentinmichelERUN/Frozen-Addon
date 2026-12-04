@@ -2,56 +2,203 @@
 
 class BloodSampleEvent : EventHandler
 {
- clearscope static Vector3 WigglePos(Actor act) {
-    return (
-      act.pos.x + random(-act.radius/1.4, act.radius/1.4),
-      act.pos.y + random(-act.radius/1.4, act.radius/1.4),
-      act.pos.z + random(act.height/4, act.height)
-    );
-  
-  }
-  
-  // Vrai si un scientifique vivant est a moins de 1000 unites du monstre.
-  // Le jeton ScientistHere ne dure que 200 tics et n'est donne que quand le
-  // scientifique passe par son etat See : sur la map suivante il pouvait ne
-  // jamais etre donne, et plus aucun echantillon ne tombait.
-  static bool ScientistNear(Actor mo)
-  {
-    // Scientist est une classe DECORATE : on compare le nom au lieu de la
-    // reference de classe, inconnue au moment ou ZScript est compile.
-    let it = BlockThingsIterator.Create(mo, 1000);
-    while (it.Next())
-    {
-      Actor sci = it.thing;
-      if (sci && sci.GetClassName() == 'Scientist' && sci.health > 0 && mo.Distance3D(sci) <= 1000)
-        return true;
-    }
-    return false;
-  }
+	// Rayon de recherche du scientifique : au-dela, aucun echantillon.
+	const SAMPLE_RANGE = 1000.;
+	// En dessous de cette distance, la distance ne baisse pas la chance.
+	const SAMPLE_FULLDIST = 250.;
+	// A la limite du rayon, la chance est multipliee par ce facteur.
+	const SAMPLE_FARFACTOR = 0.25;
+	// PV max pour lesquels la chance de base vaut 50 %.
+	const SAMPLE_HPREF = 350.;
+	// Chance minimale de base, pour que les petits monstres puissent
+	// aussi lacher un echantillon, mais rarement.
+	const SAMPLE_MINCHANCE = 0.01;
 
-  override void WorldThingDamaged(WorldEvent e)
-  {
-	Actor spawnee;
-  	if (e.thing && e.thing.bSolid && e.thing.bIsMonster && e.DamageSource && e.DamageSource.player && e.thing.health <= 0)
+	clearscope static Vector3 WigglePos(Actor act)
+	{
+		return (
+			act.pos.x + random(-act.radius/1.4, act.radius/1.4),
+			act.pos.y + random(-act.radius/1.4, act.radius/1.4),
+			act.pos.z + random(act.height/4, act.height)
+		);
+	}
+
+	// Distance au scientifique vivant le plus proche, ou -1 s'il n'y en a
+	// aucun a moins de SAMPLE_RANGE. Le jeton ScientistHere ne dure que 200
+	// tics et n'est donne que quand le scientifique passe par son etat See :
+	// sur la map suivante il pouvait ne jamais etre donne, d'ou la recherche.
+	static double ScientistDistance(Actor mo)
+	{
+		double best = -1;
+		// Scientist est une classe DECORATE : on compare le nom au lieu de la
+		// reference de classe, inconnue au moment ou ZScript est compile.
+		let it = BlockThingsIterator.Create(mo, SAMPLE_RANGE);
+		while (it.Next())
+		{
+			Actor sci = it.thing;
+			if (sci && sci.GetClassName() == 'Scientist' && sci.health > 0)
 			{
-		if ((e.thing.FindInventory("ScientistHere") || ScientistNear(e.thing)) && e.thing.SpawnHealth() >= 300)
-				{	
-					if (e.thing.GetTag() == "Cacodemon")
-						{
-						spawnee = Actor.Spawn("bloodsampleBLUEpickup", WigglePos(e.thing));
-						spawnee.VelFromAngle(3);
-						}		
-					else if ((e.thing.GetTag() == "Hell Knight") || (e.thing.GetTag() == "Baron of Hell"))
-						{
-						spawnee = Actor.Spawn("bloodsampleGREENpickup", WigglePos(e.thing));
-						spawnee.VelFromAngle(3);
-						}										
-					else
-						{
-						spawnee = Actor.Spawn("bloodsampleREDpickup", WigglePos(e.thing));
-						spawnee.VelFromAngle(3);
-						}
-			    }
+				double d = mo.Distance3D(sci);
+				if (d <= SAMPLE_RANGE && (best < 0 || d < best))
+					best = d;
 			}
-  }
+		}
+		return best;
+	}
+
+	// Vrai si le monstre meurt gele (il se change en statue de glace).
+	static bool KilledFrozen(WorldEvent e)
+	{
+		Actor mo = e.thing;
+		if (e.DamageType == 'Ice')
+			return mo.FindState("Death.Ice", true) != null;
+		if (e.DamageType == 'Freeze')
+			return mo.FindState("Death.Freeze", true) != null;
+		// Death.Head saute vers Death.Freeze quand le tueur a une arme a glace.
+		if (e.DamageType == 'Head' && e.DamageSource.FindInventory("HasFreezerWeapon"))
+			return mo.FindState("Death.Freeze", true) != null;
+		return false;
+	}
+
+	// Chance de drop : monte avec les PV max, baisse avec la distance au
+	// scientifique, puis multipliee par la CVar CFzA_SampleDropMult.
+	static double DropChance(Actor mo, double dist)
+	{
+		double hp = max(mo.SpawnHealth(), 1);
+		double hpChance = (hp * hp) / (hp * hp + SAMPLE_HPREF * SAMPLE_HPREF);
+		hpChance = max(hpChance, SAMPLE_MINCHANCE);
+
+		double t = clamp((dist - SAMPLE_FULLDIST) / (SAMPLE_RANGE - SAMPLE_FULLDIST), 0., 1.);
+		double distFactor = 1. - (1. - SAMPLE_FARFACTOR) * t;
+
+		double mult = 1.;
+		let cv = CVar.FindCVar('CFzA_SampleDropMult');
+		if (cv) mult = max(cv.GetFloat(), 0.);
+
+		return clamp(hpChance * distFactor * mult, 0., 1.);
+	}
+
+	// Couleur de l'echantillon selon le monstre (basee sur le Tag).
+	static int SampleColor(Actor mo)
+	{
+		String tag = mo.GetTag();
+		if (tag == "Cacodemon") return 1;
+		if (tag == "Hell Knight" || tag == "Baron of Hell") return 2;
+		return 0;
+	}
+
+	static void DropSample(Actor mo)
+	{
+		Actor spawnee;
+		Color haloColor;
+		int c = SampleColor(mo);
+		if (c == 1)
+		{
+			spawnee = Actor.Spawn("BloodSampleBLUEPickup", WigglePos(mo));
+			haloColor = Color(255, 64, 128, 255);
+		}
+		else if (c == 2)
+		{
+			spawnee = Actor.Spawn("BloodSampleGREENPickup", WigglePos(mo));
+			haloColor = Color(255, 64, 255, 80);
+		}
+		else
+		{
+			spawnee = Actor.Spawn("BloodSampleREDPickup", WigglePos(mo));
+			haloColor = Color(255, 255, 48, 48);
+		}
+		if (!spawnee) return;
+		spawnee.angle = frandom[CFzA_Samples](0., 360.);
+		spawnee.VelFromAngle(3);
+		spawnee.A_StartSound("samples/drop", CHAN_BODY);
+
+		let halo = CFzA_SampleHalo(Actor.Spawn("CFzA_SampleHalo", spawnee.pos));
+		if (halo)
+		{
+			halo.tracer = spawnee;
+			halo.haloColor = haloColor;
+		}
+	}
+
+	override void WorldThingDamaged(WorldEvent e)
+	{
+		if (!e.thing || !e.thing.bSolid || !e.thing.bIsMonster || e.thing.health > 0)
+			return;
+		if (!e.DamageSource || !e.DamageSource.player)
+			return;
+
+		double dist = ScientistDistance(e.thing);
+		if (dist < 0)
+		{
+			if (!e.thing.FindInventory("ScientistHere")) return;
+			dist = SAMPLE_RANGE; // jeton seul : on prend la limite du rayon
+		}
+
+		// Tue gele : drop garanti (si un scientifique est a portee).
+		if (KilledFrozen(e) || frandom[CFzA_Samples](0., 1.) < DropChance(e.thing, dist))
+			DropSample(e.thing);
+	}
+}
+
+// Halo de la couleur de l'echantillon : une lumiere dynamique attachee a
+// l'echantillon et des particules (visibles aussi sans lumieres dynamiques).
+// Eclat fort pendant ~3 s, puis une lueur faible jusqu'au ramassage.
+class CFzA_SampleHalo : Actor
+{
+	Color haloColor;
+	int age;
+
+	const BURST_TICS = 105;
+
+	Default
+	{
+		+NOINTERACTION
+		+NOBLOCKMAP
+		+NOGRAVITY
+		+NOTIMEFREEZE
+		RenderStyle "None";
+	}
+
+	override void Tick()
+	{
+		let inv = Inventory(tracer);
+		if (!tracer || (inv && inv.Owner) || tracer.bInvisible)
+		{
+			if (tracer) tracer.A_RemoveLight('CFzA_SampleHalo');
+			Destroy();
+			return;
+		}
+		if (isFrozen()) return;
+
+		SetOrigin(tracer.pos, true);
+		age++;
+
+		int radius;
+		if (age < BURST_TICS)
+		{
+			// pic a 72, puis descente vers la lueur de fond
+			double f = 1. - double(age) / BURST_TICS;
+			radius = int(24 + 48 * f + 6 * sin(age * 12.));
+
+			// anneau de particules qui s'elargit
+			if (age % 3 == 0)
+			{
+				double r = 8 + age * 0.3;
+				for (int i = 0; i < 8; i++)
+				{
+					double a = i * 45. + age * 4.;
+					A_SpawnParticle(haloColor, SPF_FULLBRIGHT, 20, 3,
+						0, r * cos(a), r * sin(a), 6,
+						0, 0, 0.6, startalphaf: 0.9 * f + 0.1, fadestepf: -1);
+				}
+			}
+		}
+		else
+		{
+			radius = int(20 + 4 * sin(age * 6.));
+		}
+
+		tracer.A_AttachLight('CFzA_SampleHalo', DynamicLight.PointLight, haloColor,
+			radius, 0, DynamicLight.LF_ATTENUATE, (0, 0, 8));
+	}
 }
