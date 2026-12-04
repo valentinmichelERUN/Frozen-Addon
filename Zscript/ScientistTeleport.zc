@@ -8,8 +8,8 @@ class CFzA_ScientistTeleport : CFzA_Script
 {
 	// Angles par rapport au regard du joueur, par ordre de preference :
 	// derriere, derriere en biais, puis sur les cotes. Jamais devant.
-	static const double OFFSET_ANGLES[] = { 180, 150, 210, 125, 235, 95, 265 };
-	static const double OFFSET_DISTS[] = { 56, 80, 40, 110 };
+	// (les tableaux de places sont dans PlaceNear : une fonction static ne
+	// voit pas les tableaux static const declares au niveau de la classe)
 
 	override bool Run()
 	{
@@ -32,6 +32,8 @@ class CFzA_ScientistTeleport : CFzA_Script
 	// Sert aussi a l'arrivee en debut de map (ScientistTravel.zc).
 	static bool PlaceNear(Actor sci, Actor pl)
 	{
+		static const double OFFSET_ANGLES[] = { 180, 150, 210, 125, 235, 95, 265 };
+		static const double OFFSET_DISTS[] = { 56, 80, 40, 110 };
 		for (int a = 0; a < 7; a++)
 		{
 			for (int d = 0; d < 4; d++)

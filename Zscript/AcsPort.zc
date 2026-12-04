@@ -361,8 +361,8 @@ class CFzA_PlayerScripts : EventHandler
 	override void WorldLoaded(WorldEvent e)
 	{
 		if (e.IsSaveGame) return;
-		sciPlaceTic = TICRATE * random[CFzA_Scientist](CFzA_ScientistEncounter.RANDOM_MIN_SEC, CFzA_ScientistEncounter.RANDOM_MAX_SEC);
-		sciDeadlineTic = TICRATE * random[CFzA_Scientist](CFzA_ScientistEncounter.DEADLINE_MIN_SEC, CFzA_ScientistEncounter.DEADLINE_MAX_SEC);
+		sciPlaceTic = CFzA_ScientistEncounter.RandomPlaceTic();
+		sciDeadlineTic = CFzA_ScientistEncounter.RandomDeadlineTic();
 	}
 
 	void CFzA_ScientistEncounterTick()
