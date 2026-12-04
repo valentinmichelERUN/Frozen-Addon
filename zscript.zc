@@ -7,4 +7,5 @@ version "4.12.0"
 #include "Zscript/CoopHelpers.zc"
 #include "Zscript/AcsPort.zc"
 #include "Zscript/ScientistTeleport.zc"
+#include "Zscript/ScientistElement.zc"
 

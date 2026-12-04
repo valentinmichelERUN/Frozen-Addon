@@ -1,0 +1,68 @@
+////////////////////////////////////////////////////////////////////////////////////////////////
+//	Scientist: elemental pistol tracers (see FireGun in Scientist.dec and Zscript/ScientistElement.zc)
+//	Same flight and damage as Brutal Doom's ZombieManTracer, only the damage type and the
+//	impact effects change. Impact states are fully redefined here (no Super::), so they do
+//	not depend on which states Brutal Doom's tracer has.
+////////////////////////////////////////////////////////////////////////////////////////////////
+
+// Ice: the mod's freeze damage (monsters with Death.Freeze turn into ice statues)
+// + the Cryocubus slowdown on monsters that are hit.
+ACTOR CFzA_SciTracerIce : ZombieManTracer
+{
+	DamageType "Freeze"
+	Decal "IceSmall"
+	+HITTRACER
+	States
+	{
+	Crash:
+	XDeath:
+		TNT1 A 0 A_CheckFlag("ISMONSTER", "SlowVictim", AAPTR_TRACER)
+		Goto Death
+	SlowVictim:
+		TNT1 A 0 A_GiveInventory("CryocubusSlowdown", 1, AAPTR_TRACER)
+	Death:
+		TNT1 A 0 A_PlaySound("cryodea1", CHAN_AUTO, 0.6)
+		TNT1 AA 0 A_SpawnItemEx("IceShResidueSmall", 0, 0, 0, frandom(-3, 3), frandom(-3, 3), frandom(1, 4), 0, SXF_NOCHECKPOSITION)
+		TNT1 AAAA 0 A_SpawnItemEx("FreezerTrailSparksShort", frandom(-4, 4), frandom(-4, 4), frandom(-4, 4), 0, 0, 0, 0, SXF_NOCHECKPOSITION)
+		TNT1 A 1
+		Stop
+	}
+}
+
+// Fire: Brutal Doom's fire damage (burning deaths), decorative flames on impact.
+ACTOR CFzA_SciTracerFire : ZombieManTracer
+{
+	DamageType "Fire"
+	States
+	{
+	Crash:
+	XDeath:
+	Death:
+		TNT1 AA 0 A_SpawnItemEx("FireballExplosionFlamesXS", frandom(-3, 3), frandom(-3, 3), frandom(-3, 3), 0, 0, frandom(0.5, 1.5), 0, SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_SpawnItemEx("BDExplosionparticlesXS", 0, 0, 0, 0, 0, 0, 0, SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_SpawnItemEx("ImpFireBallFlames1", 0, 0, 0, frandom(-1, 1), frandom(-1, 1), frandom(0.5, 2), 0, SXF_NOCHECKPOSITION)
+		TNT1 A 1
+		Stop
+	}
+}
+
+// Lightning: the mod's lightning damage (Pain.Lightning stuns), sparks on impact and,
+// sometimes, a small seeking arc (LightningMissile1, friendly, "Marines" species: it
+// does not hurt the players nor the scientist).
+ACTOR CFzA_SciTracerLightning : ZombieManTracer
+{
+	DamageType "Lightning"
+	States
+	{
+	Crash:
+	XDeath:
+		TNT1 A 0 A_Jump(192, "Death")
+		TNT1 A 0 A_SpawnItemEx("LightningMissile1", 0, 0, 0, 15, 0, 0, random(-180, 180), SXF_NOCHECKPOSITION|SXF_TRANSFERPOINTERS)
+	Death:
+		TNT1 A 0 A_SpawnItemEx("BlueRicoChet", 0, 0, 0, 0, 0, 0, 0, SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_SpawnItemEx("MiniBlueShockWave", 0, 0, 0, 0, 0, 0, random(-180, 180), SXF_NOCHECKPOSITION)
+		TNT1 AA 0 A_SpawnItemEx("StunLightningsSmall", 0, 0, random(-6, 6), 0, 0, 0, random(-180, 180), SXF_NOCHECKPOSITION)
+		TNT1 A 1
+		Stop
+	}
+}

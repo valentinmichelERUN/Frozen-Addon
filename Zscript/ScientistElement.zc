@@ -1,0 +1,121 @@
+// =============================================================================
+// Scientist: elemental shots.
+//
+// When a scientist appears, he gets ONE element for his whole "life"
+// (until he dies or leaves after giving the reward):
+//   normal, ice (glace), fire (feu), lightning (foudre).
+//
+// The element is a token in the scientist's inventory; DECORATE only reads it
+// with A_JumpIfInventory (see FireGun in Scientist.dec), it never calls ZScript.
+//
+// The scientist who follows the players to the next map is a NEW actor there
+// (ScientistSpawner, see CFzA_PlayerScripts), so the element is also kept on
+// every player as CFzA_SciElementMemo (amount = element + 1). The new scientist
+// reads it back instead of rolling again. The memo is cleared when the
+// scientist dies (CFzA_ScientistBase.Die) or leaves after the reward
+// (CFzA_RemoveScientistAlly).
+// =============================================================================
+
+// Tokens read by DECORATE (the normal element has no token)
+class CFzA_SciElementIce : Inventory
+{
+	Default
+	{
+		Inventory.MaxAmount 1;
+		+INVENTORY.UNDROPPABLE
+		+INVENTORY.UNTOSSABLE
+	}
+}
+
+class CFzA_SciElementFire : CFzA_SciElementIce {}
+class CFzA_SciElementLightning : CFzA_SciElementIce {}
+
+// Kept by the players so the element follows the scientist from map to map
+class CFzA_SciElementMemo : Inventory
+{
+	Default
+	{
+		Inventory.MaxAmount 4;
+		Inventory.InterHubAmount 4;
+		+INVENTORY.UNDROPPABLE
+		+INVENTORY.UNTOSSABLE
+	}
+}
+
+class CFzA_ScientistElement play
+{
+	enum EElement
+	{
+		ELEM_NORMAL = 0,
+		ELEM_ICE = 1,
+		ELEM_FIRE = 2,
+		ELEM_LIGHTNING = 3
+	}
+
+	// ---- Tunable weights (relative, they do not need to add up to 100) ----
+	const WEIGHT_NORMAL = 55;
+	const WEIGHT_ICE = 15;
+	const WEIGHT_FIRE = 15;
+	const WEIGHT_LIGHTNING = 15;
+
+	static int Roll()
+	{
+		int total = WEIGHT_NORMAL + WEIGHT_ICE + WEIGHT_FIRE + WEIGHT_LIGHTNING;
+		if (total <= 0) return ELEM_NORMAL;
+		int r = random[CFzA_SciElement](1, total);
+		if (r <= WEIGHT_NORMAL) return ELEM_NORMAL;
+		r -= WEIGHT_NORMAL;
+		if (r <= WEIGHT_ICE) return ELEM_ICE;
+		r -= WEIGHT_ICE;
+		if (r <= WEIGHT_FIRE) return ELEM_FIRE;
+		return ELEM_LIGHTNING;
+	}
+
+	// Element remembered by the players (-1 if none)
+	static int Remembered()
+	{
+		int best = 0;
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (!playeringame[i] || !players[i].mo) continue;
+			best = max(best, players[i].mo.CountInv("CFzA_SciElementMemo"));
+		}
+		return best - 1;
+	}
+
+	static void Remember(int element)
+	{
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (!playeringame[i] || !players[i].mo) continue;
+			let mo = players[i].mo;
+			mo.TakeInventory("CFzA_SciElementMemo", 4);
+			mo.GiveInventory("CFzA_SciElementMemo", element + 1);
+		}
+	}
+
+	static void Forget()
+	{
+		CFzA_Coop.TakeAll("CFzA_SciElementMemo", 4);
+	}
+
+	// Called once when a scientist appears (CFzA_ScientistBase.PostBeginPlay)
+	static void Assign(Actor sci)
+	{
+		if (!sci) return;
+		int element = Remembered();
+		if (element < ELEM_NORMAL || element > ELEM_LIGHTNING) element = Roll();
+		// also gives it to players who lost it (coop respawn, late join)
+		Remember(element);
+
+		sci.TakeInventory("CFzA_SciElementIce", 1);
+		sci.TakeInventory("CFzA_SciElementFire", 1);
+		sci.TakeInventory("CFzA_SciElementLightning", 1);
+		switch (element)
+		{
+		case ELEM_ICE:       sci.GiveInventory("CFzA_SciElementIce", 1); break;
+		case ELEM_FIRE:      sci.GiveInventory("CFzA_SciElementFire", 1); break;
+		case ELEM_LIGHTNING: sci.GiveInventory("CFzA_SciElementLightning", 1); break;
+		}
+	}
+}

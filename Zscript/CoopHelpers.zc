@@ -103,6 +103,15 @@ class CFzA_ScientistBase : SwitchableDecoration
 	{
 		Super.PostBeginPlay();
 		CFzA_UpdateLeader();
+		// element of his shots for his whole life (ScientistElement.zc)
+		CFzA_ScientistElement.Assign(self);
+	}
+
+	override void Die(Actor source, Actor inflictor, int dmgflags, Name MeansOfDeath)
+	{
+		// a scientist who comes back later rolls a new element
+		CFzA_ScientistElement.Forget();
+		Super.Die(source, inflictor, dmgflags, MeansOfDeath);
 	}
 
 	override void Tick()

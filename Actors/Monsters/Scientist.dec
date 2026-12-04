@@ -1160,7 +1160,14 @@ ACTOR Scientist : CFzA_ScientistBase // ZScript (CoopHelpers.zc) : master = joue
 		SZF1 A 7 A_FaceTarget
 		TNT1 A 0 A_ChangeFlag("NODROPOFF",false)
 		SZF1 B 10 A_FaceTarget
+	// Element choisi a l'apparition, garde jusqu'a la mort ou au depart apres la recompense
+	// (jetons donnes par Zscript/ScientistElement.zc, ponderation reglable la-bas).
+	// Sprites : SZF1 C = normal, D = glace, E = feu, F = foudre (muzzle flash recolore).
 	FireGun:
+		TNT1 A 0 A_JumpIfInventory("CFzA_SciElementIce", 1, "FireGunIce")
+		TNT1 A 0 A_JumpIfInventory("CFzA_SciElementFire", 1, "FireGunFire")
+		TNT1 A 0 A_JumpIfInventory("CFzA_SciElementLightning", 1, "FireGunLightning")
+	FireGunNormal: // normal (inchange)
 		TNT1 A 0 A_PlaySound("Pistol/Fire")
 		TNT1 A 0 A_CustomMissile("DistantFireSoundRifle", 32, 0, 0, 1, 0)
 		SZF1 C 2 BRIGHT A_CustomMissile("ZombieManTracer", 45, 0, random(-2, 2), 1, random(-2, 2))
@@ -1169,6 +1176,48 @@ ACTOR Scientist : CFzA_ScientistBase // ZScript (CoopHelpers.zc) : master = joue
 		TNT1 A 0 A_PlaySound("Pistol/Fire")
 		TNT1 A 0 A_CustomMissile("DistantFireSoundRifle", 32, 0, 0, 1, 0)
 		SZF1 C 2 BRIGHT A_CustomMissile("ZombieManTracer", 45, 0, random(-2, 2), 1, random(-2, 2))
+		TNT1 A 0 A_SpawnItem ("PistolCaseSpawn", 0, 30,0)
+		SZF1 B 12 A_FaceTarget
+		TNT1 A 0 A_Jump(128, "FireGun")
+		SZF1 A 5
+		Goto See
+	FireGunIce: // glace : degats Freeze + ralentissement
+		TNT1 A 0 A_PlaySound("Pistol/Fire")
+		TNT1 A 0 A_CustomMissile("DistantFireSoundRifle", 32, 0, 0, 1, 0)
+		SZF1 D 2 BRIGHT A_CustomMissile("CFzA_SciTracerIce", 45, 0, random(-2, 2), 1, random(-2, 2))
+		TNT1 A 0 A_SpawnItem ("PistolCaseSpawn", 0, 30,0)
+		SZF1 B 12 A_FaceTarget
+		TNT1 A 0 A_PlaySound("Pistol/Fire")
+		TNT1 A 0 A_CustomMissile("DistantFireSoundRifle", 32, 0, 0, 1, 0)
+		SZF1 D 2 BRIGHT A_CustomMissile("CFzA_SciTracerIce", 45, 0, random(-2, 2), 1, random(-2, 2))
+		TNT1 A 0 A_SpawnItem ("PistolCaseSpawn", 0, 30,0)
+		SZF1 B 12 A_FaceTarget
+		TNT1 A 0 A_Jump(128, "FireGun")
+		SZF1 A 5
+		Goto See
+	FireGunFire: // feu : degats Fire de Brutal Doom
+		TNT1 A 0 A_PlaySound("Pistol/Fire")
+		TNT1 A 0 A_CustomMissile("DistantFireSoundRifle", 32, 0, 0, 1, 0)
+		SZF1 E 2 BRIGHT A_CustomMissile("CFzA_SciTracerFire", 45, 0, random(-2, 2), 1, random(-2, 2))
+		TNT1 A 0 A_SpawnItem ("PistolCaseSpawn", 0, 30,0)
+		SZF1 B 12 A_FaceTarget
+		TNT1 A 0 A_PlaySound("Pistol/Fire")
+		TNT1 A 0 A_CustomMissile("DistantFireSoundRifle", 32, 0, 0, 1, 0)
+		SZF1 E 2 BRIGHT A_CustomMissile("CFzA_SciTracerFire", 45, 0, random(-2, 2), 1, random(-2, 2))
+		TNT1 A 0 A_SpawnItem ("PistolCaseSpawn", 0, 30,0)
+		SZF1 B 12 A_FaceTarget
+		TNT1 A 0 A_Jump(128, "FireGun")
+		SZF1 A 5
+		Goto See
+	FireGunLightning: // foudre : degats Lightning + arcs
+		TNT1 A 0 A_PlaySound("Pistol/Fire")
+		TNT1 A 0 A_CustomMissile("DistantFireSoundRifle", 32, 0, 0, 1, 0)
+		SZF1 F 2 BRIGHT A_CustomMissile("CFzA_SciTracerLightning", 45, 0, random(-2, 2), 1, random(-2, 2))
+		TNT1 A 0 A_SpawnItem ("PistolCaseSpawn", 0, 30,0)
+		SZF1 B 12 A_FaceTarget
+		TNT1 A 0 A_PlaySound("Pistol/Fire")
+		TNT1 A 0 A_CustomMissile("DistantFireSoundRifle", 32, 0, 0, 1, 0)
+		SZF1 F 2 BRIGHT A_CustomMissile("CFzA_SciTracerLightning", 45, 0, random(-2, 2), 1, random(-2, 2))
 		TNT1 A 0 A_SpawnItem ("PistolCaseSpawn", 0, 30,0)
 		SZF1 B 12 A_FaceTarget
 		TNT1 A 0 A_Jump(128, "FireGun")
