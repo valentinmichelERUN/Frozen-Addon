@@ -85,10 +85,42 @@ Script "CheckScientist2" (VOID)
 	 delay(35 * random(200 ,400));   
      if (ThingCountName("ScientistSpawner",0) == 0 && ThingCountName("Scientist",0) == 0 && CFzA_ScientistOption == 1) 
 		{
+			// Coop : reapparait pres d'un joueur vivant tire au hasard (avant : toujours le joueur 1)
+			// (ACS n'a pas de court-circuit sur &&, d'ou les if imbriques)
+			int count = 0;
+			int p;
+			for (p = 0; p < 8; p++)
+			{
+				if (PlayerInGame(p))
+				{
+					if (SetActivator(0, AAPTR_PLAYER1 << p))
+					{
+						if (GetActorProperty(0, APROP_Health) > 0) count++;
+					}
+				}
+			}
+			if (count == 0) terminate;
+			int pick = random(1, count);
+			int chosen = -1;
+			for (p = 0; p < 8 && chosen < 0; p++)
+			{
+				if (PlayerInGame(p))
+				{
+					if (SetActivator(0, AAPTR_PLAYER1 << p))
+					{
+						if (GetActorProperty(0, APROP_Health) > 0)
+						{
+							pick--;
+							if (pick == 0) chosen = p;
+						}
+					}
+				}
+			}
+			if (chosen < 0) terminate;
 			do
 			 {
 			 delay(1);
-			 SetActivator(0, AAPTR_PLAYER1);
+			 SetActivator(0, AAPTR_PLAYER1 << chosen);
 			 int x = GetActorX(0) + random(-50,50);
 			 int y = GetActorY(0) + random(-50,50);
 			 int z = GetActorZ(0);
