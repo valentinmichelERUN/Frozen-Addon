@@ -20,6 +20,9 @@ class BloodSampleEvent : EventHandler
 	const PURE_FROSTCHANCE = 0.08;
 	// PV max a partir desquels un monstre sans +BOSS compte comme un boss.
 	const PURE_BOSSHP = 3000;
+	// Tue gele (froid / glace) : la chance de drop normale est multipliee
+	// par ce facteur (plafonnee a 100 %), au lieu d'un drop garanti.
+	const FROZEN_DROPMULT = 1.6;
 
 	clearscope static Vector3 WigglePos(Actor act)
 	{
@@ -248,9 +251,15 @@ class BloodSampleEvent : EventHandler
 		// Echantillon pur : boss et variantes gelees, a la place du normal.
 		if (frandom[CFzA_Samples](0., 1.) < PureChance(mo, dist))
 			DropSample(mo, true);
-		// Tue gele : drop garanti (si un scientifique est a portee).
-		else if (KilledFrozen(mo, killer, damageType) || frandom[CFzA_Samples](0., 1.) < DropChance(mo, dist))
-			DropSample(mo);
+		else
+		{
+			// Tue gele : +60 % de chance (relatif), plus de drop garanti.
+			double chance = DropChance(mo, dist);
+			if (KilledFrozen(mo, killer, damageType))
+				chance = min(chance * FROZEN_DROPMULT, 1.);
+			if (frandom[CFzA_Samples](0., 1.) < chance)
+				DropSample(mo);
+		}
 	}
 }
 
