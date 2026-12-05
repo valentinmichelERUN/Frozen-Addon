@@ -141,7 +141,7 @@ class CFzA_ScientistTravel play
 		// deja la (place dans la map, ou arrive autrement)
 		if (CFzA_Script.CFzA_CountAlive("Scientist") > 0) return true;
 		// un seul scientifique a la fois : il attend que le rouge soit mort
-		if (CFzA_RedScientistRules.RedAlive()) return false;
+		if (CFzA_RedScientistRules.OtherScientistAlive()) return false;
 
 		Actor pl = PickLeader();
 		if (!pl) return force; // personne de vivant : on reessaie

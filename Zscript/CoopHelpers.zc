@@ -109,6 +109,11 @@ class CFzA_ScientistBase : SwitchableDecoration
 	int user_couragePain;    // remplace A_Jump(64, "courage") dans Pain
 	int user_courageRetreat; // remplace A_Jump(20, "Courage") dans CheckRetreat
 
+	// Tirage 1-100 fait dans GiveReward (Scientist.dec) : s'il est sous la CVar
+	// CFzA_SuperScientistChance, il est remplace par le super scientifique au
+	// lieu de dire au revoir (SuperScientist.zc)
+	int user_superSwap;
+
 	// Le joueur derriere un degat : le joueur lui-meme, ou en remontant
 	// target / master d'un projectile, d'une balle ou d'un helper. On ne
 	// remonte jamais depuis un monstre (sa cible serait le joueur).

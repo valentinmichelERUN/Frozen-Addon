@@ -514,7 +514,8 @@ class CFzA_SpawnScientist5 : CFzA_Script
 		}
 		if (scriptTics < waitTics) return true;
 		// un seul scientifique a la fois : il attend que le rouge soit mort
-		if (CFzA_RedScientistRules.RedAlive()) return true;
+		// et que le super scientifique soit reparti
+		if (CFzA_RedScientistRules.OtherScientistAlive()) return true;
 
 		if (chosen < 0)
 		{

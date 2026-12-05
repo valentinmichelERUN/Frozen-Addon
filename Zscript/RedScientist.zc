@@ -451,7 +451,7 @@ class CFzA_RedSciArrival : CFzA_Script
 	{
 		if (scriptTics < DELAY) return true;
 		// un seul scientifique a la fois : on attend que l'allie soit parti
-		if (CFzA_CountAlive("Scientist") > 0 || CFzA_CountAlive("CFzA_RedScientist") > 0) return true;
+		if (CFzA_RedScientistRules.AnyScientistAlive()) return true;
 
 		Actor pl = tracer;
 		if (!pl || !pl.player || pl.health <= 0) pl = CFzA_Coop.ClosestLivingPlayer(self);
@@ -562,9 +562,21 @@ class CFzA_RedScientistRules play
 		return CFzA_Script.CFzA_CountAlive("CFzA_RedScientist") > 0;
 	}
 
+	// Le super scientifique allie (SuperScientist.zc) compte aussi
+	static bool SuperAlive()
+	{
+		return CFzA_Script.CFzA_CountAlive("CFzA_SuperScientist") > 0;
+	}
+
+	// Rouge ou super : le scientifique normal attend qu'il soit parti
+	static bool OtherScientistAlive()
+	{
+		return RedAlive() || SuperAlive();
+	}
+
 	static bool AnyScientistAlive()
 	{
-		return RedAlive() || CFzA_Script.CFzA_CountAlive("Scientist") > 0;
+		return OtherScientistAlive() || CFzA_Script.CFzA_CountAlive("Scientist") > 0;
 	}
 }
 

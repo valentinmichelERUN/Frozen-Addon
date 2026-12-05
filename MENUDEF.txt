@@ -166,6 +166,7 @@ Title "Frozen Addon Gameplay Options"
   Slider "Blood sample drop rate", "CFzA_SampleDropMult", 0, 3, 0.25, 2
   Option "Inventory items", "CFzA_InventoryItems", "InventoryOption"
   Option "Secret monster", "CFzA_RedScientistSpawn", "RedScientistSpawnValue"
+  Slider "Secret ally chance (%)", "CFzA_SuperScientistChance", 0, 100, 1, 0
   Option "Scientist bar position", "CFzA_SciHudPos", "SciHudPosValue"
   StaticText " "
   StaticText "------------------------------------------- Monsters ----------------------------------------------------"
