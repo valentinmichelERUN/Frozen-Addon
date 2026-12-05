@@ -569,6 +569,13 @@ ACTOR FrostBaron : BaronofHell2
 		TNT1 V -1
 		Stop
 
+	// Appel d'un baril (BD) : sans cet etat, l'etat herite du Baron de BD renvoyait
+	// vers son See2 et le Frost Baron devenait un Baron normal. La recherche de baril
+	// est desactivee chez le Frost Baron, donc on reprend simplement sa poursuite.
+	Pain.CallingTheBaronAFaggot:
+		TNT1 A 0
+		Goto See2
+
 	Pain.ExtremeKicks:
 	Pain.Kick:
 		TNT1 A 0

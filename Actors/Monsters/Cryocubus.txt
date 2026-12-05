@@ -198,8 +198,8 @@ ACTOR Cryocubus : Fatso
 		HIEL JJJJJJJJJJ 3 A_SpawnItemEx ("StunLightnings", random (-12, 12), random (-12, 12),  random (16, 62), 0, 0, 0, random(0, 360))
 		HIEL J 1 A_Pain
 		Goto See
-	NoStun:	
-		Goto Super::Pain	
+	NoStun:	// etourdissement rate : douleur du Cryocubus (Super::Pain = Mancubus de base)
+		Goto Pain
 
 	
 	
