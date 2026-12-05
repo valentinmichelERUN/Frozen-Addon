@@ -9,7 +9,7 @@ src='/home/user/Frozen-Addon/Sprites/Monsters/Scientist'
 dst='/home/user/Frozen-Addon/Sprites/Monsters/SuperScientist'
 os.makedirs(dst, exist_ok=True)
 MAP={'SZTW':'XSSW','SZF1':'XSSF','SZTP':'XSSP','SZZH':'XSSH','SZT1':'XSST'}
-FRAMES={'SZTW':'ABCD','SZF1':'ABCDEF','SZTP':'A','SZZH':'ABCD','SZT1':'AF'}
+FRAMES={'SZTW':'ABCD','SZF1':'ABCDEF','SZTP':'A','SZZH':'ABCDEFG','SZT1':'AF'}
 def lum(p): return (p[0]+p[1]+p[2])/3
 def headbox(im):
     px=im.load(); W,H=im.size

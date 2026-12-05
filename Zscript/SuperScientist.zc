@@ -3,30 +3,34 @@
 // L'acteur jouable est CFzA_SuperScientist (Actors/Monsters/SuperScientist.dec),
 // qui herite de CFzA_SuperScientistBase ci-dessous (meme principe que le
 // scientifique rouge). Le DECORATE n'appelle AUCUNE fonction d'ici : tout part
-// de Tick(), DamageMobj() et CanCollideWith().
+// de Tick(), DamageMobj(), CanCollideWith() et de jetons d'inventaire.
 //
 // C'est le scientifique rouge en bleu clair, mais du cote du joueur :
 // - Arrivee : apres avoir donne sa recompense, le scientifique est parfois
 //   remplace par lui (CVar CFzA_SuperScientistChance, 5 % par defaut ; tirage
-//   dans GiveReward de Scientist.dec, script CFzA_SuperScientistSwap).
-// - Il suit son joueur (master), combat les monstres a ses cotes (tirs de
-//   glace ou de foudre : ceux du scientifique remplace, sinon au hasard ;
-//   seringue bleue qui gele de l'interieur), et repart au bout de
-//   4 minutes dans la fumee de teleportation d'origine, en bleu clair.
-// - Teleportations : esquive des projectiles de monstres, traque d'une cible
-//   perdue de vue (pas trop loin du joueur), retour pres du joueur s'il est
-//   trop loin ou hors de vue, et sortie d'un coin ou il serait coince.
+//   dans GiveReward de Scientist.dec, script CFzA_SuperScientistSwap). Echange
+//   sur place, sans fumee, avec le son FZR_POWERUP aigu et rapide.
+// - Il suit son joueur (master) de pres comme le scientifique : il s'arrete a
+//   95 unites, accelere quand le joueur s'eloigne, se teleporte pres de lui
+//   s'il le perd de vue ; il ne part pas combattre loin du joueur.
+// - Tirs de glace ou de foudre (ceux du scientifique remplace, sinon au
+//   hasard). Seringue bleue : 80 degats de froid sur la duree, puis il se
+//   teleporte plus loin (comme le rouge).
+// - Il soigne son joueur sous 50 % de vie (+60 PV).
+// - Il suit les joueurs au niveau suivant ; ses 4 minutes continuent
+//   (CFzA_SuperScientistTravel), puis il repart dans la fumee de teleportation
+//   d'origine, en bleu clair.
 // - Les joueurs et leurs tirs passent a travers lui ; il ne prend aucun degat
-//   des joueurs ni des allies (espece "Marines", comme les Marines allies de
-//   Brutal Doom).
+//   des joueurs ni des allies (espece "Marines").
 // - Il compte comme "un scientifique" pour la regle "un seul a la fois"
-//   (CFzA_RedScientistRules) : le scientifique normal revient apres son depart.
+//   (CFzA_RedScientistRules) : le scientifique normal revient apres lui
+//   (CFzA_SpawnScientist5, lance a son depart ou a sa mort).
 // =============================================================================
 
 class CFzA_SuperScientistBase : Actor
 {
 	// ---- Reglages ----------------------------------------------------------
-	const LIFE_TICS = 240 * TICRATE;   // 4 minutes a nos cotes
+	const LIFE_TICS = 240 * TICRATE;   // 4 minutes a nos cotes (sur plusieurs niveaux)
 	const TELE_COOLDOWN = 45;
 	const DODGE_MISSILE_CHANCE = 150;  // /256, projectile de monstre qui arrive sur lui
 	const DODGE_HIT_CHANCE = 80;       // /256, apres avoir ete touche par un monstre
@@ -37,12 +41,23 @@ class CFzA_SuperScientistBase : Actor
 	const HUNT_COOLDOWN = 105;
 	const HUNT_MIN_DIST = 200;
 	const HUNT_MAX_DIST = 480;
-	const ENEMY_MAX_FROM_LEADER = 1200; // il ne part pas chasser plus loin que ca du joueur
-	const FOLLOW_NEAR = 110;           // il s'arrete a cette distance du joueur...
-	const FOLLOW_START = 200;          // ...et se remet a le suivre au-dela
-	const LEADER_TELE_DIST = 1400;     // trop loin du joueur : teleportation pres de lui
-	const LEADER_LOST_TICS = 5 * TICRATE; // joueur hors de vue 5 s (et a plus de 400) : idem
+	// Suivre le joueur (memes distances que le scientifique, Scientist.dec Follow)
+	const FOLLOW_NEAR = 95;            // il s'arrete a cette distance du joueur...
+	const FOLLOW_START = 150;          // ...et se remet a le suivre au-dela
+	const FOLLOW_FAST = 350;           // au-dela il marche plus vite
+	const FOLLOW_FASTER = 500;         // et encore plus vite
+	const LEADER_LOST_DIST = 600;      // plus loin que ca et hors de vue...
+	const LEADER_LOST_TICS = 35;       // ...pendant 1 s : teleportation pres du joueur
+	const LEADER_TELE_DIST = 1000;     // de toute facon au-dela
+	const ENEMY_MAX_FROM_LEADER = 800; // il ne vise que les monstres proches du joueur
+	const SELF_MAX_FROM_LEADER = 700;  // et laisse sa cible s'il s'eloigne trop du joueur
 	const STUCK_TICS = 70;
+	// Soins (comme le scientifique) : sous 50 % de vie, +60 PV
+	const HEAL_COOLDOWN = 12 * TICRATE;
+	const HEAL_DIST = 72;
+	const RETREAT_MIN_DIST = 300;      // apres la seringue
+	const RETREAT_MAX_DIST = 600;
+	const GREET_DELAY = 25;            // "Lead the way" un instant apres le son d'arrivee
 
 	int lifeTics;
 	bool leaving;
@@ -52,6 +67,8 @@ class CFzA_SuperScientistBase : Actor
 	int leaderLostTics;
 	int stuckTics;
 	Vector2 lastXY;
+	int healCooldown;
+	int greetTics;
 
 	override void Tick()
 	{
@@ -64,8 +81,17 @@ class CFzA_SuperScientistBase : Actor
 			}
 			else
 			{
+				if (greetTics > 0 && --greetTics == 0)
+					A_StartSound("scientist/leadtheway", CHAN_VOICE); // "Lead the way"
+				if ((level.maptime % TICRATE) == 0) CFzA_SuperScientistTravel.Remember(self);
+				if (CountInv("CFzA_SuperSciRetreatToken") > 0)
+				{
+					TakeInventory("CFzA_SuperSciRetreatToken", 999);
+					Retreat();
+				}
 				UpdateLeader();
 				Aura();
+				if (healCooldown > 0) healCooldown--;
 				if (teleCooldown > 0) teleCooldown--;
 				else if ((level.maptime % 3) == 0) CheckThreats();
 				Hunt();
@@ -111,6 +137,8 @@ class CFzA_SuperScientistBase : Actor
 		bShootable = false;
 		vel = (0, 0, 0);
 		if (master) angle = AngleTo(master);
+		CFzA_SuperScientistTravel.Forget();
+		CFzA_SuperScientistTravel.ScientistComesBack(pos);
 		SetStateLabel("Leave"); // pose de depart puis fumee (SuperScientist.dec)
 	}
 
@@ -129,10 +157,11 @@ class CFzA_SuperScientistBase : Actor
 		}
 	}
 
-	// ---- Suivre le joueur --------------------------------------------------
-	// Sans ennemi, l'etat See (A_Chase) le ferait errer : on le passe en
-	// "Follow" (il marche vers le joueur, pas a pas, ici) ou au repos (Spawn,
-	// A_Look qui cherche les monstres) quand il est pres du joueur.
+	// ---- Suivre et soigner le joueur ---------------------------------------
+	// Sans ennemi proche du joueur, l'etat See (A_Chase) le ferait errer : il
+	// passe en "Follow" (il marche vers le joueur, pas a pas, ici) ou au repos
+	// (Spawn) quand il est pres du joueur. Les monstres sont cherches ici, et
+	// seulement pres du joueur.
 	void Follow()
 	{
 		Actor ld = master;
@@ -141,23 +170,41 @@ class CFzA_SuperScientistBase : Actor
 		bool inIdle = InStateSequence(CurState, SpawnState);
 		State followSt = FindState("Follow");
 		bool inFollow = followSt && InStateSequence(CurState, followSt);
-		if (!inSee && !inIdle && !inFollow) return; // tir, douleur, seringue...
+		if (!inSee && !inIdle && !inFollow) return; // tir, douleur, seringue, soin...
 
 		double d = Distance2D(ld);
 
-		// Trop loin du joueur, ou hors de sa vue depuis un moment : il revient
+		// Perdu le joueur (loin et hors de vue), ou vraiment trop loin : il revient
 		bool seesLeader = CheckSight(ld, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY);
-		if (seesLeader || d < 400) leaderLostTics = 0;
+		if (seesLeader || d < LEADER_LOST_DIST) leaderLostTics = 0;
 		else leaderLostTics++;
-		if (d > LEADER_TELE_DIST || (leaderLostTics > LEADER_LOST_TICS && !HasEnemy()))
+		if (d > LEADER_TELE_DIST || leaderLostTics > LEADER_LOST_TICS)
 		{
 			if (TeleportToLeader()) return;
 		}
 
+		// Le joueur est blesse (moins de 50 %) : il va le soigner, en priorite
+		bool wantHeal = healCooldown <= 0 && ld.health < ld.GetMaxHealth(true) / 2;
+		if (wantHeal)
+		{
+			target = null;
+			if (d <= HEAL_DIST && seesLeader)
+			{
+				healCooldown = HEAL_COOLDOWN;
+				angle = AngleTo(ld);
+				vel.xy = (0, 0);
+				SetStateLabel("HealPlayer");
+				return;
+			}
+			if (!inFollow) SetState(followSt);
+			FollowSteps(ld, d);
+			return;
+		}
+
 		if (HasEnemy())
 		{
-			// la cible l'entraine trop loin du joueur : il la laisse
-			if (target.Distance2D(ld) > ENEMY_MAX_FROM_LEADER)
+			// trop loin du joueur : il laisse sa cible et revient
+			if (target.Distance2D(ld) > ENEMY_MAX_FROM_LEADER || d > SELF_MAX_FROM_LEADER)
 			{
 				target = null;
 			}
@@ -169,50 +216,63 @@ class CFzA_SuperScientistBase : Actor
 		}
 		target = null;
 
-		// cherche des monstres autour (A_Look le fait deja au repos)
-		if (inFollow && (level.maptime % 8) == 0 && LookForEnemies(true) && HasEnemy()
-			&& target.Distance2D(ld) <= ENEMY_MAX_FROM_LEADER)
+		// monstres pres du joueur ?
+		if ((level.maptime % 8) == 0 && d <= SELF_MAX_FROM_LEADER && LookForEnemies(true))
 		{
-			SetState(SeeState);
-			return;
+			if (HasEnemy() && target.Distance2D(ld) <= ENEMY_MAX_FROM_LEADER)
+			{
+				SetState(SeeState);
+				return;
+			}
+			target = null;
 		}
-		if (!HasEnemy()) target = null;
 
 		if (d > FOLLOW_START || (inFollow && d > FOLLOW_NEAR))
 		{
 			if (!inFollow) SetState(followSt);
-			if ((level.maptime % 2) == 0) FollowStep(ld);
+			FollowSteps(ld, d);
 		}
 		else if (!inIdle)
 		{
 			angle = AngleTo(ld);
 			SetState(SpawnState);
 		}
+		else if ((level.maptime % 10) == 0)
+		{
+			A_FaceMaster(10); // au repos, il se tourne doucement vers le joueur
+		}
 	}
 
-	// Un pas vers le joueur (vitesse de marche normale, comme A_Chase)
+	// Marche vers le joueur comme A_Chase (meme recherche de chemin), un pas
+	// tous les 2 tics, plus souvent quand le joueur est loin (le scientifique
+	// accelere aussi, FollowFaster).
+	void FollowSteps(Actor ld, double d)
+	{
+		int steps;
+		if (d > FOLLOW_FASTER) steps = 3;
+		else if (d > FOLLOW_FAST) steps = 2;
+		else steps = 1;
+		// tic pair : 1 pas ; avec 2 pas, un de plus au tic impair ; avec 3, deux
+		int n = ((level.maptime % 2) == 0) ? 1 : steps - 1;
+		for (int i = 0; i < n; i++) FollowStep(ld);
+	}
+
 	void FollowStep(Actor ld)
 	{
-		if (movecount > 0)
+		if (--movecount < 0 || !MonsterMove())
 		{
-			movecount--;
-			if (!MonsterMove()) movecount = 0;
+			// NewChaseDir (comme A_Chase) vise 'target' : le joueur, le temps du calcul
+			Actor old = target;
+			target = ld;
+			NewChaseDir();
+			target = old;
 		}
-		else
+		if (movedir < 8)
 		{
-			double a = AngleTo(ld);
-			if (a < 0) a += 360;
-			movedir = int((a + 22.5) / 45) % 8;
-			if (!MonsterMove())
-			{
-				// bloque : on cherche un autre chemin (NewChaseDir vise 'target')
-				Actor old = target;
-				target = ld;
-				NewChaseDir();
-				target = old;
-			}
+			double want = movedir * 45;
+			double diff = DeltaAngle(angle, want);
+			angle += clamp(diff, -45, 45);
 		}
-		if (movedir < 8) angle = movedir * 45;
 	}
 
 	bool TeleportToLeader()
@@ -223,13 +283,15 @@ class CFzA_SuperScientistBase : Actor
 		for (int tries = 0; tries < 24; tries++)
 		{
 			double ang = ld.angle + 180 + frandom[CFzA_SupSci](-100, 100);
-			double dist = frandom[CFzA_SupSci](64, 200);
+			double dist = frandom[CFzA_SupSci](64, 160);
 			if (CFzA_RedScientistBase.TryMoveTo(self, ld.pos.xy + AngleToVector(ang, dist), ld, ld.floorz, 64))
 			{
 				TeleportFx(oldPos, pos);
 				angle = ld.angle;
 				leaderLostTics = 0;
+				stuckTics = 0;
 				teleCooldown = TELE_COOLDOWN;
+				target = null;
 				return true;
 			}
 		}
@@ -237,7 +299,30 @@ class CFzA_SuperScientistBase : Actor
 		return false;
 	}
 
-	// ---- Combat --------------------------------------------------------------
+	// Apres la seringue : il se teleporte plus loin, en gardant sa cible en vue
+	void Retreat()
+	{
+		Actor t = target;
+		if (!t || t.health <= 0) return;
+		Vector3 oldPos = pos;
+		for (int tries = 0; tries < 32; tries++)
+		{
+			double ang = frandom[CFzA_SupSci](0, 360);
+			double dist = frandom[CFzA_SupSci](RETREAT_MIN_DIST, RETREAT_MAX_DIST);
+			Vector2 xy = t.pos.xy + AngleToVector(ang, dist);
+			// pas trop loin du joueur non plus
+			if (master && (xy - master.pos.xy).Length() > SELF_MAX_FROM_LEADER) continue;
+			if (CFzA_RedScientistBase.TryMoveTo(self, xy, t, t.floorz, 128))
+			{
+				TeleportFx(oldPos, pos);
+				angle = AngleTo(t);
+				lostSightTics = 0;
+				teleCooldown = TELE_COOLDOWN;
+				return;
+			}
+		}
+	}
+
 	override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle)
 	{
 		// rien des joueurs ni des allies (explosions, coups de pied, Marines
@@ -266,6 +351,9 @@ class CFzA_SuperScientistBase : Actor
 	override void Die(Actor source, Actor inflictor, int dmgflags, Name MeansOfDeath)
 	{
 		for (int c = CHAN_WEAPON; c <= 7; c++) A_StopSound(c);
+		// mort : il ne reviendra pas au niveau suivant, le scientifique normal reviendra
+		CFzA_SuperScientistTravel.Forget();
+		CFzA_SuperScientistTravel.ScientistComesBack(pos);
 		Super.Die(source, inflictor, dmgflags, MeansOfDeath);
 	}
 
@@ -404,18 +492,30 @@ class CFzA_SuperSciTeleportFog : Actor
 	}
 }
 
+// Jeton donne par le corps a corps (SuperScientist.dec, fin de Melee) : au
+// tic suivant, CFzA_SuperScientistBase.Tick le teleporte plus loin (Retreat).
+class CFzA_SuperSciRetreatToken : Inventory
+{
+	Default
+	{
+		Inventory.MaxAmount 1;
+	}
+}
+
 // -----------------------------------------------------------------------------
 // Seringue bleue : injection glacee. Donnee au monstre pique par le super
-// scientifique (SuperScientist.dec). 4 degats "Ice" toutes les 0,4 s pendant
-// 8 s : un monstre tue par l'injection gele (Death.Ice).
+// scientifique (SuperScientist.dec). 80 degats de froid ('Ice') en tout :
+// 4 toutes les 7 tics pendant 4 s. Une seule injection a la fois (une
+// nouvelle piqure ne la relance pas) ; un monstre qu'elle tue gele.
 // -----------------------------------------------------------------------------
 class CFzA_SuperSciCryo : Inventory
 {
-	const CRYO_TICS = 8 * TICRATE;
-	const CRYO_PERIOD = 14;
+	const CRYO_TOTAL = 80;
 	const CRYO_DAMAGE = 4;
+	const CRYO_PERIOD = 7;
 
-	int timeLeft;
+	int dealt;
+	int ticker;
 
 	Default
 	{
@@ -424,18 +524,11 @@ class CFzA_SuperSciCryo : Inventory
 		Inventory.MaxAmount 1;
 	}
 
-	override void AttachToOwner(Actor other)
-	{
-		Super.AttachToOwner(other);
-		timeLeft = CRYO_TICS;
-	}
-
 	override bool HandlePickup(Inventory item)
 	{
 		if (item.GetClass() == GetClass())
 		{
-			timeLeft = CRYO_TICS;
-			item.bPickupGood = true;
+			item.bPickupGood = true; // deja en cours : rien de plus
 			return true;
 		}
 		return Super.HandlePickup(item);
@@ -443,19 +536,42 @@ class CFzA_SuperSciCryo : Inventory
 
 	override void Tick()
 	{
-		if (!Owner || Owner.health <= 0 || timeLeft <= 0 || Owner.player)
+		if (!Owner || Owner.health <= 0 || Owner.player || dealt >= CRYO_TOTAL)
 		{
 			Destroy();
 			return;
 		}
-		if ((timeLeft % CRYO_PERIOD) == 0)
+		if ((ticker++ % CRYO_PERIOD) == 0)
 		{
 			Owner.A_SpawnParticle("9FE6FF", SPF_FULLBRIGHT, 16, 4, 0,
 				frandom[CFzA_SupSciFx](-8, 8), frandom[CFzA_SupSciFx](-8, 8), Owner.height * 0.6,
 				0, 0, 0.6);
+			dealt += CRYO_DAMAGE;
 			Owner.DamageMobj(null, null, CRYO_DAMAGE, 'Ice', DMG_NO_ARMOR | DMG_THRUSTLESS);
 		}
-		timeLeft--;
+	}
+}
+
+// Soin du super scientifique (SuperScientist.dec, HealPlayer) : +60 PV au
+// joueur, sans depasser sa sante normale.
+class CFzA_SuperSciHeal : Inventory
+{
+	const HEAL_AMOUNT = 60;
+
+	Default
+	{
+		+INVENTORY.AUTOACTIVATE
+		Inventory.MaxAmount 0;
+	}
+
+	override bool Use(bool pickup)
+	{
+		if (Owner && Owner.health > 0)
+		{
+			Owner.GiveBody(HEAL_AMOUNT);
+			Owner.A_SetBlend("60C0FF", 0.3, 15);
+		}
+		return true;
 	}
 }
 
@@ -464,15 +580,18 @@ class CFzA_SuperSciCryo : Inventory
 // SuperSwap de Scientist.dec (apres la recompense, a la place de la phrase de
 // depart). master = le scientifique. Echange instantane, sur place, sans
 // fumee de teleportation (Valentin) : le super scientifique apparait a sa
-// place, dans la meme pose, et le scientifique est retire au meme tic.
+// place, dans la meme pose, et le scientifique est retire au meme tic. Son
+// "power up" (FZR_POWERUP, plus aigu et rapide), puis "Lead the way".
 // -----------------------------------------------------------------------------
 class CFzA_SuperScientistSwap : CFzA_Script
 {
+	const POWERUP_PITCH = 1.6;
+
 	override bool Run()
 	{
 		Actor sci = master;
 		Actor leader = null;
-		class<Inventory> element = null; // element de tir du scientifique (ScientistElement.zc)
+		int element = 0; // 1 glace, 2 foudre
 		Vector3 spot = pos;
 		double ang = angle;
 		if (sci)
@@ -483,8 +602,8 @@ class CFzA_SuperScientistSwap : CFzA_Script
 			if (t && t.player && t.health > 0) leader = t;
 			else if (sci.master && sci.master.player && sci.master.health > 0) leader = sci.master;
 			// classe exacte (Fire et Lightning heritent de Ice)
-			if (HasExact(sci, "CFzA_SciElementIce")) element = "CFzA_SciElementIce";
-			else if (HasExact(sci, "CFzA_SciElementLightning")) element = "CFzA_SciElementLightning";
+			if (HasExact(sci, "CFzA_SciElementIce")) element = 1;
+			else if (HasExact(sci, "CFzA_SciElementLightning")) element = 2;
 			// le scientifique ne bloque plus la place
 			sci.bSolid = false;
 			sci.bShootable = false;
@@ -492,24 +611,16 @@ class CFzA_SuperScientistSwap : CFzA_Script
 		if (!leader) leader = CFzA_Coop.ClosestLivingPlayer(self);
 		// Il tire toujours glace ou foudre (les plus puissants, Valentin) : celui
 		// du scientifique s'il avait l'un des deux, sinon l'un des deux au hasard
-		if (!element)
-		{
-			if (random[CFzA_SupSci](0, 1)) element = "CFzA_SciElementIce";
-			else element = "CFzA_SciElementLightning";
-		}
+		if (element == 0) element = random[CFzA_SupSci](1, 2);
 
 		let ss = CFzA_SuperScientistBase(Actor.Spawn("CFzA_SuperScientist", spot, NO_REPLACE));
 		if (ss)
 		{
 			ss.angle = ang;
-			if (element) ss.GiveInventory(element, 1); // meme tir elementaire que le scientifique remplace
-			if (leader)
-			{
-				ss.master = leader;
-				ss.SetFriendPlayer(leader.player);
-			}
+			CFzA_SuperScientistTravel.Setup(ss, leader, element, 0);
 			ss.ClearInterpolation();
-			ss.A_StartSound("scientist/leadtheway", CHAN_VOICE); // "Lead the way"
+			ss.A_StartSound("superscientist/powerup", CHAN_AUTO, 0, 1.0, ATTN_NORM, POWERUP_PITCH);
+			ss.greetTics = CFzA_SuperScientistBase.GREET_DELAY;
 			A_PrintBold("\cHA super scientist fights by your side!");
 		}
 
@@ -527,5 +638,125 @@ class CFzA_SuperScientistSwap : CFzA_Script
 	{
 		let inv = mo.FindInventory(cls);
 		return inv && inv.GetClass() == cls;
+	}
+}
+
+// -----------------------------------------------------------------------------
+// Niveau suivant : s'il est la en fin de niveau, il revient au debut du
+// suivant, pres d'un joueur, et ses 4 minutes continuent (elles ne repartent
+// pas de zero). Chaque seconde, il note sur tous les joueurs le temps qu'il
+// lui reste (CFzA_SuperSciMemo, en secondes) et son element
+// (CFzA_SuperSciElemMemo) ; c'est efface a son depart ou a sa mort.
+// Meme principe que le scientifique (ScientistTravel.zc).
+// -----------------------------------------------------------------------------
+class CFzA_SuperSciMemo : Inventory
+{
+	Default
+	{
+		+INVENTORY.UNDROPPABLE
+		+INVENTORY.UNTOSSABLE
+		Inventory.MaxAmount 300;
+		Inventory.InterHubAmount 300; // sinon ramene a 1 au changement de niveau
+	}
+}
+
+class CFzA_SuperSciElemMemo : CFzA_SuperSciMemo {}
+
+class CFzA_SuperScientistTravel play
+{
+	const FORCE_TRIES = 70; // ~12 s sans place libre : pose sur le joueur
+
+	// Reglage commun : nouvel arrivant (echange) ou retour au niveau suivant
+	static void Setup(CFzA_SuperScientistBase ss, Actor leader, int element, int lifeTics)
+	{
+		if (!ss) return;
+		ss.lifeTics = lifeTics;
+		if (element == 1) ss.GiveInventory("CFzA_SciElementIce", 1);
+		else ss.GiveInventory("CFzA_SciElementLightning", 1);
+		if (leader && leader.player)
+		{
+			ss.master = leader;
+			ss.SetFriendPlayer(leader.player);
+		}
+		Remember(ss);
+	}
+
+	static void Remember(CFzA_SuperScientistBase ss)
+	{
+		int secs = max(1, (CFzA_SuperScientistBase.LIFE_TICS - ss.lifeTics + TICRATE - 1) / TICRATE);
+		int elem = CFzA_SuperScientistSwap.HasExact(ss, "CFzA_SciElementIce") ? 1 : 2;
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (!playeringame[i] || !players[i].mo) continue;
+			SetAmount(players[i].mo, "CFzA_SuperSciMemo", secs);
+			SetAmount(players[i].mo, "CFzA_SuperSciElemMemo", elem);
+		}
+	}
+
+	static void Forget()
+	{
+		CFzA_Coop.TakeAll("CFzA_SuperSciMemo", 999);
+		CFzA_Coop.TakeAll("CFzA_SuperSciElemMemo", 999);
+	}
+
+	static void SetAmount(Actor mo, class<Inventory> cls, int amount)
+	{
+		int have = mo.CountInv(cls);
+		if (have < amount) mo.GiveInventory(cls, amount - have);
+		else if (have > amount) mo.TakeInventory(cls, have - amount);
+	}
+
+	// A son depart ou a sa mort : le scientifique normal reviendra plus tard
+	// (comme apres GoodBye ; il attend que le super soit parti).
+	static void ScientistComesBack(Vector3 where)
+	{
+		Actor.Spawn("CFzA_SpawnScientist5", where, NO_REPLACE);
+	}
+
+	// Appele par CFzA_SuperScientistEvents.WorldTick (tous les 5 tics).
+	// true quand c'est regle.
+	static bool TryBring(int tries)
+	{
+		int secs = 0;
+		int elem = 0;
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (!playeringame[i] || !players[i].mo) continue;
+			secs = max(secs, players[i].mo.CountInv("CFzA_SuperSciMemo"));
+			elem = max(elem, players[i].mo.CountInv("CFzA_SuperSciElemMemo"));
+		}
+		if (secs <= 0) return true;                               // il n'etait pas la
+		if (CFzA_RedScientistRules.SuperAlive()) return true;     // deja la
+
+		Actor pl = CFzA_ScientistTravel.PickLeader();
+		if (!pl) return false;
+
+		let ss = CFzA_SuperScientistBase(Actor.Spawn("CFzA_SuperScientist", pl.pos, NO_REPLACE));
+		if (!ss) return true;
+		ss.angle = pl.angle;
+		bool placed = CFzA_ScientistTeleport.PlaceNear(ss, pl);
+		if (!placed && tries < FORCE_TRIES)
+		{
+			ss.ClearCounters();
+			ss.Destroy();
+			return false;
+		}
+		int lifeTics = clamp(CFzA_SuperScientistBase.LIFE_TICS - secs * TICRATE, 0, CFzA_SuperScientistBase.LIFE_TICS - 1);
+		CFzA_SuperScientistTravel.Setup(ss, pl, elem, lifeTics);
+		ss.angle = pl.angle;
+		Actor.Spawn("CFzA_SuperSciTeleportFog", ss.pos, NO_REPLACE);
+		return true;
+	}
+}
+
+class CFzA_SuperScientistEvents : EventHandler
+{
+	bool settled; // le gestionnaire est recree a chaque niveau
+	int tries;
+
+	override void WorldTick()
+	{
+		if (settled || level.maptime < 5 || (level.maptime % 5) != 0) return;
+		settled = CFzA_SuperScientistTravel.TryBring(tries++);
 	}
 }

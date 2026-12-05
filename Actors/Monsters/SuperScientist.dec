@@ -64,8 +64,8 @@ ACTOR CFzA_SuperScientist : CFzA_SuperScientistBase
 	Obituary ""
 	States
 	{
-	Spawn: // au repos pres du joueur ; cherche des monstres
-		XSST A 10 A_Look
+	Spawn: // au repos pres du joueur (les monstres proches du joueur sont cherches dans SuperScientist.zc)
+		XSST A 10
 		Loop
 	Follow: // il marche vers le joueur (pas faits dans SuperScientist.zc)
 		XSSW AABBCCDD 2
@@ -100,10 +100,10 @@ ACTOR CFzA_SuperScientist : CFzA_SuperScientistBase
 	MissileEnd:
 		XSSF A 4
 		Goto See
-	Melee: // seringue bleue : injection glacee
+	Melee: // seringue bleue : injection glacee (80 degats de froid sur la duree), puis teleportation
 		XSSH A 4 A_FaceTarget
 		XSSH B 5 A_FaceTarget
-		XSSH D 3 A_CustomMeleeAttack(random(6, 10), "redscientist/inject", "", "Melee")
+		XSSH D 3 A_PlaySound("redscientist/inject")
 		TNT1 A 0 A_JumpIfCloser(80, "MeleeCryo")
 		Goto MeleeEnd
 	MeleeCryo:
@@ -111,6 +111,22 @@ ACTOR CFzA_SuperScientist : CFzA_SuperScientistBase
 		TNT1 A 0 A_PlaySound("FLECH4", CHAN_AUTO, 0.6)
 	MeleeEnd:
 		XSSH D 10
+		XSSH C 6
+		// puis il se teleporte plus loin, en gardant sa cible en vue (SuperScientist.zc)
+		TNT1 A 0 A_GiveInventory("CFzA_SuperSciRetreatToken")
+		Goto See
+	HealPlayer: // son joueur a moins de 50 % de vie : +60 PV (lance par SuperScientist.zc)
+		XSSH A 6 A_FaceMaster
+		TNT1 A 0 A_Stop
+		XSSH B 8 A_FaceMaster
+		TNT1 A 0 A_PlaySound("scientist/healplayer")
+		XSSH EFGFEFG 5 A_FaceMaster
+		XSSH C 8 A_FaceMaster
+		TNT1 A 0 A_JumpIfMasterCloser(110, 1)
+		Goto See // le joueur est parti trop loin
+		XSSH D 1 A_PlaySound("MedShot")
+		TNT1 A 0 A_GiveInventory("CFzA_SuperSciHeal", 1, AAPTR_MASTER)
+		XSSH D 15
 		XSSH C 6
 		Goto See
 	Pain:

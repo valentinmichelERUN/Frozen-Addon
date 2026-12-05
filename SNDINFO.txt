@@ -245,3 +245,6 @@ $pitchset redscientist/death0 0.72
 $pitchset redscientist/death1 0.72
 $pitchset redscientist/death2 0.72
 $pitchset redscientist/death3 0.72
+
+// Super scientifique (SuperScientist.zc) : au moment ou il remplace le scientifique (joue plus aigu et rapide)
+superscientist/powerup	"Sounds/Weapons/FZR_POWERUP.ogg"
