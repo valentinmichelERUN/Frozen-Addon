@@ -1071,7 +1071,7 @@ ACTOR Scientist : CFzA_ScientistBase // ZScript (CoopHelpers.zc) : master = joue
 		// super scientifique allie (SuperScientist.zc), sans phrase de depart ni teleportation :
 		// le script l'echange sur place au tic suivant (et le retire)
 		SZT1 A 8 A_FaceTarget
-		TNT1 A 0 A_SpawnItemEx("CFzA_SpawnScientist5", 0, 0, 0, 0, 0, 0, 0, SXF_SETMASTER|SXF_NOCHECKPOSITION|SXF_ORIGINATOR)
+		// (le retour du scientifique, CFzA_SpawnScientist5, est lance au depart ou a la mort du super)
 		TNT1 A 0 A_SpawnItemEx("CFzA_SuperScientistSwap", 0, 0, 0, 0, 0, 0, 0, SXF_SETMASTER|SXF_NOCHECKPOSITION|SXF_ORIGINATOR)
 		SZT1 A 10
 		TNT1 A 0 A_GiveInventory("CFzA_TakeFirstMetAll") // securite, si le script n'a pas pu le retirer

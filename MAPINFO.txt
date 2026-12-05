@@ -5,6 +5,7 @@ GameInfo
 	AddEventHandlers = "FzA_DebrisHandler"
 	AddEventHandlers = "CFzA_PlayerScripts" // replaces the old ACS ENTER scripts
 	AddEventHandlers = "CFzA_RedScientistEvents" // red scientist: rarely replaces the scientist
+	AddEventHandlers = "CFzA_SuperScientistEvents" // super scientifique : revient au niveau suivant
 	AddEventHandlers = "CFzA_ScientistHudHandler" // HUD du scientifique (sans CatsVisor)
 
 	menufontcolor_title = "CYAN"
