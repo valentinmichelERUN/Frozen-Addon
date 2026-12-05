@@ -72,9 +72,9 @@ class CFzA_ScientistHudHandler : EventHandler
 		double pw = 150.;
 		double ph = sciQuest ? 44. : 30.;
 		// position choisie dans le menu (CVar joueur CFzA_SciHudPos) :
-		// 0 = centre, 1 = a droite, 2 = a gauche (sous le compteur d'echantillons)
+		// 0 = centre, 1 = a droite (defaut), 2 = a gauche (sous le compteur d'echantillons)
 		let posCVar = CVar.GetCVar('CFzA_SciHudPos', players[consoleplayer]);
-		int hudPos = posCVar ? posCVar.GetInt() : 0;
+		int hudPos = posCVar ? posCVar.GetInt() : 1;
 		double px = (vw - pw) / 2.;
 		if (hudPos == 1) px = vw - pw - 6.;
 		else if (hudPos == 2) px = 6.;
