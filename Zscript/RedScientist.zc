@@ -33,6 +33,8 @@ class CFzA_RedScientistBase : Actor
 	const HUNT_COOLDOWN = 105;         // tics minimum entre deux teleportations de traque
 	const HUNT_MIN_DIST = 220;
 	const HUNT_MAX_DIST = 560;
+	const RETREAT_MIN_DIST = 450;      // apres la seringue
+	const RETREAT_MAX_DIST = 800;
 
 	int teleCooldown;
 	int huntCooldown;
@@ -50,6 +52,11 @@ class CFzA_RedScientistBase : Actor
 		}
 		if (health > 0 && !bDormant && !IsFrozen())
 		{
+			if (CountInv("CFzA_RedSciRetreatToken") > 0)
+			{
+				TakeInventory("CFzA_RedSciRetreatToken", 999);
+				Retreat();
+			}
 			Aura();
 			if (teleCooldown > 0) teleCooldown--;
 			else if ((level.maptime % 3) == 0) CheckThreats();
@@ -87,6 +94,28 @@ class CFzA_RedScientistBase : Actor
 				cos(a) * r, sin(a) * r, frandom[CFzA_RedSciFx](2, height - 4),
 				0, 0, frandom[CFzA_RedSciFx](0.4, 1.0),
 				0, 0, 0, 0.8, 0.04);
+		}
+	}
+
+	// Apres la piqure de seringue : il recule loin en se teleportant, a un
+	// endroit d'ou il voit toujours sa cible (sans tenir compte des delais)
+	void Retreat()
+	{
+		Actor t = target;
+		if (!t || t.health <= 0) return;
+		Vector3 oldPos = pos;
+		for (int tries = 0; tries < 32; tries++)
+		{
+			double ang = frandom[CFzA_RedSci](0, 360);
+			double dist = frandom[CFzA_RedSci](RETREAT_MIN_DIST, RETREAT_MAX_DIST);
+			if (TryMoveTo(self, t.pos.xy + AngleToVector(ang, dist), t, t.floorz, 128))
+			{
+				TeleportFx(oldPos, pos);
+				angle = AngleTo(t);
+				lostSightTics = 0;
+				teleCooldown = TELE_COOLDOWN;
+				return;
+			}
 		}
 	}
 
@@ -361,13 +390,23 @@ class CFzA_RedSciArrival : CFzA_Script
 
 // -----------------------------------------------------------------------------
 // Seringue rouge : poison. Donne au joueur par le corps a corps du scientifique
-// rouge (RedScientist.dec). 3 degats toutes les 0,5 s pendant 6 s, ecran vert
-// a chaque piqure du poison ; une nouvelle piqure relance les 6 s.
+// rouge (RedScientist.dec). 3 degats toutes les 0,4 s pendant 10 s, ecran vert
+// a chaque piqure du poison ; une nouvelle piqure relance les 10 s.
+// Jeton donne par le corps a corps (RedScientist.dec, fin de Melee) : au
+// tic suivant, CFzA_RedScientistBase.Tick le teleporte plus loin (Retreat).
+class CFzA_RedSciRetreatToken : Inventory
+{
+	Default
+	{
+		Inventory.MaxAmount 1;
+	}
+}
+
 // -----------------------------------------------------------------------------
 class CFzA_RedSciPoison : Inventory
 {
-	const POISON_TICS = 6 * TICRATE;
-	const POISON_PERIOD = 17;
+	const POISON_TICS = 10 * TICRATE; // ~25 piqures de 3 : ~75 degats si on le laisse agir
+	const POISON_PERIOD = 14;
 	const POISON_DAMAGE = 3;
 
 	int timeLeft;
