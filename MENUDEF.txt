@@ -187,8 +187,8 @@ Title "Frozen Addon Gameplay Options"
 OptionValue "RedScientistSpawnValue"
 {
 	0, "Never"
-	1, "Very rare"
-	2, "Rare"
+	1, "Rare"
+	2, "Sometimes"
 }
 
 OptionValue "SciHudPosValue"
