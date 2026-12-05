@@ -146,12 +146,13 @@ class BloodSampleEvent : EventHandler
 	// Fait apparaitre 'count' echantillons de la couleur du sang du monstre.
 	// Chacun fait un petit saut dans une direction differente (le 2e part
 	// a l'oppose du 1er, a +/-40 degres pres) pour ne pas rester sur le corps.
-	static void DropSample(Actor mo, int count = 1)
+	// forceColor : 0 rouge, 1 bleu, 2 vert ; -1 = couleur du sang du monstre.
+	static void DropSample(Actor mo, int count = 1, int forceColor = -1)
 	{
 		// classes DECORATE : par nom, resolu au moment du Spawn
 		Name cls;
 		Color haloColor;
-		int c = SampleColor(mo);
+		int c = forceColor >= 0 ? forceColor : SampleColor(mo);
 		if (c == 1)
 		{
 			cls = 'BloodSampleBLUEPickup';

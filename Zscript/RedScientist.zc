@@ -90,7 +90,32 @@ class CFzA_RedScientistBase : Actor
 		// bloquait le scientifique jusqu'a la map suivante.
 		CFzA_RedScientistEvents.AllyOwed();
 		Actor.Spawn("CFzA_SpawnScientist5", pos, NO_REPLACE);
+		CFzA_DropLoot();
 		Super.Die(source, inflictor, dmgflags, MeansOfDeath);
+	}
+
+	// Butin a sa mort (toutes les morts, gelee comprise) : une soulsphere, le
+	// pistolet modulaire deja electrique, un cadeau du scientifique (un des
+	// deux paquets qu'il offre contre des coupons) et un echantillon rouge.
+	// Les trois objets partent en eventail autour du corps.
+	void CFzA_DropLoot()
+	{
+		double ang = frandom[CFzA_RedLoot](0., 360.);
+		CFzA_LootItem('LifeSphere', ang);
+		CFzA_LootItem('CFzA_ElectroModPistolPickup', ang + 120.);
+		CFzA_LootItem(random[CFzA_RedLoot](0, 1) ? 'ScientificPresent1' : 'ScientificPresent2', ang + 240.);
+		BloodSampleEvent.DropSample(self, 1, 0);
+	}
+
+	void CFzA_LootItem(Name cls, double ang)
+	{
+		let mo = Actor.Spawn(cls, pos + (0, 0, 32));
+		if (!mo) return;
+		// le cadeau est un projectile qui rebondit : il ne doit pas heurter le corps
+		if (mo.bMissile) mo.target = self;
+		mo.angle = ang;
+		mo.VelFromAngle(4.);
+		mo.vel.z = 4.;
 	}
 
 	override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle)
