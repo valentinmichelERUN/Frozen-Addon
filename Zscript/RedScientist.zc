@@ -34,6 +34,8 @@ class CFzA_RedScientistBase : Actor
 	const HUNT_MAX_DIST = 560;
 	const TAUNT_MIN_TICS = 8 * TICRATE;   // replique de chasse toutes les 8 a 16 s
 	const TAUNT_MAX_TICS = 16 * TICRATE;
+	const WALK_CHECK_DIST = 160;       // il doit pouvoir marcher 160 unites vers le joueur depuis sa place
+	const STUCK_TICS = 70;             // ~2 s sans bouger en chasse : coince
 	const RETREAT_MIN_DIST = 450;      // apres la seringue
 	const RETREAT_MAX_DIST = 800;
 
@@ -41,6 +43,8 @@ class CFzA_RedScientistBase : Actor
 	int huntCooldown;
 	int lostSightTics;
 	bool tidChecked;
+	int stuckTics;
+	Vector2 lastXY;
 	int nextTaunt;
 
 	override void Tick()
@@ -61,6 +65,7 @@ class CFzA_RedScientistBase : Actor
 			}
 			Aura();
 			Taunt();
+			CheckStuck();
 			if (teleCooldown > 0) teleCooldown--;
 			else if ((level.maptime % 3) == 0) CheckThreats();
 			Hunt();
@@ -262,8 +267,12 @@ class CFzA_RedScientistBase : Actor
 
 		Vector3 oldPos = mo.pos;
 		mo.SetOrigin(p, false);
+		// En vue ne suffit pas : a travers une grille ou une vitre (texture
+		// du milieu infranchissable) il restait coince. Il doit pouvoir
+		// marcher un peu vers 'viewer' depuis la nouvelle place.
 		if (mo.TestMobjLocation()
-			&& (!viewer || viewer.CheckSight(mo, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY)))
+			&& (!viewer || viewer.CheckSight(mo, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY))
+			&& (!viewer || CanWalkToward(mo, viewer.pos.xy, WALK_CHECK_DIST)))
 		{
 			mo.vel = (0, 0, 0);
 			mo.ClearInterpolation();
@@ -271,6 +280,67 @@ class CFzA_RedScientistBase : Actor
 		}
 		mo.SetOrigin(oldPos, false);
 		return false;
+	}
+
+	// Peut-il marcher depuis sa place vers 'goal' sur 'maxDist' (ou jusqu'a
+	// 48 unites du but) ? Par pas de 16 : murs, lignes infranchissables,
+	// marches trop hautes. Les monstres sur le chemin ne comptent pas.
+	// Il est remis a sa place a la fin.
+	static bool CanWalkToward(Actor mo, Vector2 goal, double maxDist)
+	{
+		Vector3 start = mo.pos;
+		Vector2 d = goal - start.xy;
+		double len = d.Length();
+		double stop = min(maxDist, len - 48);
+		bool ok = true;
+		if (stop > 0)
+		{
+			Vector2 dir = d / len;
+			for (double s = 16; s <= stop; s += 16)
+			{
+				Vector2 nxt = start.xy + dir * s;
+				if (!mo.CheckMove(nxt, PCM_NOACTORS))
+				{
+					ok = false;
+					break;
+				}
+				Sector sec = level.PointInSector(nxt);
+				mo.SetOrigin((nxt.x, nxt.y, sec.floorplane.ZatPoint(nxt)), false);
+			}
+		}
+		mo.SetOrigin(start, false);
+		return ok;
+	}
+
+	// Coince (il chasse mais ne bouge plus depuis ~2 s) : teleportation pres
+	// de sa cible, sans tenir compte des delais.
+	void CheckStuck()
+	{
+		if (!target || target.health <= 0 || !InStateSequence(CurState, SeeState))
+		{
+			stuckTics = 0;
+			lastXY = pos.xy;
+			return;
+		}
+		if ((pos.xy - lastXY).Length() < 0.5) stuckTics++;
+		else stuckTics = 0;
+		lastXY = pos.xy;
+		if (stuckTics < STUCK_TICS) return;
+		stuckTics = 0;
+		Actor t = target;
+		Vector3 oldPos = pos;
+		for (int tries = 0; tries < 32; tries++)
+		{
+			double ang = frandom[CFzA_RedSci](0, 360);
+			double dist = frandom[CFzA_RedSci](HUNT_MIN_DIST, HUNT_MAX_DIST);
+			if (TryMoveTo(self, t.pos.xy + AngleToVector(ang, dist), t, t.floorz, 96))
+			{
+				TeleportFx(oldPos, pos);
+				angle = AngleTo(t);
+				teleCooldown = TELE_COOLDOWN / 2;
+				return;
+			}
+		}
 	}
 
 	static void TeleportFx(Vector3 from, Vector3 to)
