@@ -639,17 +639,13 @@ ACTOR FrostKnight : HellKnight2
 		TNT1 A 0 A_ChangeFlag("SOLID", 0)
 		TNT1 A 0 A_SpawnItem("FrostKnight")
 		Stop
-/*
+	// Mort par la glace : commenter le bloc ne suffisait pas, l'etat du Hell Knight de BD
+	// etait herite et faisait apparaitre une statue de Hell Knight normal (FrozenHellKnight).
+	// Comme le Frost Baron, le Frost Knight meurt normalement.
 	Death.Ice:
 	Death.Freeze:
 	Death.Frost:
-		//TNT1 A 0 A_KillMaster("Vanish")
-		//TNT1 A 0 A_KillChildren
-		TNT1 A 0 A_ChangeFlag("SHOOTABLE", 0)
-		TNT1 A 0 A_ChangeFlag("SOLID", 0)
-		TNT1 A 0 A_SpawnItem("FrozenHellKnight")
-		Stop
-*/
+		Goto Death
 	Death.Massacre:
 		Goto Death
 

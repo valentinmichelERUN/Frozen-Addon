@@ -109,8 +109,8 @@ actor Frostbrain
 		Z4RS IIIIIIIIII 3 A_SpawnItemEx ("StunLightnings", random (-12, 12), random (-12, 12),  random (16, 62), 0, 0, 0, random(0, 360))
 		Z4RS I 1 A_Pain
 		Goto See
-	NoStun:	
-		Goto Super::Pain	
+	NoStun:	// etourdissement rate : douleur du Frostbrain (il n'a pas de parent)
+		Goto Pain
 	
 	Pain.Avoid: 
 		TNT1 A 0
