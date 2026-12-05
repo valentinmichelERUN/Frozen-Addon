@@ -8,7 +8,10 @@
 # Les poses de marche A-F de Brutal Doom sont en paires miroir (DIABA2D8...) : comme le bras de
 # glace n'est pas symetrique, chaque angle est ecrit dans son propre fichier (FRV1A2, FRV1A8...).
 #
-# Usage : python3 frost_vile_sprites.py <dossier sprites/Monsters/Archvile de BD> <dossier de sortie>
+# Usage : python3 frost_vile_sprites.py <dossier sprites/Monsters/Archvile de BD> <dossier de sortie> [dossier brightmaps]
+# Avec le 3e argument : brightmaps (yeux cyan + lueur des poses d'attaque) et bloc GLDEFS_frostvile.txt.
+# Poses d'attaque : jambes placees depuis l'entrejambe (cuisses brunes, jambieres sombres, genouilleres,
+# comme XNIGE1), sans la lumiere du feu. Yeux : docs/tools/frost_vile_eyes.py.
 # Le chunk grAb (decalage) est recalcule et ecrit dans chaque PNG.
 import sys, os, struct, zlib, glob, colorsys
 import numpy as np
@@ -17,12 +20,15 @@ from scipy import ndimage as ndi
 ImageFile.LOAD_TRUNCATED_IMAGES = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from frost_vile_arms import WALK, RIGHT, SAME_AS, GORE_RIGHT
+from frost_vile_eyes import EYES, WALK_EYES, WALK_HEADBOX, EYES_SAME_AS
 
 PREFIX = {'DIAB': 'FRV1', 'DIBR': 'FRV2', 'VID2': 'FRV3', 'VID3': 'FRV4',
           'VILP': 'FRV5', 'DIAG': 'FRV6', 'XVIP': 'FRV7', 'PNTG': 'FRVP'}
 RIGHT_SIDE = {'1': 'L', '2': 'L', '8': 'L', '4': 'R', '5': 'R', '6': 'R', '3': 'F', '7': 'N'}
 RNG = np.random.RandomState(1234)
-FIRE_FRAMES = 'GHIJKLMNOPYZ[]'   # poses eclairees par le feu : le rouge y est du feu, pas du sang
+FIRE_FRAMES = 'GHIJKLMNOPYZ[]'
+NO_LEG_BOX = {'P4': (22, 88, 37, 98),    # pyramide du sort qui touche le pied arriere
+              'O8': (92, 56, 127, 98)}   # boule de feu qui coule jusqu'au sol devant le pied   # poses eclairees par le feu : le rouge y est du feu, pas du sang
 
 # ---------------------------------------------------------------- PNG + grAb
 def grab(p):
@@ -82,6 +88,8 @@ GREAVE = ramp([(0, (6, 7, 10)), (60, (24, 27, 34)), (120, (56, 62, 74)), (180, (
 LEGSKIN = ramp([(0, (10, 6, 2)), (60, (60, 38, 20)), (120, (118, 82, 48)), (180, (170, 128, 84)),
                 (255, (225, 190, 140))])
 
+EYE_HI = (150, 255, 255); EYE_LO = (30, 200, 245)
+
 def lum(a): return np.clip(a[..., :3] @ np.array([0.299, 0.587, 0.114]), 0, 255)
 
 def hsv(a):
@@ -127,11 +135,11 @@ def arm_masks(a, pts):
     hx, hy = pts[-1]
     yy, xx = np.mgrid[0:M.shape[0], 0:M.shape[1]]
     dh = np.hypot(xx - hx, yy - hy)
-    width = 2.6 + 1.6 * t                      # plus epais vers la main
-    arm = M & (((d <= width) & (t > 0.12)) | (dh <= 6.5))
+    width = 3.1 + 2.1 * t                      # plus epais vers la main
+    arm = M & (((d <= width) & (t > 0.12)) | (dh <= 7.0))
     # epaississement : la glace deborde du bras (pas de l'epaule)
-    grow = ~M & (((d <= width + 1.6) & (t > 0.35)) | (dh <= 7.5))
-    grow &= ndi.binary_dilation(arm, iterations=2)
+    grow = ~M & (((d <= width + 2.2) & (t > 0.3)) | (dh <= 8.5))
+    grow &= ndi.binary_dilation(arm, iterations=3)
     return arm, grow
 
 def icicles(shape, region, n=6):
@@ -150,7 +158,61 @@ def icicles(shape, region, n=6):
     return out, tip
 
 # ---------------------------------------------------------------- recolor
-def recolor(a, g, arm_pts=None, legs=True, keep_red=True, red_is_glow=False):
+def runs_of(row):
+    xs = np.nonzero(row)[0]
+    if len(xs) == 0: return []
+    out = [[xs[0], xs[0]]]
+    for x in xs[1:]:
+        if x <= out[-1][1] + 1: out[-1][1] = x
+        else: out.append([x, x])
+    return out
+
+def leg_track(M, seed_y, hip):
+    """pixels des jambes : segments de la ligne seed_y suivis vers le bas par recouvrement,
+    et colonnes de ces segments vers le haut jusqu'a la hanche (exclut boule de feu, pyramides)"""
+    keep = np.zeros(M.shape, bool)
+    cur = runs_of(M[seed_y])
+    if not cur: return keep
+    span0, span1 = min(r[0] for r in cur) - 3, max(r[1] for r in cur) + 3
+    for y in range(max(0, int(hip)), seed_y):
+        keep[y, max(0, span0):span1 + 1] = True
+    for y in range(seed_y, M.shape[0]):
+        if y > seed_y:
+            nxt = [r for r in runs_of(M[y]) if any(r[0] <= c[1] + 1 and r[1] >= c[0] - 1 for c in cur)]
+            cur = nxt
+        if not cur: break
+        for r in cur: keep[y, r[0]:r[1] + 1] = True
+    return keep
+
+def leg_component(M, hip):
+    """sous la hanche, les jambes sont les pieces (8-connexes) qui touchent la hanche : la boule
+    de feu basse et les pyramides du sort, posees au sol, sont des pieces separees"""
+    low = M.copy(); h = int(hip); low[:h + 1] = False
+    lab, n = ndi.label(low, structure=np.ones((3, 3)))
+    if n == 0: return low
+    ids = set(lab[h + 1][lab[h + 1] > 0].tolist()) if h + 1 < M.shape[0] else set()
+    if not ids:
+        sizes = ndi.sum(low, lab, range(1, n + 1)); ids = {1 + int(np.argmax(sizes))}
+    return np.isin(lab, list(ids))
+
+def crotch(M, top, bottom):
+    """ligne de l'entrejambe : en remontant depuis les genoux, derniere ligne ou les deux jambes
+    sont encore separees (deux segments distincts autour du centre du bassin)"""
+    y = bottom - 14
+    def runs(row):
+        xs = np.nonzero(row)[0]
+        if len(xs) == 0: return []
+        out = [[xs[0], xs[0]]]
+        for x in xs[1:]:
+            if x <= out[-1][1] + 2: out[-1][1] = x
+            else: out.append([x, x])
+        return [r for r in out if r[1] - r[0] >= 1]
+    if len(runs(M[y])) < 2: return None
+    while y > top + (bottom - top) * 0.35 and len(runs(M[y - 1])) >= 2:
+        y -= 1
+    return y
+def recolor(a, g, arm_pts=None, legs=True, keep_red=True, red_is_glow=False, leg_mode='fixed',
+            no_leg_box=None, eyes=None, bm=None):
     out = a.copy()
     M = a[..., 3] > 0
     if not M.any(): return out
@@ -159,18 +221,59 @@ def recolor(a, g, arm_pts=None, legs=True, keep_red=True, red_is_glow=False):
     if red_is_glow: glow_red, red = red, np.zeros_like(red)
     else: glow_red = np.zeros_like(red)
     lit = np.clip((s - 0.35) / 0.35, 0, 1) * ((h > 28) & (h < 68)) * np.clip((v - 0.45) / 0.3, 0, 1)
+    if red_is_glow:
+        # pieces detachees du corps (pyramides de flamme au sol) : entierement en lueur
+        lab, nl = ndi.label(M, structure=np.ones((3, 3)))
+        if nl > 1:
+            sizes = ndi.sum(M, lab, range(1, nl + 1))
+            detached = M & (lab != 1 + int(np.argmax(sizes)))
+            lit = np.where(detached, 1.0, lit)
+            if no_leg_box is not None:
+                x0, y0, x1, y1 = no_leg_box
+                box = np.zeros_like(M); box[y0:y1 + 1, x0:x1 + 1] = True
+                lit = np.where(box & M & (s > 0.5), 1.0, lit)
     bl = body_lum(L).astype(int).clip(0, 255)
     col = BODY[bl]
     # jambes
+    legm = np.zeros(M.shape, bool)
     if legs:
         ys = np.nonzero(M)[0]; bottom = ys.max(); top = ys.min()
-        if bottom - top > 60:
+        if bottom - top > 50:
             yy = np.arange(a.shape[0])[:, None] * np.ones((1, a.shape[1]))
-            hip, knee, ankle = bottom - 33, bottom - 18, bottom - 4
+            lab8, nl8 = ndi.label(M, structure=np.ones((3, 3)))
+            body = lab8 == 1 + int(np.argmax(ndi.sum(M, lab8, range(1, nl8 + 1))))
+            cr = crotch(body, top, bottom) if leg_mode == 'crotch' else None
+            if cr is not None:
+                # poses d'attaque : zones placees depuis l'entrejambe (jambes ecartees, comme XNIGE1)
+                hip = cr - 3; knee = cr + int((bottom - cr) * 0.5); ankle = bottom - 4
+            else:
+                hip, knee, ankle = bottom - 33, bottom - 18, bottom - 4
             thigh = (yy > hip) & (yy <= knee); shin = (yy > knee) & (yy <= ankle); foot = yy > ankle
-            Ll = (L * 0.85).astype(int).clip(0, 255)
+            pad = (yy > knee - 1) & (yy <= knee + 2)
+            legm = (thigh | shin | foot) & body & leg_component(body, hip)
+            # au-dela des pieds (boule de feu tenue en bas) : pas de jambe
+            fx = np.nonzero(legm[bottom - 9:bottom + 1].any(0))[0]
+            if leg_mode == 'crotch' and len(fx):
+                xx = np.arange(a.shape[1])[None, :] * np.ones((a.shape[0], 1))
+                legm &= (xx >= fx.min() - 3) & (xx <= fx.max() + 3)
+            # pyramide de flamme collee a un pied (boite x0, y0, x1, y1 en coordonnees du sprite)
+            if no_leg_box is not None:
+                x0, y0, x1, y1 = no_leg_box
+                legm[y0:y1 + 1, x0:x1 + 1] = False
+            thigh &= legm; shin &= legm; foot &= legm; pad &= legm
+            # la lumiere du feu n'eclaire plus les jambes : on la retire avant de peindre
+            Lg = L * (1 - 0.45 * lit)
+            Ll = (Lg * 0.85).astype(int).clip(0, 255)
             col = np.where((thigh | foot)[..., None], LEGSKIN[Ll], col)
-            col = np.where(shin[..., None], GREAVE[(L * 0.8).astype(int).clip(0, 255)], col)
+            col = np.where(shin[..., None], GREAVE[(Lg * 0.8).astype(int).clip(0, 255)], col)
+            # genouilleres plus claires (jambieres de chevalier)
+            col = np.where((pad & shin)[..., None] | (pad & (yy > knee))[..., None],
+                           GREAVE[(Lg * 0.8 + 45).astype(int).clip(0, 255)], col)
+            lit = np.where(legm, 0, lit)
+            glow_red = glow_red & ~legm
+    if bm is not None and red_is_glow:      # brightmap : lueur glacee (ancienne lumiere du feu)
+        bm[...] = np.maximum(bm, (np.clip(lit * 1.3, 0, 1) * 255 * M).astype(int))
+        bm[glow_red] = 255
     gcol = GLOW[np.clip(L * 1.05, 0, 255).astype(int)]
     col = col * (1 - lit[..., None] * 0.7) + gcol * (lit[..., None] * 0.7)
     col = np.where(glow_red[..., None], GLOW[np.clip(L * 1.6 + 40, 0, 255).astype(int)], col)
@@ -205,6 +308,13 @@ def recolor(a, g, arm_pts=None, legs=True, keep_red=True, red_is_glow=False):
         out[ic, :3] = (120, 205, 250); out[ic, 3] = 255
         tp = tip & ic
         out[tp, :3] = (220, 245, 255)
+    # yeux cyan (2x2 : ligne du haut plus claire)
+    for x, y in (eyes or []):
+        for dx, dy, c in ((0, 0, EYE_HI), (1, 0, EYE_HI), (0, 1, EYE_LO), (1, 1, EYE_LO)):
+            X, Y = x + dx, y + dy
+            if 0 <= Y < a.shape[0] and 0 <= X < a.shape[1] and a[Y, X, 3] > 0:
+                out[Y, X, :3] = c
+                if bm is not None: bm[Y, X] = 255 if dy == 0 else 200
     return out
 
 def ice_limb(a):
@@ -238,11 +348,55 @@ def walk_points(fr, r, src_key, mirrored, W):
     if mirrored: pts = [(W - 1 - x, y) for x, y in pts]
     return pts
 
+BM_NAME = {'[': 'W', ']': 'X'}   # noms de lump sans crochets
+
+def save_bm(bm, a, path):
+    g = np.clip(bm, 0, 255).astype(np.uint8)
+    Image.fromarray(np.stack([g, g, g, np.full_like(g, 255)], -1), 'RGBA').convert('RGB').save(path, optimize=True)
+
+def template_eyes(idx, fr, r, a):
+    """marche : la tete de la pose A (meme angle) est cherchee dans le sprite, yeux recopies"""
+    rr = {'1': '1', '2': '2', '3': '3', '7': '3', '8': '2'}.get(r)
+    if rr is None: return None
+    ta, _ = load(*idx[('DIAB', 'A', rr)])
+    x0, y0, x1, y1 = WALK_HEADBOX[rr]
+    t = ta[y0:y1, x0:x1]
+    e = [(x - x0, y - y0) for x, y in WALK_EYES[rr]]
+    if r in '78':
+        t = t[:, ::-1]; e = [(t.shape[1] - 2 - x, y) for x, y in e]
+    h, w = t.shape[:2]
+    tal = (t[..., 3] > 0).astype(float); tl = lum(t) / 255.
+    M = a[..., 3] > 0; ys = np.nonzero(M)[0]; top, bot = ys.min(), ys.max()
+    al = M.astype(float); L = lum(a) / 255.
+    best = (1e9, 0, 0)
+    for y in range(max(0, top - 2), min(a.shape[0] - h, top + int((bot - top) * 0.55))):
+        for x in range(0, a.shape[1] - w):
+            pa = al[y:y+h, x:x+w]; m = tal * pa
+            if m.sum() < tal.sum() * 0.6: continue
+            d1 = L[y:y+h, x:x+w][m > 0]; d2 = tl[m > 0]
+            d1 = (d1 - d1.mean()) / (d1.std() + 1e-3); d2 = (d2 - d2.mean()) / (d2.std() + 1e-3)
+            sc = ((d1 - d2) ** 2).mean() + 3 * np.abs(pa - tal).mean()
+            if sc < best[0]: best = (sc, x, y)
+    return [(best[1] + x, best[2] + y) for x, y in e]
+
+def find_eyes(idx, fr, r, a, g):
+    if fr in 'ABCDEF': return template_eyes(idx, fr, r, a)
+    key = EYES_SAME_AS.get(fr, fr)
+    pts = EYES.get(key + r)
+    if not pts: return None
+    if key != fr:   # meme pose, autre fichier : on recale par le decalage
+        _, g2 = load(*idx[('DIAB', key, r)])
+        pts = [(x - g2[0] + g[0], y - g2[1] + g[1]) for x, y in pts]
+    return pts
+
 def parse(s): return [tuple(int(v) for v in p.split(',')) for p in s.split()]
 
 def main():
     src, out = sys.argv[1], sys.argv[2]
+    bmout = sys.argv[3] if len(sys.argv) > 3 else None
     os.makedirs(out, exist_ok=True)
+    if bmout: os.makedirs(bmout, exist_ok=True)
+    bms = []
     idx = index([src, os.path.join(src, 'GORE'), os.path.join(src, 'Burns')])
     n = 0
     # ---- DIAB : marche, attaque, douleur, et DIBR X (soin)
@@ -259,8 +413,15 @@ def main():
                 if key != fr:   # meme pose, autre fichier : on recale par le decalage
                     _, g2 = load(*idx[('DIAB', key, r)])
                     pts = [(x - g2[0] + g[0], y - g2[1] + g[1]) for x, y in pts]
-            res = recolor(a, g, pts, red_is_glow=fr in FIRE_FRAMES)
+            eyes = find_eyes(idx, fr, r, a, g)
+            bm = np.zeros(a.shape[:2], int)
+            res = recolor(a, g, pts, red_is_glow=fr in FIRE_FRAMES,
+                          leg_mode='crotch' if fr in FIRE_FRAMES + 'Q' else 'fixed',
+                          no_leg_box=NO_LEG_BOX.get(fr + r), eyes=eyes, bm=bm)
             save(res, g, os.path.join(out, 'FRV1%s%s.png' % (fr, r))); n += 1
+            if bm.any() and bmout:
+                save_bm(bm, a, os.path.join(bmout, 'BFV%s%s.png' % (BM_NAME.get(fr, fr), r)))
+                bms.append(('FRV1%s%s' % (fr, r), 'BFV%s%s' % (BM_NAME.get(fr, fr), r)))
     for r in '12345678':
         a, g = load(*idx[('DIBR', 'X', r)])
         res = recolor(a, g, parse(RIGHT['X'][int(r) - 1]), red_is_glow=True)
@@ -282,6 +443,12 @@ def main():
             res = recolor(a, g, parse(pts) if pts else None, legs=(pre in ('DIAB', 'VID2', 'VID3')))
         save(res, g, os.path.join(out, name + '.png')); n += 1
     print(n, 'sprites ecrits dans', out)
+    if bmout:
+        # bloc GLDEFS a coller (DisableFullBright : les poses BRIGHT n'eclairent que la lueur et les yeux)
+        with open(os.path.join(bmout, 'GLDEFS_frostvile.txt'), 'w') as f:
+            for spr, bmn in bms:
+                f.write('BrightMap Sprite "%s"\n{\n    Map "Brightmaps/FrostVile/%s.png"\n\tDisableFullBright\n}\n' % (spr, bmn))
+        print(len(bms), 'brightmaps dans', bmout)
 
 if __name__ == '__main__':
     main()

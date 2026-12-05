@@ -802,3 +802,736 @@ Object CFzA_SuperScientist
 	Frame XSSH { Light CFzA_SuperSciAura }
 	Frame XSST { Light CFzA_SuperSciAura }
 }
+
+// Frost Vile : yeux cyan et lueur glacee (poses BRIGHT : seule la lueur et les yeux brillent)
+// genere par docs/tools/frost_vile_sprites.py
+BrightMap Sprite "FRV1A1"
+{
+    Map "Brightmaps/FrostVile/BFVA1.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1A2"
+{
+    Map "Brightmaps/FrostVile/BFVA2.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1A3"
+{
+    Map "Brightmaps/FrostVile/BFVA3.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1A7"
+{
+    Map "Brightmaps/FrostVile/BFVA7.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1A8"
+{
+    Map "Brightmaps/FrostVile/BFVA8.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1B1"
+{
+    Map "Brightmaps/FrostVile/BFVB1.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1B2"
+{
+    Map "Brightmaps/FrostVile/BFVB2.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1B3"
+{
+    Map "Brightmaps/FrostVile/BFVB3.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1B7"
+{
+    Map "Brightmaps/FrostVile/BFVB7.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1B8"
+{
+    Map "Brightmaps/FrostVile/BFVB8.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1C1"
+{
+    Map "Brightmaps/FrostVile/BFVC1.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1C2"
+{
+    Map "Brightmaps/FrostVile/BFVC2.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1C3"
+{
+    Map "Brightmaps/FrostVile/BFVC3.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1C7"
+{
+    Map "Brightmaps/FrostVile/BFVC7.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1C8"
+{
+    Map "Brightmaps/FrostVile/BFVC8.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1D1"
+{
+    Map "Brightmaps/FrostVile/BFVD1.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1D2"
+{
+    Map "Brightmaps/FrostVile/BFVD2.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1D3"
+{
+    Map "Brightmaps/FrostVile/BFVD3.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1D7"
+{
+    Map "Brightmaps/FrostVile/BFVD7.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1D8"
+{
+    Map "Brightmaps/FrostVile/BFVD8.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1E1"
+{
+    Map "Brightmaps/FrostVile/BFVE1.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1E2"
+{
+    Map "Brightmaps/FrostVile/BFVE2.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1E3"
+{
+    Map "Brightmaps/FrostVile/BFVE3.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1E7"
+{
+    Map "Brightmaps/FrostVile/BFVE7.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1E8"
+{
+    Map "Brightmaps/FrostVile/BFVE8.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1F1"
+{
+    Map "Brightmaps/FrostVile/BFVF1.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1F2"
+{
+    Map "Brightmaps/FrostVile/BFVF2.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1F3"
+{
+    Map "Brightmaps/FrostVile/BFVF3.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1F7"
+{
+    Map "Brightmaps/FrostVile/BFVF7.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1F8"
+{
+    Map "Brightmaps/FrostVile/BFVF8.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1G1"
+{
+    Map "Brightmaps/FrostVile/BFVG1.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1G2"
+{
+    Map "Brightmaps/FrostVile/BFVG2.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1G3"
+{
+    Map "Brightmaps/FrostVile/BFVG3.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1G4"
+{
+    Map "Brightmaps/FrostVile/BFVG4.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1G5"
+{
+    Map "Brightmaps/FrostVile/BFVG5.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1G6"
+{
+    Map "Brightmaps/FrostVile/BFVG6.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1G7"
+{
+    Map "Brightmaps/FrostVile/BFVG7.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1G8"
+{
+    Map "Brightmaps/FrostVile/BFVG8.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1H1"
+{
+    Map "Brightmaps/FrostVile/BFVH1.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1H2"
+{
+    Map "Brightmaps/FrostVile/BFVH2.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1H3"
+{
+    Map "Brightmaps/FrostVile/BFVH3.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1H4"
+{
+    Map "Brightmaps/FrostVile/BFVH4.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1H5"
+{
+    Map "Brightmaps/FrostVile/BFVH5.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1H6"
+{
+    Map "Brightmaps/FrostVile/BFVH6.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1H7"
+{
+    Map "Brightmaps/FrostVile/BFVH7.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1H8"
+{
+    Map "Brightmaps/FrostVile/BFVH8.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1I1"
+{
+    Map "Brightmaps/FrostVile/BFVI1.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1I2"
+{
+    Map "Brightmaps/FrostVile/BFVI2.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1I3"
+{
+    Map "Brightmaps/FrostVile/BFVI3.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1I4"
+{
+    Map "Brightmaps/FrostVile/BFVI4.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1I5"
+{
+    Map "Brightmaps/FrostVile/BFVI5.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1I6"
+{
+    Map "Brightmaps/FrostVile/BFVI6.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1I7"
+{
+    Map "Brightmaps/FrostVile/BFVI7.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1I8"
+{
+    Map "Brightmaps/FrostVile/BFVI8.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1J1"
+{
+    Map "Brightmaps/FrostVile/BFVJ1.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1J2"
+{
+    Map "Brightmaps/FrostVile/BFVJ2.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1J3"
+{
+    Map "Brightmaps/FrostVile/BFVJ3.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1J4"
+{
+    Map "Brightmaps/FrostVile/BFVJ4.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1J5"
+{
+    Map "Brightmaps/FrostVile/BFVJ5.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1J6"
+{
+    Map "Brightmaps/FrostVile/BFVJ6.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1J7"
+{
+    Map "Brightmaps/FrostVile/BFVJ7.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1J8"
+{
+    Map "Brightmaps/FrostVile/BFVJ8.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1K1"
+{
+    Map "Brightmaps/FrostVile/BFVK1.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1K2"
+{
+    Map "Brightmaps/FrostVile/BFVK2.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1K3"
+{
+    Map "Brightmaps/FrostVile/BFVK3.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1K4"
+{
+    Map "Brightmaps/FrostVile/BFVK4.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1K5"
+{
+    Map "Brightmaps/FrostVile/BFVK5.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1K6"
+{
+    Map "Brightmaps/FrostVile/BFVK6.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1K7"
+{
+    Map "Brightmaps/FrostVile/BFVK7.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1K8"
+{
+    Map "Brightmaps/FrostVile/BFVK8.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1L1"
+{
+    Map "Brightmaps/FrostVile/BFVL1.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1L2"
+{
+    Map "Brightmaps/FrostVile/BFVL2.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1L3"
+{
+    Map "Brightmaps/FrostVile/BFVL3.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1L4"
+{
+    Map "Brightmaps/FrostVile/BFVL4.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1L5"
+{
+    Map "Brightmaps/FrostVile/BFVL5.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1L6"
+{
+    Map "Brightmaps/FrostVile/BFVL6.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1L7"
+{
+    Map "Brightmaps/FrostVile/BFVL7.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1L8"
+{
+    Map "Brightmaps/FrostVile/BFVL8.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1M1"
+{
+    Map "Brightmaps/FrostVile/BFVM1.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1M2"
+{
+    Map "Brightmaps/FrostVile/BFVM2.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1M3"
+{
+    Map "Brightmaps/FrostVile/BFVM3.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1M4"
+{
+    Map "Brightmaps/FrostVile/BFVM4.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1M5"
+{
+    Map "Brightmaps/FrostVile/BFVM5.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1M6"
+{
+    Map "Brightmaps/FrostVile/BFVM6.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1M7"
+{
+    Map "Brightmaps/FrostVile/BFVM7.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1M8"
+{
+    Map "Brightmaps/FrostVile/BFVM8.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1N1"
+{
+    Map "Brightmaps/FrostVile/BFVN1.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1N2"
+{
+    Map "Brightmaps/FrostVile/BFVN2.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1N3"
+{
+    Map "Brightmaps/FrostVile/BFVN3.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1N4"
+{
+    Map "Brightmaps/FrostVile/BFVN4.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1N5"
+{
+    Map "Brightmaps/FrostVile/BFVN5.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1N6"
+{
+    Map "Brightmaps/FrostVile/BFVN6.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1N7"
+{
+    Map "Brightmaps/FrostVile/BFVN7.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1N8"
+{
+    Map "Brightmaps/FrostVile/BFVN8.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1O1"
+{
+    Map "Brightmaps/FrostVile/BFVO1.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1O2"
+{
+    Map "Brightmaps/FrostVile/BFVO2.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1O3"
+{
+    Map "Brightmaps/FrostVile/BFVO3.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1O4"
+{
+    Map "Brightmaps/FrostVile/BFVO4.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1O5"
+{
+    Map "Brightmaps/FrostVile/BFVO5.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1O6"
+{
+    Map "Brightmaps/FrostVile/BFVO6.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1O7"
+{
+    Map "Brightmaps/FrostVile/BFVO7.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1O8"
+{
+    Map "Brightmaps/FrostVile/BFVO8.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1P1"
+{
+    Map "Brightmaps/FrostVile/BFVP1.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1P2"
+{
+    Map "Brightmaps/FrostVile/BFVP2.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1P3"
+{
+    Map "Brightmaps/FrostVile/BFVP3.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1P4"
+{
+    Map "Brightmaps/FrostVile/BFVP4.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1P5"
+{
+    Map "Brightmaps/FrostVile/BFVP5.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1P6"
+{
+    Map "Brightmaps/FrostVile/BFVP6.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1P7"
+{
+    Map "Brightmaps/FrostVile/BFVP7.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1P8"
+{
+    Map "Brightmaps/FrostVile/BFVP8.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1Q1"
+{
+    Map "Brightmaps/FrostVile/BFVQ1.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1Q2"
+{
+    Map "Brightmaps/FrostVile/BFVQ2.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1Q7"
+{
+    Map "Brightmaps/FrostVile/BFVQ7.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1Q8"
+{
+    Map "Brightmaps/FrostVile/BFVQ8.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1Y1"
+{
+    Map "Brightmaps/FrostVile/BFVY1.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1Y2"
+{
+    Map "Brightmaps/FrostVile/BFVY2.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1Y3"
+{
+    Map "Brightmaps/FrostVile/BFVY3.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1Y4"
+{
+    Map "Brightmaps/FrostVile/BFVY4.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1Y5"
+{
+    Map "Brightmaps/FrostVile/BFVY5.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1Y6"
+{
+    Map "Brightmaps/FrostVile/BFVY6.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1Y7"
+{
+    Map "Brightmaps/FrostVile/BFVY7.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1Y8"
+{
+    Map "Brightmaps/FrostVile/BFVY8.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1Z1"
+{
+    Map "Brightmaps/FrostVile/BFVZ1.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1Z2"
+{
+    Map "Brightmaps/FrostVile/BFVZ2.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1Z3"
+{
+    Map "Brightmaps/FrostVile/BFVZ3.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1Z4"
+{
+    Map "Brightmaps/FrostVile/BFVZ4.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1Z5"
+{
+    Map "Brightmaps/FrostVile/BFVZ5.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1Z6"
+{
+    Map "Brightmaps/FrostVile/BFVZ6.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1Z7"
+{
+    Map "Brightmaps/FrostVile/BFVZ7.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1Z8"
+{
+    Map "Brightmaps/FrostVile/BFVZ8.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1[1"
+{
+    Map "Brightmaps/FrostVile/BFVW1.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1[2"
+{
+    Map "Brightmaps/FrostVile/BFVW2.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1[3"
+{
+    Map "Brightmaps/FrostVile/BFVW3.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1[4"
+{
+    Map "Brightmaps/FrostVile/BFVW4.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1[5"
+{
+    Map "Brightmaps/FrostVile/BFVW5.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1[6"
+{
+    Map "Brightmaps/FrostVile/BFVW6.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1[7"
+{
+    Map "Brightmaps/FrostVile/BFVW7.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1[8"
+{
+    Map "Brightmaps/FrostVile/BFVW8.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1]1"
+{
+    Map "Brightmaps/FrostVile/BFVX1.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1]2"
+{
+    Map "Brightmaps/FrostVile/BFVX2.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1]3"
+{
+    Map "Brightmaps/FrostVile/BFVX3.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1]4"
+{
+    Map "Brightmaps/FrostVile/BFVX4.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1]5"
+{
+    Map "Brightmaps/FrostVile/BFVX5.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1]6"
+{
+    Map "Brightmaps/FrostVile/BFVX6.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1]7"
+{
+    Map "Brightmaps/FrostVile/BFVX7.png"
+	DisableFullBright
+}
+BrightMap Sprite "FRV1]8"
+{
+    Map "Brightmaps/FrostVile/BFVX8.png"
+	DisableFullBright
+}
