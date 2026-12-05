@@ -1068,12 +1068,13 @@ ACTOR Scientist : CFzA_ScientistBase // ZScript (CoopHelpers.zc) : master = joue
 		goto see	
 		
 	SuperSwap: // rarement (CVar CFzA_SuperScientistChance), apres la recompense : il est remplace par le
-		// super scientifique allie (SuperScientist.zc), sans phrase de depart
+		// super scientifique allie (SuperScientist.zc), sans phrase de depart ni teleportation :
+		// le script l'echange sur place au tic suivant (et le retire)
 		SZT1 A 8 A_FaceTarget
-		SZT1 F 8 A_SpawnItemEx("CFzA_SpawnScientist5", 0, 0, 0, 0, 0, 0, 0, SXF_SETMASTER|SXF_NOCHECKPOSITION|SXF_ORIGINATOR)
+		TNT1 A 0 A_SpawnItemEx("CFzA_SpawnScientist5", 0, 0, 0, 0, 0, 0, 0, SXF_SETMASTER|SXF_NOCHECKPOSITION|SXF_ORIGINATOR)
 		TNT1 A 0 A_SpawnItemEx("CFzA_SuperScientistSwap", 0, 0, 0, 0, 0, 0, 0, SXF_SETMASTER|SXF_NOCHECKPOSITION|SXF_ORIGINATOR)
-		SZT1 F 10 A_SpawnItem ("ScientistTeleportFog")
-		TNT1 A 0 A_GiveInventory("CFzA_TakeFirstMetAll")
+		SZT1 A 10
+		TNT1 A 0 A_GiveInventory("CFzA_TakeFirstMetAll") // securite, si le script n'a pas pu le retirer
 		stop
 
 	GoodBye:

@@ -462,51 +462,57 @@ class CFzA_SuperSciCryo : Inventory
 // -----------------------------------------------------------------------------
 // Remplacement du scientifique par le super scientifique, lance par l'etat
 // SuperSwap de Scientist.dec (apres la recompense, a la place de la phrase de
-// depart). master = le scientifique, qui disparait dans sa fumee d'origine ;
-// le super scientifique apparait a sa place un instant plus tard.
+// depart). master = le scientifique. Echange instantane, sur place, sans
+// fumee de teleportation (Valentin) : le super scientifique apparait a sa
+// place, dans la meme pose, et le scientifique est retire au meme tic.
 // -----------------------------------------------------------------------------
 class CFzA_SuperScientistSwap : CFzA_Script
 {
-	const APPEAR_DELAY = 14;
-	Actor leader;
-	class<Inventory> element; // element de tir du scientifique (ScientistElement.zc)
-
 	override bool Run()
 	{
-		if (scriptTics == 0)
+		Actor sci = master;
+		Actor leader = null;
+		class<Inventory> element = null; // element de tir du scientifique (ScientistElement.zc)
+		Vector3 spot = pos;
+		double ang = angle;
+		if (sci)
 		{
-			if (master)
-			{
-				// le scientifique ne bloque plus la place
-				master.bSolid = false;
-				master.bShootable = false;
-				Actor t = master.target;
-				if (t && t.player && t.health > 0) leader = t;
-				else if (master.master && master.master.player && master.master.health > 0) leader = master.master;
-				angle = master.angle;
-				// classe exacte (Fire et Lightning heritent de Ice)
-				if (HasExact(master, "CFzA_SciElementIce")) element = "CFzA_SciElementIce";
-				else if (HasExact(master, "CFzA_SciElementFire")) element = "CFzA_SciElementFire";
-				else if (HasExact(master, "CFzA_SciElementLightning")) element = "CFzA_SciElementLightning";
-			}
-			return true;
+			spot = sci.pos;
+			ang = sci.angle;
+			Actor t = sci.target;
+			if (t && t.player && t.health > 0) leader = t;
+			else if (sci.master && sci.master.player && sci.master.health > 0) leader = sci.master;
+			// classe exacte (Fire et Lightning heritent de Ice)
+			if (HasExact(sci, "CFzA_SciElementIce")) element = "CFzA_SciElementIce";
+			else if (HasExact(sci, "CFzA_SciElementFire")) element = "CFzA_SciElementFire";
+			else if (HasExact(sci, "CFzA_SciElementLightning")) element = "CFzA_SciElementLightning";
+			// le scientifique ne bloque plus la place
+			sci.bSolid = false;
+			sci.bShootable = false;
 		}
-		if (scriptTics < APPEAR_DELAY) return true;
+		if (!leader) leader = CFzA_Coop.ClosestLivingPlayer(self);
 
-		if (!leader || !leader.player || leader.health <= 0) leader = CFzA_Coop.ClosestLivingPlayer(self);
-		let ss = CFzA_SuperScientistBase(Actor.Spawn("CFzA_SuperScientist", pos, NO_REPLACE));
-		if (!ss) return false;
-		ss.angle = angle;
-		if (element) ss.GiveInventory(element, 1); // meme tir elementaire que le scientifique remplace
-		if (leader)
+		let ss = CFzA_SuperScientistBase(Actor.Spawn("CFzA_SuperScientist", spot, NO_REPLACE));
+		if (ss)
 		{
-			ss.master = leader;
-			ss.SetFriendPlayer(leader.player);
-			if (!ss.TestMobjLocation()) CFzA_ScientistTeleport.PlaceNear(ss, leader);
-			ss.angle = ss.AngleTo(leader);
+			ss.angle = ang;
+			if (element) ss.GiveInventory(element, 1); // meme tir elementaire que le scientifique remplace
+			if (leader)
+			{
+				ss.master = leader;
+				ss.SetFriendPlayer(leader.player);
+			}
+			ss.ClearInterpolation();
+			A_PrintBold("\cHA super scientist fights by your side!");
 		}
-		Actor.Spawn("CFzA_SuperSciTeleportFog", ss.pos, NO_REPLACE);
-		A_PrintBold("\cHA super scientist fights by your side!");
+
+		if (sci)
+		{
+			// fin du scientifique, comme la fin de GoodBye mais sans fumee
+			sci.A_GiveInventory("CFzA_TakeFirstMetAll");
+			sci.ClearCounters();
+			sci.Destroy();
+		}
 		return false;
 	}
 
