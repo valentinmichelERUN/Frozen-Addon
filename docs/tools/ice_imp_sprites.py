@@ -86,7 +86,7 @@ def build_ramp(tfiles, bfiles):
     tp, bp = px(tfiles), px(bfiles)
     tl, bl = tp.mean(1), bp.mean(1)
     q = np.linspace(0, 1, 101)
-    tq, bq = np.quantile(tl, q), np.quantile(bl, q)
+    tq, bq = np.quantile(tl, q), np.quantile(bl, q**1.4)  # un peu plus sombre : glace plus bleue
     cols = np.zeros((256, 3))
     for L in range(256):
         sel = np.abs(bl - L) < 6

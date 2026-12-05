@@ -57,6 +57,7 @@
 #include "Actors/Monsters/Cryocubus.txt"
 #include "Actors/Monsters/Frostbrain.dec"
 #include "Actors/Monsters/IceImp.dec"
+#include "Actors/Monsters/IceImpBlood.dec"
 #include "Actors/Monsters/Scientist.dec"
 #include "Actors/Monsters/RedScientist.dec"
 #include "Actors/Monsters/Rat.dec"
