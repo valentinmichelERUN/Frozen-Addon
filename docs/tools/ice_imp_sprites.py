@@ -95,6 +95,13 @@ def build_ramp(tfiles, bfiles):
     for c in range(3):
         ok = ~np.isnan(cols[:, c]); cols[:, c] = np.interp(idx, idx[ok], cols[ok, c])
     RAMP = (tq, bq, cols)
+# glace un peu moins saturee (Valentin, dec. 2026) : melange vers un gris froid
+DESAT = 0.45
+def desaturate(rgb, k=None):
+    k = DESAT if k is None else k
+    g = rgb.mean(-1, keepdims=True) * np.array([0.95, 1.0, 1.07])
+    return np.clip(rgb*(1-k) + g*k, 0, 255)
+
 def synth_ice(rgb):
     tq, bq, cols = RAMP
     L = np.interp(rgb.mean(-1), tq, bq)
@@ -130,7 +137,7 @@ def make(tpath, bpath, out, name):
     for k in range(1, 7):  # les stalactites pendent sous les bras
         near |= shift(ta, 0, k)
     ba &= near
-    ice = np.where(ba[..., None], Bc[..., :3], synth_ice(Tc[..., :3]))
+    ice = desaturate(np.where(ba[..., None], Bc[..., :3], synth_ice(Tc[..., :3])))
     S = ta | ba
     ys = np.nonzero(ta.any(1))[0]; top, h = ys[0], ys[-1] - ys[0]
     yn = (np.arange(H)[:, None] - top) / h * np.ones((1, W))
@@ -151,6 +158,7 @@ def make(tpath, bpath, out, name):
     O[..., :3][ta] = Tc[..., :3][ta]*(1-a[ta, None]) + ice[ta]*a[ta, None]
     only_b = ba & ~ta & (a >= 0.5)
     O[only_b] = Bc[only_b]
+    O[..., :3][only_b] = ice[only_b]
     O[..., 3] = np.where(ta | only_b, 255, 0)
     # recadrer
     yy, xx = np.nonzero(O[..., 3])
