@@ -99,6 +99,10 @@ class CFzA_ScientistBase : SwitchableDecoration
 	Vector2 lastXY;
 	const KILL_CREDIT_TICS = 3 * TICRATE;
 
+	// Soins (ScientistHealing.zc) : echantillons deja comptes, objet de soin vise
+	int cfzaLastSamples;
+	Inventory cfzaHealItem;
+
 	// Le joueur derriere un degat : le joueur lui-meme, ou en remontant
 	// target / master d'un projectile, d'une balle ou d'un helper. On ne
 	// remonte jamais depuis un monstre (sa cible serait le joueur).
@@ -138,6 +142,8 @@ class CFzA_ScientistBase : SwitchableDecoration
 		CFzA_ScientistElement.Assign(self);
 		// samples already given on the previous map (ScientistTravel.zc)
 		CFzA_ScientistTravel.Restore(self);
+		// les echantillons rendus en debut de map ne le soignent pas
+		cfzaLastSamples = CountInv("Quest1sample");
 	}
 
 	override void Die(Actor source, Actor inflictor, int dmgflags, Name MeansOfDeath)
@@ -169,6 +175,10 @@ class CFzA_ScientistBase : SwitchableDecoration
 				CFzA_Coop.GiveAll("QuestGiven", 1);
 
 			CFzA_CheckStuck();
+
+			// +30 % de vie par echantillon donne ; sous 15 % il ramasse un soin
+			CFzA_ScientistHealing.CheckSampleHeal(self);
+			CFzA_ScientistHealing.CheckHealthItems(self);
 
 			// Keep his samples on the players for the next map (every tic:
 			// a sample given just before the exit must not be lost)

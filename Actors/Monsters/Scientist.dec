@@ -1286,7 +1286,7 @@ ACTOR Scientist : CFzA_ScientistBase // ZScript (CoopHelpers.zc) : master = joue
 		TNT1 A 0 a_giveinventory("HasBeenKicked")
 		TNT1 A 0 A_PlaySound("weapons/barrelpain", 1)
 		SZTP A 1 A_FaceTarget
-		TNT1 A 0 HealThing(30)
+		// (plus de HealThing(30) : le frapper ne le soigne plus)
 		TNT1 A 0 ThrustThing(angle*256/360+128, 10, 0, 0)
 		TNT1 A 0 ThrustThingZ(0,20,0,1)
 		TNT1 A 0 A_JumpIfInventory("HasBeenKicked", 3, "WaitAfterKick")
