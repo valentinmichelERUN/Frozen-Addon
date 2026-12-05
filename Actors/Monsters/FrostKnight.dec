@@ -904,19 +904,6 @@ Actor DeadFrostKnightKBSSV : DeadFrostKnight
 	}
 }
 
-// Cadavre sans tete qui correspond a la fin de l'anim 9TN2 (tete tiree, decapitation).
-Actor DeadFrostKnightNoHead2 : DeadFrostKnightNoHead
-{
-	States
-	{
-	Spawn:
-		0ADD F 0
-		0ADD F 0 ACS_NamedExecuteAlways("SlaughtermapCheckCorpse", 0, 0, 0, 0)
-		9TN2 D -1
-		Stop
-	}
-}
-
 Actor DeadFrostKnightNoHead : DeadFrostKnight
 {
 	States
@@ -940,6 +927,19 @@ Actor DeadFrostKnightNoHead : DeadFrostKnight
 		TNT1 AAAA 0 A_CustomMissile ("Xdeath3b", 15, 0, random (0, 360), 2, random (0, 160))
 		TNT1 AA 0 A_CustomMissile ("GenericFrostKnightGib1b", 25, 0, random (0, 360), 2, random (10, 80))
 		TNT1 A 0 A_CustomMissile ("GenericFrostKnightGib2b", 25, 0, random (0, 360), 2, random (10, 80))
+		Stop
+	}
+}
+
+// Cadavre sans tete qui correspond a la fin de l'anim 9TN2 (tete tiree, decapitation).
+Actor DeadFrostKnightNoHead2 : DeadFrostKnightNoHead
+{
+	States
+	{
+	Spawn:
+		0ADD F 0
+		0ADD F 0 ACS_NamedExecuteAlways("SlaughtermapCheckCorpse", 0, 0, 0, 0)
+		9TN2 D -1
 		Stop
 	}
 }
