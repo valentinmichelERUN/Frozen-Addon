@@ -71,7 +71,7 @@ class CFzA_ScientistCourage play
 	const SUPER_MIN_CHANCE = 5;     // % pour un courage moyen <= SUPER_LOW_COURAGE
 	const SUPER_MAX_CHANCE = 30;    // % pour un courage moyen >= SUPER_HIGH_COURAGE
 	const SUPER_LOW_COURAGE = 100;
-	const SUPER_HIGH_COURAGE = 600;
+	const SUPER_HIGH_COURAGE = 400;
 
 	static int TimeBonus(int sec)
 	{
