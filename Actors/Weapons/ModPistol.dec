@@ -788,7 +788,9 @@ ACTOR ModPistol : BrutalWeapon
 
 	User3:
 	DualWield:
+		"####" "#" 0 A_Takeinventory("StartDualWield",1)
 		M0DP A 0 A_JumpIfInventory("LaserSightModule", 1, "LaserSightModule")
+		M0DP A 0		
 		Goto Ready
 	LaserSightModule:
 		"####" "#" 0 A_Takeinventory("StartDualWield",1)
