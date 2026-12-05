@@ -103,6 +103,12 @@ class CFzA_ScientistBase : SwitchableDecoration
 	int cfzaLastSamples;
 	Inventory cfzaHealItem;
 
+	// Courage (ScientistCourage.zc) : temps passe en jeu (garde entre les
+	// maps) et chances de passer a l'etat Courage, lues par Scientist.dec
+	int cfzaCourageTics;
+	int user_couragePain;    // remplace A_Jump(64, "courage") dans Pain
+	int user_courageRetreat; // remplace A_Jump(20, "Courage") dans CheckRetreat
+
 	// Le joueur derriere un degat : le joueur lui-meme, ou en remontant
 	// target / master d'un projectile, d'une balle ou d'un helper. On ne
 	// remonte jamais depuis un monstre (sa cible serait le joueur).
@@ -142,6 +148,8 @@ class CFzA_ScientistBase : SwitchableDecoration
 		CFzA_ScientistElement.Assign(self);
 		// samples already given on the previous map (ScientistTravel.zc)
 		CFzA_ScientistTravel.Restore(self);
+		// temps deja passe en jeu + premieres chances de courage (ScientistCourage.zc)
+		CFzA_ScientistCourage.Restore(self);
 		// les echantillons rendus en debut de map ne le soignent pas
 		cfzaLastSamples = CountInv("Quest1sample");
 	}
@@ -175,6 +183,9 @@ class CFzA_ScientistBase : SwitchableDecoration
 				CFzA_Coop.GiveAll("QuestGiven", 1);
 
 			CFzA_CheckStuck();
+
+			// temps en jeu, sante, echantillons -> chances de courage
+			CFzA_ScientistCourage.Advance(self);
 
 			// +30 % de vie par echantillon donne ; sous 15 % il ramasse un soin
 			CFzA_ScientistHealing.CheckSampleHeal(self);

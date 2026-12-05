@@ -101,12 +101,16 @@ class CFzA_ScientistTravel play
 		if (!sci || !IsAlly()) return;
 		SetAll("CFzA_SciSamplesMemo", sci.CountInv("Quest1sample"));
 		SetAll("CFzA_SciQuestMemo", sci.CountInv("ScientistGaveQuest") > 0 ? 1 : 0);
+		// temps passe en jeu, pour son courage (ScientistCourage.zc)
+		let sb = CFzA_ScientistBase(sci);
+		if (sb) SetAll("CFzA_SciTimeMemo", min(sb.cfzaCourageTics / TICRATE, 3600));
 	}
 
 	static void Forget()
 	{
 		CFzA_Coop.TakeAll("CFzA_SciSamplesMemo", 10);
 		CFzA_Coop.TakeAll("CFzA_SciQuestMemo", 1);
+		CFzA_Coop.TakeAll("CFzA_SciTimeMemo", 3600);
 	}
 
 	// ---- Arrivee en debut de map ------------------------------------------

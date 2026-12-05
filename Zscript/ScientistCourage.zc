@@ -1,0 +1,99 @@
+// =============================================================================
+// Courage du scientifique allie
+// -----------------------------------------------------------------------------
+// Deux sauts de Scientist.dec menent a l'etat Courage (il sort son pistolet) :
+//   - Pain         : avant A_Jump(64)  -> maintenant A_Jump(user_couragePain)
+//   - CheckRetreat : avant A_Jump(20)  -> maintenant A_Jump(user_courageRetreat)
+// Les anciennes valeurs sont le courage de base (100 %). Ici on calcule un
+// courage en pourcentage et on met a jour les deux chances (sur 256).
+//
+//   courage % = (100 + bonus temps + bonus echantillons) x facteur sante
+//
+//   bonus temps        : 0 -> +400 entre 0 et 15 min passees en jeu,
+//                        puis lentement jusqu'a +500 a 30 min (plafond)
+//   bonus echantillons : +50 par echantillon qu'il porte (Quest1sample)
+//   facteur sante      : 70 % a 0 PV -> 100 % a pleine vie (effet faible,
+//                        ne descend jamais a zero)
+//
+// Le temps compte tant qu'il est en vie ; il est garde d'une map a l'autre
+// (CFzA_SciTimeMemo sur les joueurs, comme les echantillons) et remis a zero
+// quand il meurt ou part apres la recompense (CFzA_ScientistTravel.Forget).
+// =============================================================================
+
+class CFzA_SciTimeMemo : Inventory
+{
+	Default
+	{
+		Inventory.MaxAmount 3600;      // secondes (1 h, bien au-dela du plafond)
+		Inventory.InterHubAmount 3600; // sinon ramene a 1 au changement de map
+		+INVENTORY.UNDROPPABLE
+		+INVENTORY.UNTOSSABLE
+	}
+}
+
+class CFzA_ScientistCourage play
+{
+	// --- reglages ---
+	const BASE_PAIN = 64;           // ancienne chance dans Pain (sur 256)
+	const BASE_RETREAT = 20;        // ancienne chance dans CheckRetreat (sur 256)
+	const MAX_PAIN = 240;           // plafonds : il garde un peu de prudence
+	const MAX_RETREAT = 160;
+
+	const TIME_FULL_SEC = 15 * 60;  // "il tire beaucoup" a 15 min
+	const TIME_BONUS_FULL = 400;    // +400 % a 15 min
+	const TIME_LATE_SEC = 30 * 60;  // puis +100 % de plus jusqu'a 30 min
+	const TIME_BONUS_MAX = 500;
+
+	const SAMPLE_BONUS = 50;        // +50 % par echantillon porte
+
+	const HEALTH_MIN_FACTOR = 70;   // facteur sante a 0 PV (en %)
+
+	const UPDATE_TICS = 8;
+
+	static int TimeBonus(int sec)
+	{
+		if (sec <= 0) return 0;
+		if (sec < TIME_FULL_SEC)
+			return TIME_BONUS_FULL * sec / TIME_FULL_SEC;
+		if (sec < TIME_LATE_SEC)
+			return TIME_BONUS_FULL + (TIME_BONUS_MAX - TIME_BONUS_FULL) * (sec - TIME_FULL_SEC) / (TIME_LATE_SEC - TIME_FULL_SEC);
+		return TIME_BONUS_MAX;
+	}
+
+	static int HealthFactor(Actor sci)
+	{
+		int maxhp = max(1, sci.SpawnHealth());
+		int hp = clamp(sci.health, 0, maxhp);
+		return HEALTH_MIN_FACTOR + (100 - HEALTH_MIN_FACTOR) * hp / maxhp;
+	}
+
+	// Courage en % (100 = comportement d'avant)
+	static int Percent(CFzA_ScientistBase sci)
+	{
+		int sec = sci.cfzaCourageTics / TICRATE;
+		int raw = 100 + TimeBonus(sec) + SAMPLE_BONUS * sci.CountInv("Quest1sample");
+		return raw * HealthFactor(sci) / 100;
+	}
+
+	static void Update(CFzA_ScientistBase sci)
+	{
+		int pct = Percent(sci);
+		sci.user_couragePain = clamp(BASE_PAIN * pct / 100, 1, MAX_PAIN);
+		sci.user_courageRetreat = clamp(BASE_RETREAT * pct / 100, 1, MAX_RETREAT);
+	}
+
+	// Appele a chaque tic par CFzA_ScientistBase.Tick (vivant)
+	static void Advance(CFzA_ScientistBase sci)
+	{
+		sci.cfzaCourageTics++;
+		if ((level.maptime % UPDATE_TICS) == 0) Update(sci);
+	}
+
+	// Nouveau scientifique sur la map suivante : reprend son temps
+	static void Restore(CFzA_ScientistBase sci)
+	{
+		int sec = CFzA_ScientistTravel.Remembered("CFzA_SciTimeMemo");
+		if (sec * TICRATE > sci.cfzaCourageTics) sci.cfzaCourageTics = sec * TICRATE;
+		Update(sci);
+	}
+}
