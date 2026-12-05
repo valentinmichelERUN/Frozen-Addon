@@ -8,9 +8,13 @@
 // - Aura rouge : particules autour de lui (la lumiere rouge est dans GLDEFS).
 // - Teleportation pour esquiver : quand un joueur le vise en tirant, quand un
 //   projectile d'un joueur arrive sur lui, ou parfois quand il est touche.
-// - Apparitions : remplace tres rarement un ChaingunGuy (CVar
-//   CFzA_RedScientistSpawn), et arrive 5 s apres le 3e meurtre d'affilee du
-//   scientifique allie par un joueur (CVar CFzA_RedScientistRevenge).
+// - Seringue rouge au corps a corps : empoisonne (CFzA_RedSciPoison).
+// - Apparitions : remplace tres rarement le scientifique allie quand il
+//   apparait sur la map (CVar CFzA_RedScientistSpawn), et arrive 5 s apres le
+//   3e meurtre d'affilee du scientifique allie par un joueur (CVar
+//   CFzA_RedScientistRevenge).
+// - Jamais deux scientifiques (allie ou rouge) en meme temps : voir
+//   CFzA_RedScientistRules.
 // =============================================================================
 
 class CFzA_RedScientistBase : Actor
@@ -33,9 +37,17 @@ class CFzA_RedScientistBase : Actor
 	int teleCooldown;
 	int huntCooldown;
 	int lostSightTics;
+	bool tidChecked;
 
 	override void Tick()
 	{
+		// A la place du scientifique, il a recu son TID (213471) : le HUD
+		// CatsVisor l'aurait pris pour le scientifique allie.
+		if (!tidChecked)
+		{
+			tidChecked = true;
+			if (tid == CFzA_ScientistTravel.SCIENTIST_TID) ChangeTid(0);
+		}
 		if (health > 0 && !bDormant && !IsFrozen())
 		{
 			Aura();
@@ -310,6 +322,8 @@ class CFzA_RedSciArrival : CFzA_Script
 	override bool Run()
 	{
 		if (scriptTics < DELAY) return true;
+		// un seul scientifique a la fois : on attend que l'allie soit parti
+		if (CFzA_CountAlive("Scientist") > 0 || CFzA_CountAlive("CFzA_RedScientist") > 0) return true;
 
 		Actor pl = tracer;
 		if (!pl || !pl.player || pl.health <= 0) pl = CFzA_Coop.ClosestLivingPlayer(self);
@@ -340,19 +354,97 @@ class CFzA_RedSciArrival : CFzA_Script
 }
 
 // -----------------------------------------------------------------------------
-// Remplacement tres rare des ChaingunGuy (CVar CFzA_RedScientistSpawn).
+// Seringue rouge : poison. Donne au joueur par le corps a corps du scientifique
+// rouge (RedScientist.dec). 3 degats toutes les 0,5 s pendant 6 s, ecran vert
+// a chaque piqure du poison ; une nouvelle piqure relance les 6 s.
 // -----------------------------------------------------------------------------
+class CFzA_RedSciPoison : Inventory
+{
+	const POISON_TICS = 6 * TICRATE;
+	const POISON_PERIOD = 17;
+	const POISON_DAMAGE = 3;
+
+	int timeLeft;
+
+	Default
+	{
+		+INVENTORY.UNDROPPABLE
+		+INVENTORY.UNTOSSABLE
+		Inventory.MaxAmount 1;
+	}
+
+	override void AttachToOwner(Actor other)
+	{
+		Super.AttachToOwner(other);
+		timeLeft = POISON_TICS;
+	}
+
+	override bool HandlePickup(Inventory item)
+	{
+		if (item.GetClass() == GetClass())
+		{
+			timeLeft = POISON_TICS; // nouvelle piqure
+			item.bPickupGood = true;
+			return true;
+		}
+		return Super.HandlePickup(item);
+	}
+
+	// Dans Tick (comme les Powerup) et pas dans DoEffect : on peut s'y detruire
+	// sans gener la boucle d'inventaire du joueur.
+	override void Tick()
+	{
+		if (!Owner || Owner.health <= 0)
+		{
+			Destroy();
+			return;
+		}
+		if (timeLeft <= 0)
+		{
+			Destroy();
+			return;
+		}
+		if ((timeLeft % POISON_PERIOD) == 0)
+		{
+			Owner.A_SetBlend("30C020", 0.25, 12);
+			Owner.DamageMobj(null, null, POISON_DAMAGE, 'Poison', DMG_NO_ARMOR | DMG_THRUSTLESS);
+		}
+		timeLeft--;
+	}
+}
+
+// -----------------------------------------------------------------------------
+// Apparitions et regle "un seul scientifique a la fois".
+// -----------------------------------------------------------------------------
+class CFzA_RedScientistRules play
+{
+	static bool RedAlive()
+	{
+		return CFzA_Script.CFzA_CountAlive("CFzA_RedScientist") > 0;
+	}
+
+	static bool AnyScientistAlive()
+	{
+		return RedAlive() || CFzA_Script.CFzA_CountAlive("Scientist") > 0;
+	}
+}
+
 class CFzA_RedScientistEvents : EventHandler
 {
+	// Tres rarement, le scientifique qui apparait sur la map (rencontre,
+	// retour apres sa mort) est le scientifique rouge. Jamais celui qui suit
+	// les joueurs d'une map a l'autre.
 	override void CheckReplacement(ReplaceEvent e)
 	{
-		class<Actor> cgGuy = "ChaingunGuy";
-		if (!cgGuy || e.Replacee != cgGuy) return;
+		class<Actor> sciCls = "Scientist";
+		if (!sciCls || e.Replacee != sciCls) return;
 		int opt = CFzA_Script.CFzA_CVarInt('CFzA_RedScientistSpawn');
 		int chance; // sur 1000
-		if (opt == 1) chance = 15;       // tres rare : 1,5 %
-		else if (opt == 2) chance = 50;  // rare : 5 %
+		if (opt == 1) chance = 30;       // tres rare : 3 %
+		else if (opt == 2) chance = 80;  // rare : 8 %
 		else return;
+		if (CFzA_ScientistTravel.IsAlly()) return;          // l'allie qui nous suit
+		if (CFzA_RedScientistRules.AnyScientistAlive()) return; // un seul a la fois
 		if (random[CFzA_RedSciSpawn](1, 1000) <= chance)
 			e.Replacement = "CFzA_RedScientist";
 	}

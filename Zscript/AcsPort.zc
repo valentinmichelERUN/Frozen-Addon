@@ -371,8 +371,9 @@ class CFzA_PlayerScripts : EventHandler
 		if (level.maptime % TICRATE) return; // once a second is enough
 		if (CFzA_Script.CFzA_CVarInt('CFzA_ScientistOption') != 1) return;
 
-		// already here (follows the players from the previous map, or met)
-		if (sciPending || CFzA_Script.CFzA_CountAlive("Scientist") > 0)
+		// already here (follows the players from the previous map, or met;
+		// the red scientist who took his place counts as met)
+		if (sciPending || CFzA_RedScientistRules.AnyScientistAlive())
 		{
 			sciMet = true;
 			if (sciSpawner) sciSpawner.Destroy();
@@ -485,7 +486,7 @@ class CFzA_CheckScientist2 : CFzA_Script
 	override bool Run()
 	{
 		if (master
-			&& CFzA_CountAlive("Scientist") == 0
+			&& !CFzA_RedScientistRules.AnyScientistAlive() // un seul a la fois (rouge compris)
 			&& CFzA_CVarInt('CFzA_ScientistOption') == 1)
 		{
 			CFzA_JumpTo(master, "SpawnScientist");
@@ -510,6 +511,8 @@ class CFzA_SpawnScientist5 : CFzA_Script
 			return true;
 		}
 		if (scriptTics < waitTics) return true;
+		// un seul scientifique a la fois : il attend que le rouge soit mort
+		if (CFzA_RedScientistRules.RedAlive()) return true;
 
 		if (chosen < 0)
 		{
