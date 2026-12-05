@@ -601,6 +601,32 @@ ACTOR ModPistolSpawner: BDWeaponSpawner
 	}
 }
 
+// Pistolet modulaire deja equipe du module electrique (foudre), lache par le
+// scientifique rouge a sa mort (RedScientist.zc). Donne le pistolet s'il
+// manque, des balles, et le module : meme jeton que la station ElectroUpgrader
+// (ElectroModPistol). Si le module est nouveau, l'animation d'installation
+// joue a la prochaine selection du pistolet (NeverSelectedModPistol).
+ACTOR CFzA_ElectroModPistolPickup : ModPistolSpawner
+{
+	Inventory.PickupMessage "\cNYou've got the \cGElectro Modular Pistol\cN !"
+	Inventory.PickupSound "Plasma/Pickup"
+	States
+	{
+	Pickup:
+		MODP A 0
+		MODP A 0 A_JumpIfInventory("ModPistol", 1, 2)
+		MODP A 0 A_GiveInventory("ModPistol", 1)
+		MODP A 0 A_GiveInventory("Clip1", 10)
+		MODP A 0 A_JumpIfInventory("ElectroModPistol", 1, "AlreadyElectro")
+		MODP A 0 A_GiveInventory("ElectroModPistol", 1)
+		MODP A 0 A_GiveInventory("NeverSelectedModPistol", 1)
+		Stop
+	AlreadyElectro:
+		MODP A 0
+		Stop
+	}
+}
+
 
 
 ACTOR AmmoSuply2 : AmmoSuply  Replaces Backpack
