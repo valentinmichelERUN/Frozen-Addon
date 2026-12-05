@@ -291,12 +291,12 @@ class CFzA_RedScientistBase : Actor
 		Vector3 start = mo.pos;
 		Vector2 d = goal - start.xy;
 		double len = d.Length();
-		double stop = min(maxDist, len - 48);
+		double walkDist = min(maxDist, len - 48); // ("stop" est un mot reserve en ZScript)
 		bool ok = true;
-		if (stop > 0)
+		if (walkDist > 0)
 		{
 			Vector2 dir = d / len;
-			for (double s = 16; s <= stop; s += 16)
+			for (double s = 16; s <= walkDist; s += 16)
 			{
 				Vector2 nxt = start.xy + dir * s;
 				if (!mo.CheckMove(nxt, PCM_NOACTORS))
