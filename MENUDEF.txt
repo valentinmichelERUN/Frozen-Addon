@@ -165,8 +165,8 @@ Title "Frozen Addon Gameplay Options"
   Slider "Reward Rate", "CFzA_RewardRate", 1, 6, 1 , 0
   Slider "Blood sample drop rate", "CFzA_SampleDropMult", 0, 3, 0.25, 2
   Option "Inventory items", "CFzA_InventoryItems", "InventoryOption"
-  Option "Red scientist instead of the scientist", "CFzA_RedScientistSpawn", "RedScientistSpawnValue"
-  Option "Scientist bar position (without CatsVisor)", "CFzA_SciHudPos", "SciHudPosValue"
+  Option "Secret monster", "CFzA_RedScientistSpawn", "RedScientistSpawnValue"
+  Option "Scientist bar position", "CFzA_SciHudPos", "SciHudPosValue"
   StaticText " "
   StaticText "------------------------------------------- Monsters ----------------------------------------------------"
   Option "Cryocubus Spawning", "CFzA_DisableCryocubus", "DisableCryocubusValue"

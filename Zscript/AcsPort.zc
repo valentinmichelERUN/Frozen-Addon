@@ -439,8 +439,8 @@ class CFzA_PlayerScripts : EventHandler
 
 	// "BloodSampleCounter": blood sample counter at the top left of the
 	// screen, while the scientist's quest is running.
-	// Same placement as the old HudMessage: SetHudSize(340, 240, 1), number
-	// centred on (11, 26), sample icon centred on (11, 40).
+	// Same 340x240 space as the old HudMessage; icon at the top left, number
+	// to its right (it used to be hidden behind the icon).
 	override void RenderOverlay(RenderEvent e)
 	{
 		if (consoleplayer < 0 || consoleplayer >= MAXPLAYERS) return;
@@ -454,21 +454,29 @@ class CFzA_PlayerScripts : EventHandler
 		int samples = mo.CountInv("BloodSampleRED") + mo.CountInv("BloodSampleBLUE") + mo.CountInv("BloodSampleGREEN") + 2 * mo.CountInv("BloodSamplePURE");
 		if (samples <= 0) return;
 
-		// Number, in red
+		// Icone d'echantillon (sprite BL0SA0) en haut a gauche, puis le nombre
+		// en rouge A DROITE de l'icone. Avant, l'icone passait par une police
+		// tiree du sprite : ses decalages de sprite la remontaient sur le
+		// nombre, qui se retrouvait cache derriere.
 		String num = String.Format("%d", samples);
 		Font fnt = smallfont;
-		Screen.DrawText(fnt, Font.CR_RED,
-			11 - fnt.StringWidth(num) / 2, 26 - fnt.GetHeight() / 2, num,
-			DTA_VirtualWidth, 340, DTA_VirtualHeight, 240);
-
-		// Sample icon (the BL0SA0 graphic used as a font, like SetFont did)
-		Font icon = Font.GetFont('BL0SA0');
-		if (icon)
+		double iconX = 4;
+		double iconY = 18;
+		double iconW = 0;
+		double iconH = fnt.GetHeight();
+		TextureID tex = TexMan.CheckForTexture("BL0SA0", TexMan.Type_Sprite);
+		if (tex.IsValid())
 		{
-			Screen.DrawText(icon, Font.CR_UNTRANSLATED,
-				11 - icon.StringWidth("A") / 2, 40 - icon.GetHeight() / 2, "A",
-				DTA_VirtualWidth, 340, DTA_VirtualHeight, 240);
+			Vector2 sz = TexMan.GetScaledSize(tex);
+			iconW = sz.x;
+			iconH = sz.y;
+			Screen.DrawTexture(tex, false, iconX, iconY,
+				DTA_VirtualWidth, 340, DTA_VirtualHeight, 240,
+				DTA_TopOffset, 0, DTA_LeftOffset, 0);
 		}
+		Screen.DrawText(fnt, Font.CR_RED,
+			iconX + iconW + 3, iconY + (iconH - fnt.GetHeight()) / 2, num,
+			DTA_VirtualWidth, 340, DTA_VirtualHeight, 240);
 	}
 }
 
