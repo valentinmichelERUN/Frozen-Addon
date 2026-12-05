@@ -7,7 +7,8 @@
 //
 // C'est le scientifique rouge en bleu clair, mais du cote du joueur :
 // - Arrivee : apres avoir donne sa recompense, le scientifique est parfois
-//   remplace par lui (CVar CFzA_SuperScientistChance, 5 % par defaut ; tirage
+//   remplace par lui (5 a 30 % selon le courage moyen du scientifique sur sa
+//   vie, ScientistCourage.zc ; tirage
 //   dans GiveReward de Scientist.dec, script CFzA_SuperScientistSwap). Echange
 //   sur place, sans fumee, avec le son FZR_POWERUP aigu et rapide.
 // - Il suit son joueur (master) de pres comme le scientifique : il s'arrete a

@@ -104,6 +104,8 @@ class CFzA_ScientistTravel play
 		// temps passe en jeu, pour son courage (ScientistCourage.zc)
 		let sb = CFzA_ScientistBase(sci);
 		if (sb) SetAll("CFzA_SciTimeMemo", min(sb.cfzaCourageTics / TICRATE, 3600));
+		// et son courage moyen (chance du super scientifique, ScientistCourage.zc)
+		if (sb) SetAll("CFzA_SciCourageMemo", clamp(CFzA_ScientistCourage.Average(sb), 1, 2000));
 	}
 
 	static void Forget()
@@ -111,6 +113,7 @@ class CFzA_ScientistTravel play
 		CFzA_Coop.TakeAll("CFzA_SciSamplesMemo", 10);
 		CFzA_Coop.TakeAll("CFzA_SciQuestMemo", 1);
 		CFzA_Coop.TakeAll("CFzA_SciTimeMemo", 3600);
+		CFzA_Coop.TakeAll("CFzA_SciCourageMemo", 2000);
 	}
 
 	// ---- Arrivee en debut de map ------------------------------------------

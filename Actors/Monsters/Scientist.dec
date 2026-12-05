@@ -662,7 +662,7 @@ ACTOR Scientist : CFzA_ScientistBase // ZScript (CoopHelpers.zc) : master = joue
 		Goto RewardLottery2
 	
 	HopeYouKnow:
-		TNT1 A 0 A_JumpIf(user_superSwap <= GetCVar("CFzA_SuperScientistChance"), "SuperSwap") // pas de phrase de depart
+		TNT1 A 0 A_JumpIf(user_superSwap <= user_superChance, "SuperSwap") // pas de phrase de depart (5-30 % selon son courage moyen)
 		SZT1 A 20
 		TNT1 A 0 A_Playsound("scientist/hope")
 		SZT2 ABCDABCDABCDABCD 5
@@ -672,7 +672,7 @@ ACTOR Scientist : CFzA_ScientistBase // ZScript (CoopHelpers.zc) : master = joue
 		goto GoodBye
 	
 	HopeYouKnow2:
-		TNT1 A 0 A_JumpIf(user_superSwap <= GetCVar("CFzA_SuperScientistChance"), "SuperSwap") // pas de phrase de depart
+		TNT1 A 0 A_JumpIf(user_superSwap <= user_superChance, "SuperSwap") // pas de phrase de depart (5-30 % selon son courage moyen)
 		SZT1 A 20
 		TNT1 A 0 A_Playsound("scientist/hope")
 		SZT2 ABCDABCDABCDABCD 5
@@ -682,7 +682,7 @@ ACTOR Scientist : CFzA_ScientistBase // ZScript (CoopHelpers.zc) : master = joue
 		goto GoodBye
 		
 	SmellSmthBurning:
-		TNT1 A 0 A_JumpIf(user_superSwap <= GetCVar("CFzA_SuperScientistChance"), "SuperSwap") // pas de phrase de depart
+		TNT1 A 0 A_JumpIf(user_superSwap <= user_superChance, "SuperSwap") // pas de phrase de depart (5-30 % selon son courage moyen)
 		SZT1 A 20
 		TNT1 A 0 A_Playsound("scientist/smellb")
 		SZT2 ABCDABCDABCD 5
@@ -692,7 +692,7 @@ ACTOR Scientist : CFzA_ScientistBase // ZScript (CoopHelpers.zc) : master = joue
 		goto GoodBye
 	
 	GetOutOfHere:
-		TNT1 A 0 A_JumpIf(user_superSwap <= GetCVar("CFzA_SuperScientistChance"), "SuperSwap") // pas de phrase de depart
+		TNT1 A 0 A_JumpIf(user_superSwap <= user_superChance, "SuperSwap") // pas de phrase de depart (5-30 % selon son courage moyen)
 		SZT1 A 20
 		TNT1 A 0 A_Playsound("scientist/getout")
 		SZT2 ABCDABCDABCDABCD 5
@@ -701,7 +701,7 @@ ACTOR Scientist : CFzA_ScientistBase // ZScript (CoopHelpers.zc) : master = joue
 		goto GoodBye	
 	
 	SorryGottogo:
-		TNT1 A 0 A_JumpIf(user_superSwap <= GetCVar("CFzA_SuperScientistChance"), "SuperSwap") // pas de phrase de depart
+		TNT1 A 0 A_JumpIf(user_superSwap <= user_superChance, "SuperSwap") // pas de phrase de depart (5-30 % selon son courage moyen)
 		SZT1 A 20
 		TNT1 A 0 A_Playsound("scientist/sorry")
 		SZT2 ABCDABCDABCD 5
@@ -1067,7 +1067,7 @@ ACTOR Scientist : CFzA_ScientistBase // ZScript (CoopHelpers.zc) : master = joue
 		SZT1 E 6
 		goto see	
 		
-	SuperSwap: // rarement (CVar CFzA_SuperScientistChance), apres la recompense : il est remplace par le
+	SuperSwap: // parfois (5 a 30 % selon son courage moyen, ScientistCourage.zc), apres la recompense : il est remplace par le
 		// super scientifique allie (SuperScientist.zc), sans phrase de depart ni teleportation :
 		// le script l'echange sur place au tic suivant (et le retire)
 		SZT1 A 8 A_FaceTarget
