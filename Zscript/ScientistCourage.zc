@@ -18,7 +18,24 @@
 // Le temps compte tant qu'il est en vie ; il est garde d'une map a l'autre
 // (CFzA_SciTimeMemo sur les joueurs, comme les echantillons) et remis a zero
 // quand il meurt ou part apres la recompense (CFzA_ScientistTravel.Forget).
+//
+// Courage moyen sur toute sa vie (une mesure tous les 8 tics, garde d'une map
+// a l'autre par CFzA_SciCourageMemo) : il fixe la chance d'etre remplace par
+// le super scientifique apres la recompense (user_superChance, lu par
+// Scientist.dec) : 5 % pour un courage moyen de 100 % ou moins, jusqu'a 30 %
+// pour 600 % ou plus, en ligne droite entre les deux.
 // =============================================================================
+
+class CFzA_SciCourageMemo : Inventory
+{
+	Default
+	{
+		Inventory.MaxAmount 2000;      // courage moyen en %
+		Inventory.InterHubAmount 2000; // sinon ramene a 1 au changement de map
+		+INVENTORY.UNDROPPABLE
+		+INVENTORY.UNTOSSABLE
+	}
+}
 
 class CFzA_SciTimeMemo : Inventory
 {
@@ -50,6 +67,12 @@ class CFzA_ScientistCourage play
 
 	const UPDATE_TICS = 8;
 
+	// Chance du super scientifique selon le courage moyen
+	const SUPER_MIN_CHANCE = 5;     // % pour un courage moyen <= SUPER_LOW_COURAGE
+	const SUPER_MAX_CHANCE = 30;    // % pour un courage moyen >= SUPER_HIGH_COURAGE
+	const SUPER_LOW_COURAGE = 100;
+	const SUPER_HIGH_COURAGE = 600;
+
 	static int TimeBonus(int sec)
 	{
 		if (sec <= 0) return 0;
@@ -75,18 +98,37 @@ class CFzA_ScientistCourage play
 		return raw * HealthFactor(sci) / 100;
 	}
 
-	static void Update(CFzA_ScientistBase sci)
+	// Courage moyen en % depuis le debut de sa vie
+	static int Average(CFzA_ScientistBase sci)
+	{
+		if (sci.cfzaCourageCount <= 0) return Percent(sci);
+		return sci.cfzaCourageSum / sci.cfzaCourageCount;
+	}
+
+	static int SuperChance(int avg)
+	{
+		int c = SUPER_MIN_CHANCE + (SUPER_MAX_CHANCE - SUPER_MIN_CHANCE) * (avg - SUPER_LOW_COURAGE) / (SUPER_HIGH_COURAGE - SUPER_LOW_COURAGE);
+		return clamp(c, SUPER_MIN_CHANCE, SUPER_MAX_CHANCE);
+	}
+
+	static void Update(CFzA_ScientistBase sci, bool measure = false)
 	{
 		int pct = Percent(sci);
 		sci.user_couragePain = clamp(BASE_PAIN * pct / 100, 1, MAX_PAIN);
 		sci.user_courageRetreat = clamp(BASE_RETREAT * pct / 100, 1, MAX_RETREAT);
+		if (measure)
+		{
+			sci.cfzaCourageSum += pct;
+			sci.cfzaCourageCount++;
+		}
+		sci.user_superChance = SuperChance(Average(sci));
 	}
 
 	// Appele a chaque tic par CFzA_ScientistBase.Tick (vivant)
 	static void Advance(CFzA_ScientistBase sci)
 	{
 		sci.cfzaCourageTics++;
-		if ((level.maptime % UPDATE_TICS) == 0) Update(sci);
+		if ((level.maptime % UPDATE_TICS) == 0) Update(sci, true);
 	}
 
 	// Nouveau scientifique sur la map suivante : reprend son temps
@@ -94,6 +136,13 @@ class CFzA_ScientistCourage play
 	{
 		int sec = CFzA_ScientistTravel.Remembered("CFzA_SciTimeMemo");
 		if (sec * TICRATE > sci.cfzaCourageTics) sci.cfzaCourageTics = sec * TICRATE;
+		// courage moyen : on reprend la moyenne, avec le poids du temps passe
+		int avg = CFzA_ScientistTravel.Remembered("CFzA_SciCourageMemo");
+		if (avg > 0 && sec > 0)
+		{
+			sci.cfzaCourageCount = max(1, sec * TICRATE / UPDATE_TICS);
+			sci.cfzaCourageSum = avg * sci.cfzaCourageCount;
+		}
 		Update(sci);
 	}
 }
