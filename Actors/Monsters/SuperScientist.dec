@@ -1,7 +1,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////
 //	SUPER SCIENTIST (ally)
 //	The red scientist's concept in light blue, on the player's side: light blue glasses and
-//	aura, shots with the element of the scientist he replaces, fast, 500 HP, teleports (light blue smoke) to dodge, to hunt a
+//	aura, ice or lightning shots (the replaced scientist's if he had one of them), fast, 500 HP, teleports (light blue smoke) to dodge, to hunt a
 //	monster out of sight and to come back to the player, stabs monsters with a light blue
 //	syringe (CFzA_SuperSciCryo: freezing injection).
 //	Rarely replaces the scientist after the reward (Scientist.dec, SuperSwap), follows the
@@ -73,20 +73,10 @@ ACTOR CFzA_SuperScientist : CFzA_SuperScientistBase
 	See:
 		XSSW AABBCCDD 2 A_Chase
 		Loop
-	Missile: // meme element que le scientifique qu'il remplace (jeton CFzA_SciElement*, ScientistElement.zc)
+	Missile: // glace ou foudre (jeton CFzA_SciElement*, donne par CFzA_SuperScientistSwap)
 		XSSF B 6 A_FaceTarget
 		TNT1 A 0 A_JumpIfInventory("CFzA_SciElementIce", 1, "MissileIce")
-		TNT1 A 0 A_JumpIfInventory("CFzA_SciElementFire", 1, "MissileFire")
-		TNT1 A 0 A_JumpIfInventory("CFzA_SciElementLightning", 1, "MissileLightning")
-	MissileNormal:
-		TNT1 A 0 A_PlaySound("Pistol/Fire")
-		TNT1 A 0 A_CustomMissile("DistantFireSoundRifle", 32, 0, 0, 1, 0)
-		XSSF C 2 BRIGHT A_CustomMissile("ZombieManTracer", 45, 0, random(-3, 3), 1, random(-2, 2))
-		TNT1 A 0 A_SpawnItem("PistolCaseSpawn", 0, 30, 0)
-		XSSF B 8 A_FaceTarget
-		TNT1 A 0 A_Jump(90, "MissileEnd") // rafales de 1 a ~4 tirs
-		TNT1 A 0 A_MonsterRefire(40, "MissileEnd")
-		Goto MissileNormal
+		Goto MissileLightning
 	MissileIce:
 		TNT1 A 0 A_PlaySound("Pistol/Fire")
 		TNT1 A 0 A_CustomMissile("DistantFireSoundRifle", 32, 0, 0, 1, 0)
@@ -97,16 +87,6 @@ ACTOR CFzA_SuperScientist : CFzA_SuperScientistBase
 		TNT1 A 0 A_Jump(90, "MissileEnd") // rafales de 1 a ~4 tirs
 		TNT1 A 0 A_MonsterRefire(40, "MissileEnd")
 		Goto MissileIce
-	MissileFire:
-		TNT1 A 0 A_PlaySound("Pistol/Fire")
-		TNT1 A 0 A_CustomMissile("DistantFireSoundRifle", 32, 0, 0, 1, 0)
-		TNT1 A 0 A_SpawnItemEx("CFzA_SciMuzzleFire", 24, 0, 44, 0, 0, 0, 0, SXF_NOCHECKPOSITION)
-		XSSF E 2 BRIGHT A_CustomMissile("CFzA_SciTracerFire", 45, 0, random(-3, 3), 1, random(-2, 2))
-		TNT1 A 0 A_SpawnItem("PistolCaseSpawn", 0, 30, 0)
-		XSSF B 8 A_FaceTarget
-		TNT1 A 0 A_Jump(90, "MissileEnd") // rafales de 1 a ~4 tirs
-		TNT1 A 0 A_MonsterRefire(40, "MissileEnd")
-		Goto MissileFire
 	MissileLightning:
 		TNT1 A 0 A_PlaySound("Pistol/Fire")
 		TNT1 A 0 A_CustomMissile("DistantFireSoundRifle", 32, 0, 0, 1, 0)
