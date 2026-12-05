@@ -313,11 +313,11 @@ ACTOR IceImp : NewImp
 		TNT1 A 0 A_CustomMissile ("FreezerTrailSparksSmall", 35, 4, random (0, 40), 2, random (0, 160))
 		BZSN G 4 A_FaceTarget
 		TNT1 AAA 0 A_CustomMissile ("FreezerTrailSparksSmall", 34, 15, random (0, 40), 2, random (0, 160))
-		BZSN GGGGGGGG 2 A_CustomMissile ("FreezeCloud4", 72)
-		BZSN GG 0 A_CustomMissile ("IceShardSmall", 32)
+		BZS1 FFGGHHGG 2 A_CustomMissile ("FreezeCloud4", 72)
+		BZS1 GG 0 A_CustomMissile ("IceShardSmall", 32)
 		TNT1 AAA 0 A_CustomMissile ("FreezerTrailSparksSmall", 34, 15, random (0, 40), 2, random (0, 160))
-		BZSN GGGGGGGG 2 A_CustomMissile ("FreezeCloud4", 72)
-		BZSN G 2 A_CustomMissile ("IceShardSmall", 32)
+		BZS1 FFGGHHGG 2 A_CustomMissile ("FreezeCloud4", 72)
+		BZS1 F 2 A_CustomMissile ("IceShardSmall", 32)
 		BZSN G 4
 		BZSN F 4
 		TNT1 A 0 A_JumpIfCloser(150, "LeapAttack")
@@ -339,11 +339,11 @@ ACTOR IceImp : NewImp
 		BZS1 B 2 BRIGHT A_FaceTarget
 		BZSN G 4 A_FaceTarget
 		TNT1 AAA 0 A_CustomMissile ("FreezerTrailSparksSmall", 34, 15, random (0, 40), 2, random (0, 160))
-		BZSN GGGGGGGG 2 A_CustomMissile ("FreezeCloud4", 72)
-		BZSN GG 0 A_CustomMissile ("IceShardSmall", 32)
+		BZS1 FFGGHHGG 2 A_CustomMissile ("FreezeCloud4", 72)
+		BZS1 GG 0 A_CustomMissile ("IceShardSmall", 32)
 		TNT1 AAA 0 A_CustomMissile ("FreezerTrailSparksSmall", 34, 15, random (0, 40), 2, random (0, 160))
-		BZSN GGGGGGGG 2 A_CustomMissile ("FreezeCloud4", 72)
-		BZSN G 2 A_CustomMissile ("IceShardSmall", 32)
+		BZS1 FFGGHHGG 2 A_CustomMissile ("FreezeCloud4", 72)
+		BZS1 F 2 A_CustomMissile ("IceShardSmall", 32)
 		BZSN G 4
 		BZSN F 4
 		TNT1 A 0 A_JumpIfCloser(150, "LeapAttack")
@@ -362,11 +362,11 @@ ACTOR IceImp : NewImp
 		BZSN F 2 A_FaceTarget
 		BZSN G 4 A_FaceTarget
 		TNT1 AAA 0 A_CustomMissile ("FreezerTrailSparksSmall", 34, 15, random (0, 40), 2, random (0, 160))
-		BZSN GGGGGGGG 2 A_CustomMissile ("FreezeCloud4", 72)
-		BZSN GG 0 A_CustomMissile ("IceShardSmall", 32)
+		BZS1 FFGGHHGG 2 A_CustomMissile ("FreezeCloud4", 72)
+		BZS1 GG 0 A_CustomMissile ("IceShardSmall", 32)
 		TNT1 AAA 0 A_CustomMissile ("FreezerTrailSparksSmall", 34, 15, random (0, 40), 2, random (0, 160))
-		BZSN GGGGGGGG 2 A_CustomMissile ("FreezeCloud4", 72)
-		BZSN G 2 A_CustomMissile ("IceShardSmall", 32)
+		BZS1 FFGGHHGG 2 A_CustomMissile ("FreezeCloud4", 72)
+		BZS1 F 2 A_CustomMissile ("IceShardSmall", 32)
 		BZSN G 4
 		BZSN F 4
 		BZSN I 2 A_FaceTarget

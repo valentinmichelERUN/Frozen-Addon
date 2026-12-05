@@ -106,13 +106,14 @@ def build_iceimp(t, header, newimp, sel, src):
     i = c.index('\tStates')
     c = c[:i] + '\t//--- proprietes de l\'Ice Imp (prioritaires sur celles de l\'imp BD au-dessus)' + props + '\n' + c[i:]
     # tir : boule de glace au lieu de la boule de feu
+    # pose tenue BZSN G pendant la rafale, pulsation discrete de la lueur sur la main (BZS1 F faible, G moyenne, H forte)
     volley = ('\t\tBZSN G 4 A_FaceTarget\n'
               '\t\tTNT1 AAA 0 A_CustomMissile ("FreezerTrailSparksSmall", 34, 15, random (0, 40), 2, random (0, 160))\n'
-              '\t\tBZSN GGGGGGGG 2 A_CustomMissile ("FreezeCloud4", 72)\n'
-              '\t\tBZSN GG 0 A_CustomMissile ("IceShardSmall", 32)\n'
+              '\t\tBZS1 FFGGHHGG 2 A_CustomMissile ("FreezeCloud4", 72)\n'
+              '\t\tBZS1 GG 0 A_CustomMissile ("IceShardSmall", 32)\n'
               '\t\tTNT1 AAA 0 A_CustomMissile ("FreezerTrailSparksSmall", 34, 15, random (0, 40), 2, random (0, 160))\n'
-              '\t\tBZSN GGGGGGGG 2 A_CustomMissile ("FreezeCloud4", 72)\n'
-              '\t\tBZSN G 2 A_CustomMissile ("IceShardSmall", 32)\n'
+              '\t\tBZS1 FFGGHHGG 2 A_CustomMissile ("FreezeCloud4", 72)\n'
+              '\t\tBZS1 F 2 A_CustomMissile ("IceShardSmall", 32)\n'
               '\t\tBZSN G 4\n')
     c, n = re.subn(r'(?mi)^\s*BZSN G 6 A_CustomMissile\s*\(\s*"FireBall_(SlaughterFest)?".*\n', lambda m: volley, c)
     print('tirs remplaces :', n)
