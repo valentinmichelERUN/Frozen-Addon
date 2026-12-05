@@ -33,9 +33,9 @@ ACTOR CFzA_RedScientist : CFzA_RedScientistBase
 	Scale 0.98
 	MaxStepHeight 32
 	BloodType "Blood_Imp", "Blood_Imp_Saw", "SawBlood"
-	SeeSound "scientist/insane"
-	PainSound "Scientist/Pain"
-	DeathSound "Scientist/Death"
+	SeeSound "redscientist/sight"   // repliques du scientifique, plus graves (SNDINFO.txt)
+	PainSound "redscientist/pain"
+	DeathSound "redscientist/death"
 	ActiveSound "dsempty"
 	AttackSound "dsempty"
 	Obituary "%o was electrocuted by the red scientist."

@@ -58,6 +58,12 @@ class CFzA_RedScientistBase : Actor
 		Super.Tick();
 	}
 
+	override void Die(Actor source, Actor inflictor, int dmgflags, Name MeansOfDeath)
+	{
+		for (int c = CHAN_WEAPON; c <= 7; c++) A_StopSound(c); // coupe la replique en cours (CHAN_BODY, defaut de A_PlaySound) ; le cri de mort part apres
+		Super.Die(source, inflictor, dmgflags, MeansOfDeath);
+	}
+
 	override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle)
 	{
 		int dmg = Super.DamageMobj(inflictor, source, damage, mod, flags, angle);
@@ -445,7 +451,20 @@ class CFzA_RedScientistEvents : EventHandler
 		else return;
 		if (CFzA_ScientistTravel.IsAlly()) return;          // l'allie qui nous suit
 		if (CFzA_RedScientistRules.AnyScientistAlive()) return; // un seul a la fois
-		if (random[CFzA_RedSciSpawn](1, 1000) <= chance)
-			e.Replacement = "CFzA_RedScientist";
+		// Un seul tirage par apparition : l'apparition au timer (SpawnNear)
+		// reessaie chaque seconde tant qu'elle ne trouve pas de place libre,
+		// et chaque essai repassait ici. Sans ca, 3 % devenaient bien plus.
+		if (!hasRoll || level.maptime - rollTic > ROLL_KEEP_TICS)
+		{
+			hasRoll = true;
+			rollTic = level.maptime;
+			rollRed = random[CFzA_RedSciSpawn](1, 1000) <= chance;
+		}
+		if (rollRed) e.Replacement = "CFzA_RedScientist";
 	}
+
+	const ROLL_KEEP_TICS = 60 * TICRATE;
+	bool hasRoll; // le gestionnaire est recree a chaque map
+	int rollTic;
+	bool rollRed;
 }

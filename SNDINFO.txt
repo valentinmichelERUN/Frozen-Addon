@@ -214,3 +214,26 @@ $limit	Cryotron/Attack	0
 Cryotron/Hit	CRYOHIT
 $limit	Cryotron/Hit	0
 Cryotron/Loop	CRYOLOOP
+// Scientifique rouge (RedScientist.dec) : les repliques du scientifique, plus graves
+redscientist/pain		"Sounds/Scientist/Pain5.wav"
+redscientist/death0	"Sounds/Scientist/die1.wav"
+redscientist/death1	"Sounds/Scientist/scideath1"
+redscientist/death2	"Sounds/Scientist/scideath2"
+redscientist/death3	"Sounds/Scientist/scideath3"
+$random redscientist/death	{ redscientist/death0 redscientist/death1 redscientist/death2 redscientist/death3 }
+redscientist/sight1	"Sounds/Scientist/youinsane.wav"
+redscientist/sight2	"Sounds/Scientist/whatyoudoing.wav"
+redscientist/sight3	"Sounds/Scientist/advance.wav"
+redscientist/sight4	"Sounds/Scientist/stooop"
+redscientist/sight5	"Sounds/Scientist/dontwannadie"
+$random redscientist/sight	{ redscientist/sight1 redscientist/sight2 redscientist/sight3 redscientist/sight4 redscientist/sight5 }
+$pitchset redscientist/pain 0.72
+$pitchset redscientist/death0 0.72
+$pitchset redscientist/death1 0.72
+$pitchset redscientist/death2 0.72
+$pitchset redscientist/death3 0.72
+$pitchset redscientist/sight1 0.72
+$pitchset redscientist/sight2 0.72
+$pitchset redscientist/sight3 0.72
+$pitchset redscientist/sight4 0.72
+$pitchset redscientist/sight5 0.72

@@ -85,6 +85,30 @@ class CFzA_ScientistBase : SwitchableDecoration
 {
 	bool leftBecauseAllDead;
 
+	// Dernier joueur qui l'a blesse (pour savoir qui l'a tue quand le coup
+	// fatal ne vient pas directement d'un joueur : A_Die, projectile ou
+	// helper de Brutal Doom sans tireur...)
+	Actor lastPlayerHit;
+	int lastPlayerHitTic;
+	const KILL_CREDIT_TICS = 3 * TICRATE;
+
+	// Le joueur derriere un degat : le joueur lui-meme, ou en remontant
+	// target / master d'un projectile, d'une balle ou d'un helper. On ne
+	// remonte jamais depuis un monstre (sa cible serait le joueur).
+	static Actor CFzA_PlayerBehind(Actor a)
+	{
+		for (int i = 0; i < 3 && a; i++)
+		{
+			if (a.player) return a;
+			if (a.bIsMonster) return null;
+			Actor nxt = a.target;
+			if (!nxt || nxt == a) nxt = a.master;
+			if (nxt == a) return null;
+			a = nxt;
+		}
+		return null;
+	}
+
 	private bool IsValidLeader(Actor a)
 	{
 		return a && a.player && a.player.mo == a && a.health > 0;
@@ -115,7 +139,14 @@ class CFzA_ScientistBase : SwitchableDecoration
 		CFzA_ScientistElement.Forget();
 		CFzA_ScientistTravel.Forget();
 		// 3e meurtre d'affilee par un joueur : le scientifique rouge arrive (RedScientist.zc)
-		CFzA_RedScientistRevenge.ScientistKilled(self, source);
+		Actor killer = CFzA_PlayerBehind(source);
+		if (!killer) killer = CFzA_PlayerBehind(inflictor);
+		if (!killer && lastPlayerHit && level.maptime - lastPlayerHitTic <= KILL_CREDIT_TICS)
+			killer = lastPlayerHit;
+		CFzA_RedScientistRevenge.ScientistKilled(self, killer);
+		// coupe la replique en cours (on l'entendait encore decapite) ; son cri
+		// de mort (A_Scream de l'etat Death) part apres
+		for (int c = CHAN_WEAPON; c <= 7; c++) A_StopSound(c); // ses repliques passent par CHAN_BODY (defaut de A_PlaySound)
 		Super.Die(source, inflictor, dmgflags, MeansOfDeath);
 	}
 
@@ -151,17 +182,43 @@ class CFzA_ScientistBase : SwitchableDecoration
 	// Brutal Doom (meme espece que lui jusque-la, DONTHARMSPECIES).
 	override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle)
 	{
-		if (source && !source.player && source != self && source.Species == 'Marines')
+		Actor pl = CFzA_PlayerBehind(source);
+		if (!pl) pl = CFzA_PlayerBehind(inflictor);
+		if (pl)
+		{
+			lastPlayerHit = pl;
+			lastPlayerHitTic = level.maptime;
+		}
+		else if (source && source != self && source.Species == 'Marines')
 			return 0;
 		return Super.DamageMobj(inflictor, source, damage, mod, flags, angle);
 	}
 
-	// Les joueurs passent a travers lui comme avant (ils etaient de la meme
-	// espece), mais leurs tirs le touchent maintenant.
+	// Les joueurs passent a travers lui quand il les suit (ils etaient de la
+	// meme espece), mais pas quand il attend sans bouger : ils le poussent alors
+	// un peu (+PUSHABLE). Leurs tirs le touchent dans tous les cas.
 	override bool CanCollideWith(Actor other, bool passive)
 	{
-		if (other && other.player) return false;
+		if (other && other.player)
+		{
+			if (!CFzA_IsWaiting()) return false;
+			// deja l'un dans l'autre (il vient de s'arreter sur le joueur) :
+			// on laisse passer, sinon le joueur resterait coince
+			if (abs(other.pos.x - pos.x) < other.radius + radius
+				&& abs(other.pos.y - pos.y) < other.radius + radius
+				&& other.pos.z < pos.z + height && pos.z < other.pos.z + other.height)
+				return false;
+		}
 		return Super.CanCollideWith(other, passive);
+	}
+
+	// Il attend sans bouger : debout (SZT1 A), il parle (SZT2) ou il soigne
+	// (SZZH). En marche il utilise SZTW, en teleportation SZT1 F.
+	bool CFzA_IsWaiting()
+	{
+		if (health <= 0) return false;
+		if (sprite == GetSpriteIndex('SZT1')) return frame == 0;
+		return sprite == GetSpriteIndex('SZT2') || sprite == GetSpriteIndex('SZZH');
 	}
 
 	override void Activate(Actor activator)
