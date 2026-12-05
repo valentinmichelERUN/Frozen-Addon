@@ -14,24 +14,25 @@ class BloodSampleEvent : EventHandler
 	// aussi lacher un echantillon, mais rarement.
 	const SAMPLE_MINCHANCE = 0.01;
 
-	// Echantillon pur (rare, vaut 2) : chance sur les boss et sur les
-	// variantes gelees du mod, avant facteur distance et CVar.
-	const PURE_BOSSCHANCE = 0.5;
-	const PURE_FROSTCHANCE = 0.08;
+	// Double drop (2 echantillons normaux, a la place de l'ancien echantillon
+	// pur) : chance sur les boss et sur les variantes gelees du mod, avant
+	// facteur distance et CVar.
+	const DOUBLE_BOSSCHANCE = 0.5;
+	const DOUBLE_FROSTCHANCE = 0.08;
 	// PV max a partir desquels un monstre sans +BOSS compte comme un boss.
-	const PURE_BOSSHP = 3000;
+	const DOUBLE_BOSSHP = 3000;
+
+	// Petit saut a l'apparition, pour que l'echantillon s'ecarte du cadavre :
+	// depart un peu au-dessus du sol du monstre, vitesse horizontale et
+	// verticale faibles (il retombe a moins d'un demi-metre du corps).
+	const HOP_STARTZ = 8.;
+	const HOP_MINSPEED = 2.;
+	const HOP_MAXSPEED = 3.;
+	const HOP_MINUP = 3.;
+	const HOP_MAXUP = 4.5;
 	// Tue gele (froid / glace) : la chance de drop normale est multipliee
 	// par ce facteur (plafonnee a 100 %), au lieu d'un drop garanti.
 	const FROZEN_DROPMULT = 1.6;
-
-	clearscope static Vector3 WigglePos(Actor act)
-	{
-		return (
-			act.pos.x + random(-act.radius/1.4, act.radius/1.4),
-			act.pos.y + random(-act.radius/1.4, act.radius/1.4),
-			act.pos.z + random(act.height/4, act.height)
-		);
-	}
 
 	// Distance au scientifique vivant le plus proche, ou -1 s'il n'y en a
 	// aucun a moins de SAMPLE_RANGE. Le jeton ScientistHere ne dure que 200
@@ -93,12 +94,12 @@ class BloodSampleEvent : EventHandler
 			|| n == 'FrostKnight' || n == 'IceImp';
 	}
 
-	// Chance d'echantillon pur (0 pour les monstres normaux).
-	static double PureChance(Actor mo, double dist)
+	// Chance de double drop (0 pour les monstres normaux).
+	static double DoubleChance(Actor mo, double dist)
 	{
 		double base = 0;
-		if (mo.bBoss || mo.SpawnHealth() >= PURE_BOSSHP) base = PURE_BOSSCHANCE;
-		else if (IsFrostVariant(mo)) base = PURE_FROSTCHANCE;
+		if (mo.bBoss || mo.SpawnHealth() >= DOUBLE_BOSSHP) base = DOUBLE_BOSSCHANCE;
+		else if (IsFrostVariant(mo)) base = DOUBLE_FROSTCHANCE;
 		if (base <= 0) return 0;
 		return clamp(base * DistFactor(dist) * DropMult(), 0., 1.);
 	}
@@ -142,44 +143,49 @@ class BloodSampleEvent : EventHandler
 		return 0;
 	}
 
-	static void DropSample(Actor mo, bool pure = false)
+	// Fait apparaitre 'count' echantillons de la couleur du sang du monstre.
+	// Chacun fait un petit saut dans une direction differente (le 2e part
+	// a l'oppose du 1er, a +/-40 degres pres) pour ne pas rester sur le corps.
+	static void DropSample(Actor mo, int count = 1)
 	{
-		Actor spawnee;
+		// classes DECORATE : par nom, resolu au moment du Spawn
+		Name cls;
 		Color haloColor;
 		int c = SampleColor(mo);
-		if (pure)
+		if (c == 1)
 		{
-			// pur : couleur du sang du monstre, halo dore pour tous
-			if (c == 1) spawnee = Actor.Spawn("BloodSamplePUREBLUEPickup", WigglePos(mo));
-			else if (c == 2) spawnee = Actor.Spawn("BloodSamplePUREGREENPickup", WigglePos(mo));
-			else spawnee = Actor.Spawn("BloodSamplePUREPickup", WigglePos(mo));
-			haloColor = Color(255, 255, 200, 60);
-		}
-		else if (c == 1)
-		{
-			spawnee = Actor.Spawn("BloodSampleBLUEPickup", WigglePos(mo));
+			cls = 'BloodSampleBLUEPickup';
 			haloColor = Color(255, 64, 128, 255);
 		}
 		else if (c == 2)
 		{
-			spawnee = Actor.Spawn("BloodSampleGREENPickup", WigglePos(mo));
+			cls = 'BloodSampleGREENPickup';
 			haloColor = Color(255, 64, 255, 80);
 		}
 		else
 		{
-			spawnee = Actor.Spawn("BloodSampleREDPickup", WigglePos(mo));
+			cls = 'BloodSampleREDPickup';
 			haloColor = Color(255, 255, 48, 48);
 		}
-		if (!spawnee) return;
-		spawnee.angle = frandom[CFzA_Samples](0., 360.);
-		spawnee.VelFromAngle(3);
-		spawnee.A_StartSound("samples/drop", CHAN_BODY);
 
-		let halo = CFzA_SampleHalo(Actor.Spawn("CFzA_SampleHalo", spawnee.pos));
-		if (halo)
+		double ang = frandom[CFzA_Samples](0., 360.);
+		for (int i = 0; i < count; i++)
 		{
-			halo.tracer = spawnee;
-			halo.haloColor = haloColor;
+			if (i > 0) ang += 180. + frandom[CFzA_Samples](-40., 40.);
+
+			let spawnee = Actor.Spawn(cls, mo.pos + (0, 0, HOP_STARTZ));
+			if (!spawnee) continue;
+			spawnee.angle = ang;
+			spawnee.VelFromAngle(frandom[CFzA_Samples](HOP_MINSPEED, HOP_MAXSPEED));
+			spawnee.vel.z = frandom[CFzA_Samples](HOP_MINUP, HOP_MAXUP);
+			if (i == 0) spawnee.A_StartSound("samples/drop", CHAN_BODY);
+
+			let halo = CFzA_SampleHalo(Actor.Spawn("CFzA_SampleHalo", spawnee.pos));
+			if (halo)
+			{
+				halo.tracer = spawnee;
+				halo.haloColor = haloColor;
+			}
 		}
 	}
 
@@ -248,9 +254,9 @@ class BloodSampleEvent : EventHandler
 			dist = SAMPLE_RANGE; // jeton seul : on prend la limite du rayon
 		}
 
-		// Echantillon pur : boss et variantes gelees, a la place du normal.
-		if (frandom[CFzA_Samples](0., 1.) < PureChance(mo, dist))
-			DropSample(mo, true);
+		// Double drop : boss et variantes gelees, 2 echantillons normaux.
+		if (frandom[CFzA_Samples](0., 1.) < DoubleChance(mo, dist))
+			DropSample(mo, 2);
 		else
 		{
 			// Tue gele : +60 % de chance (relatif), plus de drop garanti.
