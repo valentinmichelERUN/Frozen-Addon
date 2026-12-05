@@ -63,9 +63,12 @@ class CFzA_ScientistTeleport : CFzA_Script
 
 		Vector3 oldPos = sci.pos;
 		sci.SetOrigin(p, false);
-		// Pas dans un mur ni dans un monstre, et visible depuis le joueur
-		// (pas derriere une cloison).
-		if (sci.TestMobjLocation() && pl.CheckSight(sci, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY))
+		// Pas dans un mur ni dans un monstre, visible depuis le joueur (pas
+		// derriere une cloison), et il peut marcher jusqu'au joueur : la vue
+		// passe a travers les grilles et vitres, ou il restait coince
+		// (meme test que le scientifique rouge, RedScientist.zc).
+		if (sci.TestMobjLocation() && pl.CheckSight(sci, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY)
+			&& CFzA_RedScientistBase.CanWalkToward(sci, pl.pos.xy, 160))
 		{
 			sci.angle = pl.angle;
 			sci.vel = (0, 0, 0);
