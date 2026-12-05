@@ -451,8 +451,8 @@ class CFzA_PlayerScripts : EventHandler
 		if (mo.CountInv("SWITCHbloodsamplemsg")) return;
 		if (mo.CountInv("QuestGiven") != 1) return;
 
-		// un echantillon pur vaut 2
-		int samples = mo.CountInv("BloodSampleRED") + mo.CountInv("BloodSampleBLUE") + mo.CountInv("BloodSampleGREEN") + 2 * mo.CountInv("BloodSamplePURE");
+		// echantillons portes (rouges, bleus, verts)
+		int samples = mo.CountInv("BloodSampleRED") + mo.CountInv("BloodSampleBLUE") + mo.CountInv("BloodSampleGREEN");
 		if (samples <= 0) return;
 
 		// Sample icon (the BL0SA0 graphic used as a font, like SetFont did),
