@@ -12,7 +12,7 @@
 //   bonus temps        : 0 -> +400 entre 0 et 15 min passees en jeu,
 //                        puis lentement jusqu'a +500 a 30 min (plafond)
 //   bonus echantillons : +50 par echantillon qu'il porte (Quest1sample)
-//   facteur sante      : 70 % a 0 PV -> 100 % a pleine vie (effet faible,
+//   facteur sante      : 10 % a 0 PV -> 100 % a pleine vie (effet faible,
 //                        ne descend jamais a zero)
 //
 // Le temps compte tant qu'il est en vie ; il est garde d'une map a l'autre
