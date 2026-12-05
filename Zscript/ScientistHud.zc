@@ -1,0 +1,131 @@
+// =============================================================================
+// HUD du scientifique allie, sans CatsVisor
+// Petit panneau sobre en haut au centre (fond noir translucide, comme le HUD
+// simple de Brutal Doom) : son nom, une barre de vie et les echantillons
+// deja donnes (5 cases, un echantillon pur en remplit 2 ; "REWARD" clignote
+// a 5). Rien n'est dessine si CatsVisor est charge : il a deja sa propre
+// barre du scientifique (Scientistbar), avec les echantillons.
+// =============================================================================
+
+class CFzA_ScientistHudHandler : EventHandler
+{
+	const SCIENTIST_TID = 213471;
+	const SAMPLES_NEEDED = 5;
+
+	bool catsVisorLoaded;
+
+	// Lu par RenderOverlay (ui), rempli par WorldTick (play)
+	bool sciShown;
+	int sciHealth;
+	int sciMaxHealth;
+	int sciSamples;
+	bool sciQuest;
+
+	override void OnRegister()
+	{
+		// Classes de CatsVisor (CatsVisorBASE : Actors/CatsTokens.txt) ; on
+		// passe par la liste des classes pour ne pas en dependre a la compilation.
+		for (int i = 0; i < AllActorClasses.Size(); i++)
+		{
+			Name n = AllActorClasses[i].GetClassName();
+			if (n == 'CatV_Menu' || n == 'CatV_ScientBar')
+			{
+				catsVisorLoaded = true;
+				break;
+			}
+		}
+	}
+
+	override void WorldTick()
+	{
+		sciShown = false;
+		if (catsVisorLoaded) return;
+		if (!CFzA_ScientistTravel.IsAlly()) return; // pas encore rencontre / parti
+
+		let it = level.CreateActorIterator(SCIENTIST_TID, 'CFzA_ScientistBase');
+		Actor sci;
+		for (Actor a = it.Next(); a; a = it.Next())
+		{
+			if (a.health > 0) { sci = a; break; }
+		}
+		if (!sci) return;
+
+		sciShown = true;
+		sciHealth = sci.health;
+		sciMaxHealth = max(1, sci.SpawnHealth());
+		sciSamples = sci.CountInv("Quest1sample");
+		sciQuest = sci.CountInv("ScientistGaveQuest") > 0 || sciSamples > 0;
+	}
+
+	override void RenderOverlay(RenderEvent e)
+	{
+		if (catsVisorLoaded || !sciShown || automapactive) return;
+
+		// Espace virtuel de 480 de haut, largeur selon le format de l'ecran
+		double s = Screen.GetHeight() / 480.;
+		if (s <= 0) return;
+		double vw = Screen.GetWidth() / s;
+		double vh = 480.;
+
+		Font fnt = smallfont;
+		double fh = fnt.GetHeight();
+
+		double pw = 150.;
+		double ph = sciQuest ? 44. : 30.;
+		double px = (vw - pw) / 2.;
+		double py = 6.;
+
+		// fond
+		Screen.Dim(Color(0, 0, 0), 0.55, int(px * s), int(py * s), int(pw * s), int(ph * s));
+
+		// nom + pourcentage de vie
+		int pc = clamp(sciHealth * 100 / sciMaxHealth, 0, 100);
+		String pcText = String.Format("%d%%", pc);
+		Screen.DrawText(fnt, Font.CR_GRAY, px + 6, py + 4, "Scientist",
+			DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh);
+		Screen.DrawText(fnt, Font.CR_WHITE, px + pw - 6 - fnt.StringWidth(pcText), py + 4, pcText,
+			DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh);
+
+		// barre de vie
+		double bx = px + 6;
+		double by = py + 6 + fh;
+		double bw = pw - 12;
+		double bh = 6;
+		FillRect(bx, by, bw, bh, Color(255, 40, 40, 40), s);
+		Color barCol = pc > 50 ? Color(255, 70, 190, 70) : (pc > 25 ? Color(255, 220, 190, 40) : Color(255, 210, 50, 40));
+		if (pc > 0) FillRect(bx, by, bw * pc / 100., bh, barCol, s);
+
+		if (!sciQuest) return;
+
+		// echantillons donnes
+		double sy = by + bh + 5;
+		Screen.DrawText(fnt, Font.CR_GRAY, px + 6, sy - 1, "Samples",
+			DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh);
+		double boxX = px + 6 + fnt.StringWidth("Samples") + 6;
+		if (sciSamples >= SAMPLES_NEEDED)
+		{
+			// meme clignotement que CatsVisor
+			if ((level.maptime / 12) % 2 == 0)
+				Screen.DrawText(fnt, Font.CR_RED, boxX, sy - 1, "REWARD",
+					DTA_VirtualWidthF, vw, DTA_VirtualHeightF, vh);
+			return;
+		}
+		double boxW = (px + pw - 6 - boxX - (SAMPLES_NEEDED - 1) * 3) / SAMPLES_NEEDED;
+		for (int i = 0; i < SAMPLES_NEEDED; i++)
+		{
+			Color c = i < sciSamples ? Color(255, 200, 40, 40) : Color(255, 55, 55, 55);
+			FillRect(boxX + i * (boxW + 3), sy, boxW, 5, c, s);
+		}
+	}
+
+	ui void FillRect(double x, double y, double w, double h, Color c, double s)
+	{
+		int l = int(x * s);
+		int t = int(y * s);
+		int r = int((x + w) * s);
+		int b = int((y + h) * s);
+		if (r <= l) r = l + 1;
+		if (b <= t) b = t + 1;
+		Screen.Clear(l, t, r, b, c);
+	}
+}

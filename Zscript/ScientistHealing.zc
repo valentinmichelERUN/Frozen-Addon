@@ -1,0 +1,138 @@
+// =============================================================================
+// Soins du scientifique allie
+// - chaque echantillon donne le soigne de 30 % de sa vie max (un echantillon
+//   pur compte pour UN echantillon ici, meme s'il vaut 2 points de quete) ;
+// - sous 15 % de vie, il va ramasser un objet de soin proche (stimpack,
+//   medikit, sphere, berserk... y compris les versions de Brutal Doom) et
+//   repasse a 100 %, quel que soit l'objet.
+// Le soin quand le joueur le frappe (HealThing(30) dans Pain.Kick) est retire
+// dans Scientist.dec.
+// =============================================================================
+
+class CFzA_ScientistHealing play
+{
+	const SAMPLE_HEAL_PERCENT = 30;
+	const LOW_HEALTH_PERCENT = 15;
+	const SEARCH_RADIUS = 450;	// distance max d'un objet de soin qu'il va chercher
+	const SEARCH_EVERY = 10;	// tics entre deux recherches
+	const PICKUP_REACH = 20;	// marge en plus des rayons pour le ramasser
+
+	// ---- Echantillons --------------------------------------------------------
+
+	// Appele chaque tic : Quest1sample a augmente -> un echantillon donne.
+	// (La restauration en debut de map se fait dans PostBeginPlay, avant que
+	// lastSamples ne soit initialise : elle ne soigne pas.)
+	static void CheckSampleHeal(CFzA_ScientistBase sci)
+	{
+		int cur = sci.CountInv("Quest1sample");
+		if (cur > sci.cfzaLastSamples && sci.health > 0)
+		{
+			int maxhp = sci.SpawnHealth();
+			int heal = maxhp * SAMPLE_HEAL_PERCENT / 100;
+			sci.A_SetHealth(min(maxhp, sci.health + heal));
+		}
+		sci.cfzaLastSamples = cur;
+	}
+
+	// ---- Objets de soin -------------------------------------------------------
+
+	// Objet de soin, quel qu'il soit : Health / HealthPickup, ou une classe
+	// qui remplace (elle ou un parent) un objet de soin de Doom. Brutal Doom
+	// remplace la Soulsphere, la Megasphere et le Berserk par des
+	// CustomInventory (LifeSphere, EnergySphere, BerserkPack).
+	static bool IsHealthItem(Inventory it)
+	{
+		if (it is 'Health' || it is 'HealthPickup') return true;
+		class<Actor> c = it.GetClass();
+		for (int i = 0; i < 8 && c; i++)
+		{
+			class<Actor> rep = Actor.GetReplacee(c);
+			if (rep && rep != c)
+			{
+				if ((class<Health>)(rep) != null || (class<HealthPickup>)(rep) != null
+					|| (class<Megasphere>)(rep) != null || (class<Berserk>)(rep) != null)
+					return true;
+			}
+			c = (class<Actor>)(c.GetParentClass());
+		}
+		return false;
+	}
+
+	// Un objet pose au sol, ramassable (pas porte, pas en attente de respawn)
+	static bool IsAvailable(Inventory it)
+	{
+		return it && !it.Owner && it.bSpecial && !it.bNoSector && IsHealthItem(it);
+	}
+
+	static bool IsLow(Actor sci)
+	{
+		return sci.health > 0 && sci.health * 100 < sci.SpawnHealth() * LOW_HEALTH_PERCENT;
+	}
+
+	// Il peut marcher vers l'objet : il marche (SZTW) ou attend debout (SZT1 A),
+	// pas pendant une prise d'echantillon (invulnerable), une douleur ou un tir.
+	static bool CanWalk(Actor sci)
+	{
+		if (sci.bInvulnerable) return false;
+		if (sci.sprite == sci.GetSpriteIndex('SZTW')) return true;
+		return sci.sprite == sci.GetSpriteIndex('SZT1') && sci.frame == 0;
+	}
+
+	static Inventory FindHealthItem(Actor sci)
+	{
+		Inventory best;
+		double bestDist = SEARCH_RADIUS;
+		let it = BlockThingsIterator.Create(sci, SEARCH_RADIUS);
+		while (it.Next())
+		{
+			let inv = Inventory(it.thing);
+			if (!IsAvailable(inv)) continue;
+			double d = sci.Distance3D(inv);
+			if (d >= bestDist) continue;
+			if (!sci.CheckSight(inv, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY)) continue;
+			best = inv;
+			bestDist = d;
+		}
+		return best;
+	}
+
+	// Appele chaque tic depuis CFzA_ScientistBase.Tick
+	static void CheckHealthItems(CFzA_ScientistBase sci)
+	{
+		if (!IsLow(sci))
+		{
+			sci.cfzaHealItem = null;
+			return;
+		}
+
+		if (sci.cfzaHealItem && !IsAvailable(sci.cfzaHealItem)) sci.cfzaHealItem = null;
+		if (!sci.cfzaHealItem && (level.maptime % SEARCH_EVERY) == 0)
+			sci.cfzaHealItem = FindHealthItem(sci);
+
+		let item = sci.cfzaHealItem;
+		if (!item) return;
+
+		// assez pres : il le ramasse et repasse a 100 %
+		if (sci.Distance2D(item) <= sci.radius + item.radius + PICKUP_REACH
+			&& abs(item.pos.z - sci.pos.z) <= sci.height)
+		{
+			sci.A_StartSound(item.PickupSound, CHAN_ITEM);
+			sci.A_SetHealth(sci.SpawnHealth());
+			item.Destroy();
+			sci.cfzaHealItem = null;
+			return;
+		}
+
+		// sinon il marche vers lui (en plus de son deplacement normal)
+		if (!CanWalk(sci)) return;
+		double ang = sci.AngleTo(item);
+		sci.angle = ang;
+		double step = max(sci.speed, 6.);
+		Vector2 dest = sci.pos.xy + Actor.AngleToVector(ang, step);
+		if (!sci.TryMove(dest, 0))
+		{
+			// bloque : on oublie cet objet, un autre sera cherche plus tard
+			sci.cfzaHealItem = null;
+		}
+	}
+}
