@@ -52,18 +52,18 @@ class CFzA_ScientistCourage play
 {
 	// --- reglages ---
 	const BASE_PAIN = 64;           // ancienne chance dans Pain (sur 256)
-	const BASE_RETREAT = 24;        // ancienne chance dans CheckRetreat (sur 256)
+	const BASE_RETREAT = 20;        // ancienne chance dans CheckRetreat (sur 256)
 	const MAX_PAIN = 240;           // plafonds : il garde un peu de prudence
 	const MAX_RETREAT = 140;
 
 	const TIME_FULL_SEC = 25 * 60;  // a 25 min
-	const TIME_BONUS_FULL = 400;    // +400 % a 25 min
+	const TIME_BONUS_FULL = 200;    // +200 % a 25 min
 	const TIME_LATE_SEC = 40 * 60;  // puis +100 % de plus jusqu'a 40 min
-	const TIME_BONUS_MAX = 500;
+	const TIME_BONUS_MAX = 300;
 
-	const SAMPLE_BONUS = 50;        // +50 % par echantillon porte
+	const SAMPLE_BONUS = 30;        // +30 % par echantillon porte
 
-	const HEALTH_MIN_FACTOR = 70;   // facteur sante a 0 PV (en %)
+	const HEALTH_MIN_FACTOR = 30;   // facteur sante a 0 PV (en %)
 
 	const UPDATE_TICS = 8;
 
