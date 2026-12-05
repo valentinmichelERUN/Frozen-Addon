@@ -11,8 +11,7 @@
 // - Seringue rouge au corps a corps : empoisonne (CFzA_RedSciPoison).
 // - Apparitions : remplace tres rarement le scientifique allie quand il
 //   apparait sur la map (CVar CFzA_RedScientistSpawn), et arrive 5 s apres le
-//   3e meurtre d'affilee du scientifique allie par un joueur (CVar
-//   CFzA_RedScientistRevenge).
+//   2e meurtre d'affilee du scientifique allie par un joueur (toujours actif).
 // - Jamais deux scientifiques (allie ou rouge) en meme temps : voir
 //   CFzA_RedScientistRules.
 // =============================================================================
@@ -305,10 +304,10 @@ class CFzA_RedSciTeleportFog : Actor
 }
 
 // -----------------------------------------------------------------------------
-// "3 coups de grace d'affilee" : chaque fois qu'un joueur tue le scientifique
+// "2 coups de grace d'affilee" : chaque fois qu'un joueur tue le scientifique
 // allie, tous les joueurs recoivent un CFzA_SciKillCount (garde d'une map a
 // l'autre). Finir une quete (recompense a 5 echantillons) remet a zero
-// (CFzA_ResetSciKills, donne dans GiveReward de Scientist.dec). Au 3e,
+// (CFzA_ResetSciKills, donne dans GiveReward de Scientist.dec). Au 2e,
 // remise a zero et le scientifique rouge arrive 5 s plus tard.
 // -----------------------------------------------------------------------------
 class CFzA_SciKillCount : Inventory
@@ -339,13 +338,12 @@ class CFzA_ResetSciKills : Inventory
 
 class CFzA_RedScientistRevenge play
 {
-	const KILLS_NEEDED = 3;
+	const KILLS_NEEDED = 2;
 
 	// Appele par CFzA_ScientistBase.Die
 	static void ScientistKilled(Actor sci, Actor source)
 	{
 		if (!sci || !source || !source.player) return; // tue par un joueur seulement
-		if (CFzA_Script.CFzA_CVarInt('CFzA_RedScientistRevenge') == 0) return;
 
 		int kills = 0;
 		for (int i = 0; i < MAXPLAYERS; i++)
@@ -373,7 +371,7 @@ class CFzA_RedScientistRevenge play
 	}
 }
 
-// Arrivee du scientifique rouge, 5 s apres le 3e meurtre.
+// Arrivee du scientifique rouge, 5 s apres le 2e meurtre.
 // tracer = le joueur qui a tue ; position du script = la ou le scientifique est mort.
 class CFzA_RedSciArrival : CFzA_Script
 {
