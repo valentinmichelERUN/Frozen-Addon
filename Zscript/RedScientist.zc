@@ -9,9 +9,10 @@
 // - Teleportation pour esquiver : quand un joueur le vise en tirant, quand un
 //   projectile d'un joueur arrive sur lui, ou parfois quand il est touche.
 // - Seringue rouge au corps a corps : empoisonne (CFzA_RedSciPoison).
-// - Apparitions : remplace tres rarement le scientifique allie quand il
-//   apparait sur la map (CVar CFzA_RedScientistSpawn), et arrive 5 s apres le
-//   2e meurtre d'affilee du scientifique allie par un joueur (toujours actif).
+// - Apparitions : remplace parfois le scientifique allie quand il apparait
+//   sur la map (CVar CFzA_RedScientistSpawn, chance modulee : voir
+//   CFzA_RedSciChance), et arrive 5 s apres le 2e meurtre d'affilee du
+//   scientifique allie par un joueur (toujours actif).
 // - Jamais deux scientifiques (allie ou rouge) en meme temps : voir
 //   CFzA_RedScientistRules.
 // =============================================================================
@@ -71,6 +72,13 @@ class CFzA_RedScientistBase : Actor
 			Hunt();
 		}
 		Super.Tick();
+	}
+
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		// il est la : sa chance d'apparition revient a celle du menu
+		CFzA_RedSciChance.Reset();
 	}
 
 	override void Die(Actor source, Actor inflictor, int dmgflags, Name MeansOfDeath)
@@ -402,6 +410,8 @@ class CFzA_ResetSciKills : Inventory
 	override bool Use(bool pickup)
 	{
 		CFzA_Coop.TakeAll("CFzA_SciKillCount", 999);
+		// quete terminee : le scientifique rouge devient plus probable
+		CFzA_RedSciChance.Multiply(CFzA_RedSciChance.QUEST_MULT);
 		return true;
 	}
 }
@@ -414,6 +424,9 @@ class CFzA_RedScientistRevenge play
 	static void ScientistKilled(Actor sci, Actor source)
 	{
 		if (!sci || !source || !source.player) return; // tue par un joueur seulement
+
+		// le scientifique rouge devient bien plus probable
+		CFzA_RedSciChance.Multiply(CFzA_RedSciChance.KILL_MULT);
 
 		int kills = 0;
 		for (int i = 0; i < MAXPLAYERS; i++)
@@ -580,6 +593,68 @@ class CFzA_RedScientistRules play
 	}
 }
 
+// -----------------------------------------------------------------------------
+// Chance que le scientifique qui apparait soit le rouge.
+// Base selon le menu (CFzA_RedScientistSpawn) : Never 0, Rare 6 %, Sometimes
+// 15 %. Multipliee par 1,5 a chaque quete terminee (recompense donnee,
+// CFzA_ResetSciKills) et par 4 a chaque scientifique allie tue par un joueur
+// (CFzA_RedScientistRevenge), plafond 100 %. Revient a la base des qu'un
+// scientifique rouge apparait (CFzA_RedScientistBase.PostBeginPlay).
+// Le multiplicateur (en centiemes, 0 = x1) est garde sur les joueurs
+// (CFzA_RedSciChanceMemo) pour passer d'une map a l'autre ; il reste valable
+// si on change l'option du menu en cours de partie.
+// -----------------------------------------------------------------------------
+class CFzA_RedSciChanceMemo : Inventory
+{
+	Default
+	{
+		Inventory.MaxAmount 1700;      // x17 : assez pour mener 6 % a 100 %
+		Inventory.InterHubAmount 1700; // sinon ramene a 1 au changement de map
+		+INVENTORY.UNDROPPABLE
+		+INVENTORY.UNTOSSABLE
+	}
+}
+
+class CFzA_RedSciChance play
+{
+	const RARE = 60;        // sur 1000 : 6 %
+	const SOMETIMES = 150;  // 15 %
+	const QUEST_MULT = 150; // x1,5 (en centiemes)
+	const KILL_MULT = 400;  // x4
+	const MAX_MULT = 1700;
+
+	static int Base()
+	{
+		int opt = CFzA_Script.CFzA_CVarInt('CFzA_RedScientistSpawn');
+		if (opt == 1) return RARE;
+		if (opt == 2) return SOMETIMES;
+		return 0;
+	}
+
+	static int Multiplier()
+	{
+		int m = CFzA_ScientistTravel.Remembered("CFzA_RedSciChanceMemo");
+		return m > 0 ? m : 100;
+	}
+
+	// chance actuelle, sur 1000
+	static int Current()
+	{
+		return min(1000, Base() * Multiplier() / 100);
+	}
+
+	static void Multiply(int factor)
+	{
+		int m = min(MAX_MULT, Multiplier() * factor / 100);
+		CFzA_ScientistTravel.SetAll("CFzA_RedSciChanceMemo", m);
+	}
+
+	static void Reset()
+	{
+		CFzA_Coop.TakeAll("CFzA_RedSciChanceMemo", MAX_MULT);
+	}
+}
+
 class CFzA_RedScientistEvents : EventHandler
 {
 	// Tres rarement, le scientifique qui apparait sur la map (rencontre,
@@ -589,16 +664,15 @@ class CFzA_RedScientistEvents : EventHandler
 	{
 		class<Actor> sciCls = "Scientist";
 		if (!sciCls || e.Replacee != sciCls) return;
-		int opt = CFzA_Script.CFzA_CVarInt('CFzA_RedScientistSpawn');
-		int chance; // sur 1000
-		if (opt == 1) chance = 60;       // tres rare : 6 %
-		else if (opt == 2) chance = 150; // rare : 15 %
-		else return;
+		int chance = CFzA_RedSciChance.Current(); // sur 1000
+		if (chance <= 0) return; // "Never"
 		if (CFzA_ScientistTravel.IsAlly()) return;          // l'allie qui nous suit
 		if (CFzA_RedScientistRules.AnyScientistAlive()) return; // un seul a la fois
 		// Un seul tirage par apparition : l'apparition au timer (SpawnNear)
 		// reessaie chaque seconde tant qu'elle ne trouve pas de place libre,
 		// et chaque essai repassait ici. Sans ca, 6 % devenaient bien plus.
+		// (La chance est relue a chaque essai : si elle a monte entre-temps,
+		// le tirage garde vaut quand meme pour cette apparition.)
 		if (!hasRoll || level.maptime - rollTic > ROLL_KEEP_TICS)
 		{
 			hasRoll = true;
