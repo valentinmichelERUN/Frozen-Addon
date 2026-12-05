@@ -2,6 +2,7 @@ ACTOR NewImp : Imp Replaces Imp
 {
 	PainChance "Freeze", 255
 	PainChance "Lightning", 255
+	+NOINFIGHTSPECIES // ne riposte pas contre les Ice Imps (meme Species "Imps")
 	//DamageFactor "IceShatter" 0.0
 	States
 	{		

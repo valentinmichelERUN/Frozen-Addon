@@ -41,6 +41,7 @@ ACTOR IceImp : DoomImp
 	+SLIDESONWALLS
 	+RANDOMIZE
 	+MTHRUSPECIES
+	+NOINFIGHTSPECIES // les imps normaux et les Ice Imps (Species "Imps") ne se battent pas entre eux
 	PainChance "Trample", 255
 	Speed 6
 	FastSpeed 12
