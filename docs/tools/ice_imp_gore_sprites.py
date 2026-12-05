@@ -9,6 +9,8 @@ import numpy as np
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ice_imp_sprites as base
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ice_imp_eyes import fix_red_eyes
 from ice_imp_sprites import grab, write_grab, dilate, erode, dist_from, ramp, blur, eyes_to_ice
 
 # prefixe BD -> (prefixe Ice Imp, mode, yeux a recolorer). Modes : body (corps entier,
@@ -31,11 +33,38 @@ LYING = {'T6SWG0', 'TR08E0', 'TR08G0', 'TR09E0', 'TR97E0', 'TROHE0', 'TROOY0'}
 NO_EYES = {'TR97B0', 'TR97C0', 'TR97D0'}  # gore sur le haut du corps
 FIRE = {'TRO1'}  # boule de feu dans les mains -> glace
 
-def fire_to_ice(T):
+BROWN = None  # couleur moyenne de la peau de l'imp par luminance (sprites TROO)
+def build_brown(tfiles):
+    global BROWN
+    px = np.concatenate([np.array(Image.open(f).convert('RGBA')).reshape(-1, 4) for f in tfiles])
+    px = px[px[:, 3] > 0][:, :3].astype(float)
+    r, g, b = px.T
+    px = px[(r > 30) & (r >= g) & (g >= b) & (r < 1.9*g + 10)]
+    L = px.mean(1); cols = np.zeros((256, 3)); idx = np.arange(256)
+    for v in range(256):
+        sel = np.abs(L - v) < 6
+        cols[v] = px[sel].mean(0) if sel.sum() > 5 else np.nan
+    for c in range(3):
+        ok = ~np.isnan(cols[:, c]); cols[:, c] = np.interp(idx, idx[ok], cols[ok, c])
+    BROWN = cols
+
+def fire_to_ice(T, rot='1'):
+    """Boule de feu dans les mains -> petite lueur cyan. Le halo (pixels translucides)
+    est retire, la peau eclairee en orange redevient brune, le coeur devient cyan."""
+    a = T[..., 3] > 0
+    T[..., 3][T[..., 3] < 250] = 0
+    a = T[..., 3] > 0
     r, g, b = T[..., 0].copy(), T[..., 1].copy(), T[..., 2].copy()
-    m = (T[..., 3] > 0) & (r > 120) & (r > 1.25*np.maximum(g, b) + 20)
-    T[..., 0][m] = b[m]*0.7; T[..., 2][m] = r[m]
-    return m
+    L = np.maximum(np.maximum(r, g), b)
+    core = a & (L >= 215) & (g > 110) & (r > 1.1*b + 30)
+    grey = a & (np.abs(r - g) < 18) & (np.abs(g - b) < 18)        # piques
+    ys = np.nonzero(a.any(1))[0]; top = ys[0] + int(0.25*(ys[-1] - ys[0]))
+    mouth = a & (r > 100) & (g < 0.3*r) & (np.arange(T.shape[0])[:, None] <= top) & (rot not in '456')
+    skin = a & ~core & ~grey & ~mouth
+    lum = np.clip(T[..., :3].mean(-1) * 0.9, 0, 255).astype(int)
+    T[..., :3][skin] = BROWN[lum[skin]]
+    T[..., 0][core] = L[core]*0.55; T[..., 1][core] = L[core]*0.95; T[..., 2][core] = L[core]
+    return core
 
 def blood_mask(T):
     r, g, b = T[..., 0], T[..., 1], T[..., 2]
@@ -78,7 +107,10 @@ def make(src, out, newname, mode, eyes):
     if name[:5] in UPPER: mode = 'upper'
     if eyes and name not in NO_EYES and not lying:
         eyes_to_ice(T, name[5])
-    keep = fire_to_ice(T) if name[:4] in FIRE else np.zeros_like(ta)
+    keep = fire_to_ice(T, name[5]) if name[:4] in FIRE else np.zeros_like(ta)
+    ta = T[..., 3] > 0
+    if not lying:
+        fix_red_eyes(T)  # yeux rouges restants (petits points rouge vif entoures de peau)
     a = ice_alpha(ta, mode, lying)
     a[blood_mask(T) | keep] = 0
     ice = base.synth_ice(T[..., :3])
@@ -93,7 +125,9 @@ def make(src, out, newname, mode, eyes):
 if __name__ == '__main__':
     sdir, tdir, bdir, out = sys.argv[1:5]; os.makedirs(out, exist_ok=True)
     bf = [os.path.join(bdir, f) for f in os.listdir(bdir) if f.startswith('BZSN')]
-    base.build_ramp([os.path.join(tdir, base.troo_for(os.path.basename(f)[:-4]) + '.png') for f in bf], bf)
+    tf = [os.path.join(tdir, base.troo_for(os.path.basename(f)[:-4]) + '.png') for f in bf]
+    base.build_ramp(tf, bf)
+    build_brown(tf)
     for f in sorted(os.listdir(sdir)):
         pre = f[:4]
         if pre not in SETS or not f.endswith('.png'): continue
