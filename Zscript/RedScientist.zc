@@ -84,6 +84,12 @@ class CFzA_RedScientistBase : Actor
 	override void Die(Actor source, Actor inflictor, int dmgflags, Name MeansOfDeath)
 	{
 		for (int c = CHAN_WEAPON; c <= 7; c++) A_StopSound(c); // coupe la replique en cours (CHAN_BODY, defaut de A_PlaySound) ; le cri de mort part apres
+		// Le scientifique allie revient plus tard (200 a 400 s, comme apres sa
+		// propre mort), et ce sera bien lui, pas un autre rouge. Avant, rien
+		// ne le relancait : un rouge qui avait pris sa place sur la map
+		// bloquait le scientifique jusqu'a la map suivante.
+		CFzA_RedScientistEvents.AllyOwed();
+		Actor.Spawn("CFzA_SpawnScientist5", pos, NO_REPLACE);
 		Super.Die(source, inflictor, dmgflags, MeansOfDeath);
 	}
 
@@ -668,6 +674,16 @@ class CFzA_RedScientistEvents : EventHandler
 		if (chance <= 0) return; // "Never"
 		if (CFzA_ScientistTravel.IsAlly()) return;          // l'allie qui nous suit
 		if (CFzA_RedScientistRules.AnyScientistAlive()) return; // un seul a la fois
+		// Le retour du scientifique apres la mort d'un rouge : jamais rouge.
+		// Le tirage "pas rouge" est garde 60 s pour les essais suivants.
+		if (allyOwed)
+		{
+			allyOwed = false;
+			hasRoll = true;
+			rollTic = level.maptime;
+			rollRed = false;
+			return;
+		}
 		// Un seul tirage par apparition : l'apparition au timer (SpawnNear)
 		// reessaie chaque seconde tant qu'elle ne trouve pas de place libre,
 		// et chaque essai repassait ici. Sans ca, 6 % devenaient bien plus.
@@ -682,7 +698,27 @@ class CFzA_RedScientistEvents : EventHandler
 		if (rollRed) e.Replacement = "CFzA_RedScientist";
 	}
 
+	// Un scientifique rouge vient de mourir (CFzA_RedScientistBase.Die)
+	static void AllyOwed()
+	{
+		let h = CFzA_RedScientistEvents(EventHandler.Find("CFzA_RedScientistEvents"));
+		if (h) h.allyOwed = true;
+	}
+
+	// Pour tester : "netevent cfza_redchance" dans la console affiche la
+	// chance actuelle que le prochain scientifique soit rouge.
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		if (!(e.Name ~== "cfza_redchance")) return;
+		int c = CFzA_RedSciChance.Current();
+		Console.Printf("Red scientist chance: %d.%d %% (base %d.%d %%, x%d.%02d)%s",
+			c / 10, c % 10, CFzA_RedSciChance.Base() / 10, CFzA_RedSciChance.Base() % 10,
+			CFzA_RedSciChance.Multiplier() / 100, CFzA_RedSciChance.Multiplier() % 100,
+			allyOwed ? ", next one is the ally" : "");
+	}
+
 	const ROLL_KEEP_TICS = 60 * TICRATE;
+	bool allyOwed;
 	bool hasRoll; // le gestionnaire est recree a chaque map
 	int rollTic;
 	bool rollRed;
