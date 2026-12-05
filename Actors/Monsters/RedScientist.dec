@@ -1,7 +1,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////
 //	RED SCIENTIST (enemy)
 //	Hostile version of the scientist: red eyes, red aura, lightning shots only, fast, 500 HP,
-//	teleports (red smoke) to dodge the player's shots.
+//	teleports (red smoke) to dodge the player's shots and to get the player back in sight.
 //	The aura particles, the dodge teleports and his spawning are in Zscript/RedScientist.zc
 //	(CFzA_RedScientistBase); the red light is in GLDEFS.txt.
 //	Sprites: Sprites/Monsters/RedScientist (XRSW walk, XRSF fire, XRSP pain = the scientist's
@@ -15,8 +15,9 @@ ACTOR CFzA_RedScientist : CFzA_RedScientistBase
 	Health 500
 	Radius 12
 	Height 56
-	Speed 13
-	FastSpeed 16
+	DamageMultiply 1.6 // ses tirs font 60 % de degats en plus que ceux du scientifique
+	Speed 17
+	FastSpeed 20
 	Mass 100
 	PainChance 60
 	PainChance "Lightning", 0

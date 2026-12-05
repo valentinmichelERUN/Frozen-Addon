@@ -23,8 +23,16 @@ class CFzA_RedScientistBase : Actor
 	const DODGE_MIN_DIST = 160;
 	const DODGE_MAX_DIST = 400;
 	const AURA_RADIUS = 20;
+	// Traque : s'il perd sa cible de vue un moment, il se teleporte pres
+	// d'elle, a un endroit d'ou il la voit.
+	const HUNT_LOST_TICS = 35;         // tics sans voir la cible avant de se teleporter
+	const HUNT_COOLDOWN = 105;         // tics minimum entre deux teleportations de traque
+	const HUNT_MIN_DIST = 220;
+	const HUNT_MAX_DIST = 560;
 
 	int teleCooldown;
+	int huntCooldown;
+	int lostSightTics;
 
 	override void Tick()
 	{
@@ -33,6 +41,7 @@ class CFzA_RedScientistBase : Actor
 			Aura();
 			if (teleCooldown > 0) teleCooldown--;
 			else if ((level.maptime % 3) == 0) CheckThreats();
+			Hunt();
 		}
 		Super.Tick();
 	}
@@ -61,6 +70,45 @@ class CFzA_RedScientistBase : Actor
 				0, 0, frandom[CFzA_RedSciFx](0.4, 1.0),
 				0, 0, 0, 0.8, 0.04);
 		}
+	}
+
+	// Cible hors de vue depuis un moment : teleportation pres d'elle, en vue
+	void Hunt()
+	{
+		if (huntCooldown > 0) huntCooldown--;
+		Actor t = target;
+		if (!t || t.health <= 0 || t == self || InStateSequence(CurState, SpawnState))
+		{
+			lostSightTics = 0;
+			return;
+		}
+		if ((level.maptime % 5) != 0) return;
+		if (CheckSight(t, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY))
+		{
+			lostSightTics = 0;
+			return;
+		}
+		lostSightTics += 5;
+		if (lostSightTics < HUNT_LOST_TICS || huntCooldown > 0 || teleCooldown > 0) return;
+
+		Vector3 oldPos = pos;
+		for (int tries = 0; tries < 24; tries++)
+		{
+			double ang = frandom[CFzA_RedSci](0, 360);
+			double dist = frandom[CFzA_RedSci](HUNT_MIN_DIST, HUNT_MAX_DIST);
+			if (TryMoveTo(self, t.pos.xy + AngleToVector(ang, dist), t, t.floorz, 96))
+			{
+				TeleportFx(oldPos, pos);
+				angle = AngleTo(t);
+				lostSightTics = 0;
+				huntCooldown = HUNT_COOLDOWN;
+				teleCooldown = TELE_COOLDOWN / 2;
+				if (MissileState) SetState(MissileState); // il tire aussitot
+				return;
+			}
+		}
+		// pas de place libre : on reessaie un peu plus tard
+		huntCooldown = 20;
 	}
 
 	// Un joueur le vise en tirant, ou un projectile d'un joueur arrive : on esquive
