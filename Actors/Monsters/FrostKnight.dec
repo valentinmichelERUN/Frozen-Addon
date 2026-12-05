@@ -845,6 +845,51 @@ States
 	}
 }
 
+// Cadavres laisses par les fatalities du Frost Knight (FatalityFK, FK2, FK3 dans Player.dec),
+// equivalents de RapedHK, OmgSoDeadHK et NoArmNoHeadFatalizedHK de Brutal Doom.
+Actor RapedFrostKnight : DeadFrostKnight
+{
+	States
+	{
+	Spawn:
+		0ADD F 0
+		0ADD F 0 ACS_NamedExecuteAlways("SlaughtermapCheckCorpse", 0, 0, 0, 0)
+		FKF1 I -1
+		Stop
+
+	Death:
+		TNT1 A 0 A_XScream
+		TNT1 A 0 A_NoBlocking
+		TNT1 A 0 A_CustomMissile ("FrostKnightXDeath", 0, 0, random (0, 360), 2, random (0, 160))
+		Stop
+	}
+}
+
+Actor OmgSoDeadFrostKnight : DeadFrostKnightHalfUp
+{
+	States
+	{
+	Spawn:
+		0ADD F 0
+		0ADD F 0 ACS_NamedExecuteAlways("SlaughtermapCheckCorpse", 0, 0, 0, 0)
+		FKF2 O -1
+		Stop
+	}
+}
+
+Actor NoArmNoHeadFatalizedFrostKnight : DeadFrostKnightHalfDown
+{
+	States
+	{
+	Spawn:
+		FKF3 JKLM 5
+		0ADD F 0
+		0ADD F 0 ACS_NamedExecuteAlways("SlaughtermapCheckCorpse", 0, 0, 0, 0)
+		FKF3 N -1
+		Stop
+	}
+}
+
 Actor DeadFrostKnightNoHead : DeadFrostKnight
 {
 	States

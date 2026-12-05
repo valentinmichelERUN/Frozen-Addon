@@ -28,6 +28,9 @@ actor SwitchRockets : bd_Token {}
 actor SwitchShells : bd_Token {}
 actor CryoFatality : bd_Token {}
 actor FrostBaronFatality : bd_Token {}
+actor FKFatality : bd_Token {}
+actor FKFatality2 : bd_Token {}
+actor FKFatality3 : bd_Token {}
 actor CryotronFatality : bd_Token {}
 actor HasPyroSSG : bd_Token {}
 actor HasGoldSSG : bd_Token {}
