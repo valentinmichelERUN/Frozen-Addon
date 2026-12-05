@@ -144,6 +144,9 @@ class CFzA_ScientistBase : SwitchableDecoration
 		if (!killer && lastPlayerHit && level.maptime - lastPlayerHitTic <= KILL_CREDIT_TICS)
 			killer = lastPlayerHit;
 		CFzA_RedScientistRevenge.ScientistKilled(self, killer);
+		// coupe la replique en cours (on l'entendait encore decapite) ; son cri
+		// de mort (A_Scream de l'etat Death) part apres
+		for (int c = CHAN_WEAPON; c <= 7; c++) A_StopSound(c); // ses repliques passent par CHAN_BODY (defaut de A_PlaySound)
 		Super.Die(source, inflictor, dmgflags, MeansOfDeath);
 	}
 

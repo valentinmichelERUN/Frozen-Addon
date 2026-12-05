@@ -58,6 +58,12 @@ class CFzA_RedScientistBase : Actor
 		Super.Tick();
 	}
 
+	override void Die(Actor source, Actor inflictor, int dmgflags, Name MeansOfDeath)
+	{
+		for (int c = CHAN_WEAPON; c <= 7; c++) A_StopSound(c); // coupe la replique en cours (CHAN_BODY, defaut de A_PlaySound) ; le cri de mort part apres
+		Super.Die(source, inflictor, dmgflags, MeansOfDeath);
+	}
+
 	override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle)
 	{
 		int dmg = Super.DamageMobj(inflictor, source, damage, mod, flags, angle);
