@@ -579,14 +579,14 @@ class CFzA_RedScientistEvents : EventHandler
 		if (!sciCls || e.Replacee != sciCls) return;
 		int opt = CFzA_Script.CFzA_CVarInt('CFzA_RedScientistSpawn');
 		int chance; // sur 1000
-		if (opt == 1) chance = 30;       // tres rare : 3 %
-		else if (opt == 2) chance = 80;  // rare : 8 %
+		if (opt == 1) chance = 60;       // tres rare : 6 %
+		else if (opt == 2) chance = 150; // rare : 15 %
 		else return;
 		if (CFzA_ScientistTravel.IsAlly()) return;          // l'allie qui nous suit
 		if (CFzA_RedScientistRules.AnyScientistAlive()) return; // un seul a la fois
 		// Un seul tirage par apparition : l'apparition au timer (SpawnNear)
 		// reessaie chaque seconde tant qu'elle ne trouve pas de place libre,
-		// et chaque essai repassait ici. Sans ca, 3 % devenaient bien plus.
+		// et chaque essai repassait ici. Sans ca, 6 % devenaient bien plus.
 		if (!hasRoll || level.maptime - rollTic > ROLL_KEEP_TICS)
 		{
 			hasRoll = true;
