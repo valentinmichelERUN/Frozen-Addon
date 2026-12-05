@@ -14,7 +14,7 @@
 //   95 unites, accelere quand le joueur s'eloigne, se teleporte pres de lui
 //   s'il le perd de vue ; il ne part pas combattre loin du joueur.
 // - Tirs de glace ou de foudre (ceux du scientifique remplace, sinon au
-//   hasard). Seringue bleue : 80 degats de froid sur la duree, puis il se
+//   hasard). Seringue bleue : 200 degats de froid sur ~5 s, puis il se
 //   teleporte plus loin (comme le rouge).
 // - Il soigne son joueur sous 50 % de vie (+60 PV).
 // - Il suit les joueurs au niveau suivant ; ses 4 minutes continuent
@@ -69,6 +69,10 @@ class CFzA_SuperScientistBase : Actor
 	Vector2 lastXY;
 	int healCooldown;
 	int greetTics;
+	// Apres une piqure : pas de nouvelle piqure avant ce delai (lu par
+	// SuperScientist.dec, Melee). Il tire en attendant.
+	const MELEE_WAIT_TICS = 8 * TICRATE;
+	int user_meleeWait;
 
 	override void Tick()
 	{
@@ -84,9 +88,11 @@ class CFzA_SuperScientistBase : Actor
 				if (greetTics > 0 && --greetTics == 0)
 					A_StartSound("scientist/leadtheway", CHAN_VOICE); // "Lead the way"
 				if ((level.maptime % TICRATE) == 0) CFzA_SuperScientistTravel.Remember(self);
+				if (user_meleeWait > 0) user_meleeWait--;
 				if (CountInv("CFzA_SuperSciRetreatToken") > 0)
 				{
 					TakeInventory("CFzA_SuperSciRetreatToken", 999);
+					user_meleeWait = MELEE_WAIT_TICS;
 					Retreat();
 				}
 				UpdateLeader();
@@ -305,13 +311,14 @@ class CFzA_SuperScientistBase : Actor
 		Actor t = target;
 		if (!t || t.health <= 0) return;
 		Vector3 oldPos = pos;
-		for (int tries = 0; tries < 32; tries++)
+		for (int tries = 0; tries < 48; tries++)
 		{
 			double ang = frandom[CFzA_SupSci](0, 360);
 			double dist = frandom[CFzA_SupSci](RETREAT_MIN_DIST, RETREAT_MAX_DIST);
 			Vector2 xy = t.pos.xy + AngleToVector(ang, dist);
-			// pas trop loin du joueur non plus
-			if (master && (xy - master.pos.xy).Length() > SELF_MAX_FROM_LEADER) continue;
+			// pas trop loin du joueur non plus (sauf pour les derniers essais :
+			// il doit se teleporter quoi qu'il arrive)
+			if (tries < 32 && master && (xy - master.pos.xy).Length() > SELF_MAX_FROM_LEADER) continue;
 			if (CFzA_RedScientistBase.TryMoveTo(self, xy, t, t.floorz, 128))
 			{
 				TeleportFx(oldPos, pos);
@@ -504,14 +511,14 @@ class CFzA_SuperSciRetreatToken : Inventory
 
 // -----------------------------------------------------------------------------
 // Seringue bleue : injection glacee. Donnee au monstre pique par le super
-// scientifique (SuperScientist.dec). 80 degats de froid ('Ice') en tout :
-// 4 toutes les 7 tics pendant 4 s. Une seule injection a la fois (une
+// scientifique (SuperScientist.dec). 200 degats de froid ('Ice') en tout :
+// 8 toutes les 7 tics pendant 5 s. Une seule injection a la fois (une
 // nouvelle piqure ne la relance pas) ; un monstre qu'elle tue gele.
 // -----------------------------------------------------------------------------
 class CFzA_SuperSciCryo : Inventory
 {
-	const CRYO_TOTAL = 80;
-	const CRYO_DAMAGE = 4;
+	const CRYO_TOTAL = 200;
+	const CRYO_DAMAGE = 8;
 	const CRYO_PERIOD = 7;
 
 	int dealt;

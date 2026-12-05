@@ -20,7 +20,7 @@ ACTOR CFzA_SuperScientist : CFzA_SuperScientistBase
 	Health 500
 	Radius 12
 	Height 56
-	DamageMultiply 1.6
+	DamageMultiply 2.2 // tirs plus forts que le scientifique (et que le rouge, 1.6)
 	Speed 17
 	FastSpeed 20
 	Mass 100
@@ -100,18 +100,21 @@ ACTOR CFzA_SuperScientist : CFzA_SuperScientistBase
 	MissileEnd:
 		XSSF A 4
 		Goto See
-	Melee: // seringue bleue : injection glacee (80 degats de froid sur la duree), puis teleportation
-		XSSH A 4 A_FaceTarget
-		XSSH B 5 A_FaceTarget
-		XSSH D 3 A_PlaySound("redscientist/inject")
+	Melee: // seringue bleue : injection glacee (200 degats de froid sur ~5 s), puis teleportation
+		// une seule piqure par engagement : apres la teleportation il tire, il ne repique pas
+		// tout de suite (user_meleeWait, SuperScientist.zc)
+		TNT1 A 0 A_JumpIf(user_meleeWait > 0, "Missile")
+		XSSH A 7 A_FaceTarget
+		XSSH B 9 A_FaceTarget
+		XSSH D 4 A_PlaySound("redscientist/inject")
 		TNT1 A 0 A_JumpIfCloser(80, "MeleeCryo")
 		Goto MeleeEnd
 	MeleeCryo:
 		TNT1 A 0 A_GiveInventory("CFzA_SuperSciCryo", 1, AAPTR_TARGET)
 		TNT1 A 0 A_PlaySound("FLECH4", CHAN_AUTO, 0.6)
 	MeleeEnd:
-		XSSH D 10
-		XSSH C 6
+		XSSH D 30 // arret marque sur la frame de la piqure
+		XSSH C 10
 		// puis il se teleporte plus loin, en gardant sa cible en vue (SuperScientist.zc)
 		TNT1 A 0 A_GiveInventory("CFzA_SuperSciRetreatToken")
 		Goto See
