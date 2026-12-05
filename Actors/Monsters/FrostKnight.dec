@@ -39,6 +39,7 @@ ACTOR FrostKnight : HellKnight2
 	//MaxDropOffHeight 32 This can break monster closets
 	PainChance "Freeze", 0
 	PainChance "Ice", 0
+	DamageFactor "Ice", 0.0 DamageFactor "Freeze", 0.0 DamageFactor "Frost", 0.0 // insensible a la glace, comme le Frost Baron
 	PainChance "Lightning", 8
 	DamageFactor "Fire", 1.5
 	damagefactor "Avoid", 0.0
@@ -641,7 +642,7 @@ ACTOR FrostKnight : HellKnight2
 		Stop
 	// Mort par la glace : commenter le bloc ne suffisait pas, l'etat du Hell Knight de BD
 	// etait herite et faisait apparaitre une statue de Hell Knight normal (FrozenHellKnight).
-	// Comme le Frost Baron, le Frost Knight meurt normalement.
+	// Il est insensible a la glace ; par securite, ces morts menent a sa mort normale.
 	Death.Ice:
 	Death.Freeze:
 	Death.Frost:

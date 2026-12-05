@@ -132,9 +132,6 @@ ACTOR IceImp : NewImp
 	Death.DeathExplosionCard:
 		goto Death.ExplosiveImpact
 
-	Death.Lightning:
-		Goto Death.Plasma
-
 
 	Raise:
 		BZSN ML 8

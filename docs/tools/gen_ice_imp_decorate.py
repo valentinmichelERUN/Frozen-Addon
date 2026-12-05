@@ -128,9 +128,6 @@ def build_iceimp(t, header, newimp, sel, src):
         if lab.group(1).lower() in ('pain.lightning', 'nostun', 'possession', 'death.deathexplosioncard'):
             keep.append(block)
     extra = '\n'.join(keep).replace('Goto Super::Pain', 'Goto Pain')
-    # NewImp envoie Death.Lightning vers Super::Death.plasma (mort plasma de l'imp BD, sprites
-    # d'imp normal) : l'Ice Imp le redirige vers sa propre mort plasma.
-    extra += '\n\tDeath.Lightning:\n\t\tGoto Death.Plasma\n'
     extra = re.sub(r'(?m)^\s*}\s*$', '', extra)
     extra = re.sub(r'(?m)^(\s*)TROO(\s)', r'\1BZSN\2', extra)
     i = c.index('States'); j = c.index('{', i) + 1
