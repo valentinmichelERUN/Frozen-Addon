@@ -157,7 +157,9 @@ class CFzA_ScientistTravel play
 	{
 		let sci = Actor.Spawn("Scientist", pl.pos, ALLOW_REPLACE);
 		if (!sci) return true;
-		sci.master = pl;
+		// le scientifique rouge peut prendre sa place (CFzA_RedScientistEvents) :
+		// un ennemi n'a pas de joueur comme master
+		if (sci is "CFzA_ScientistBase") sci.master = pl;
 		sci.angle = pl.angle;
 
 		bool placed = CFzA_ScientistTeleport.PlaceNear(sci, pl);
