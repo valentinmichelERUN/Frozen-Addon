@@ -102,7 +102,7 @@ class CFzA_RedScientistBase : Actor
 	}
 
 	// De temps en temps pendant qu'il chasse sa cible : "noo", "interesting",
-	// "fascinating" (redscientist/chase, plus graves, SNDINFO.txt). La premiere
+	// "fascinating", "ridiculous" (redscientist/chase, plus graves, SNDINFO.txt). La premiere
 	// arrive un moment apres sa replique de vue (SeeSound).
 	void Taunt()
 	{

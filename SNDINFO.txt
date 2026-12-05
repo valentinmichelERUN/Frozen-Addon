@@ -233,10 +233,12 @@ $pitchset redscientist/sight2 0.72
 redscientist/chase1	"Sounds/Scientist/noo.wav"
 redscientist/chase2	"Sounds/Scientist/interesting.wav"
 redscientist/chase3	"Sounds/Scientist/fascinating.wav"
-$random redscientist/chase	{ redscientist/chase1 redscientist/chase2 redscientist/chase3 }
+redscientist/chase4	"Sounds/Scientist/ridiculous.wav"
+$random redscientist/chase	{ redscientist/chase1 redscientist/chase2 redscientist/chase3 redscientist/chase4 }
 $pitchset redscientist/chase1 0.72
 $pitchset redscientist/chase2 0.72
 $pitchset redscientist/chase3 0.72
+$pitchset redscientist/chase4 0.72
 $pitchset redscientist/pain 0.72
 $pitchset redscientist/death0 0.72
 $pitchset redscientist/death1 0.72
