@@ -221,21 +221,24 @@ redscientist/death1	"Sounds/Scientist/scideath1"
 redscientist/death2	"Sounds/Scientist/scideath2"
 redscientist/death3	"Sounds/Scientist/scideath3"
 $random redscientist/death	{ redscientist/death0 redscientist/death1 redscientist/death2 redscientist/death3 }
-redscientist/sight1	"Sounds/Scientist/youinsane.wav"
-redscientist/sight2	"Sounds/Scientist/whatyoudoing.wav"
-redscientist/sight3	"Sounds/Scientist/advance.wav"
-redscientist/sight4	"Sounds/Scientist/stooop"
-redscientist/sight5	"Sounds/Scientist/dontwannadie"
-$random redscientist/sight	{ redscientist/sight1 redscientist/sight2 redscientist/sight3 redscientist/sight4 redscientist/sight5 }
 redscientist/inject	"Sounds/Scientist/medshot4.wav"
 $pitchset redscientist/inject 0.62
+// quand il voit le joueur
+redscientist/sight1	"Sounds/Scientist/asexpected.wav"
+redscientist/sight2	"Sounds/Scientist/Helloo"
+$random redscientist/sight	{ redscientist/sight1 redscientist/sight2 }
+$pitchset redscientist/sight1 0.72
+$pitchset redscientist/sight2 0.72
+// de temps en temps pendant qu'il chasse le joueur (RedScientist.zc, Taunt)
+redscientist/chase1	"Sounds/Scientist/noo.wav"
+redscientist/chase2	"Sounds/Scientist/interesting.wav"
+redscientist/chase3	"Sounds/Scientist/fascinating.wav"
+$random redscientist/chase	{ redscientist/chase1 redscientist/chase2 redscientist/chase3 }
+$pitchset redscientist/chase1 0.72
+$pitchset redscientist/chase2 0.72
+$pitchset redscientist/chase3 0.72
 $pitchset redscientist/pain 0.72
 $pitchset redscientist/death0 0.72
 $pitchset redscientist/death1 0.72
 $pitchset redscientist/death2 0.72
 $pitchset redscientist/death3 0.72
-$pitchset redscientist/sight1 0.72
-$pitchset redscientist/sight2 0.72
-$pitchset redscientist/sight3 0.72
-$pitchset redscientist/sight4 0.72
-$pitchset redscientist/sight5 0.72

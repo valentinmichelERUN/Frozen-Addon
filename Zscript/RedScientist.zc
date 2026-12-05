@@ -33,6 +33,8 @@ class CFzA_RedScientistBase : Actor
 	const HUNT_COOLDOWN = 105;         // tics minimum entre deux teleportations de traque
 	const HUNT_MIN_DIST = 220;
 	const HUNT_MAX_DIST = 560;
+	const TAUNT_MIN_TICS = 8 * TICRATE;   // replique de chasse toutes les 8 a 16 s
+	const TAUNT_MAX_TICS = 16 * TICRATE;
 	const RETREAT_MIN_DIST = 450;      // apres la seringue
 	const RETREAT_MAX_DIST = 800;
 
@@ -40,6 +42,7 @@ class CFzA_RedScientistBase : Actor
 	int huntCooldown;
 	int lostSightTics;
 	bool tidChecked;
+	int nextTaunt;
 
 	override void Tick()
 	{
@@ -58,6 +61,7 @@ class CFzA_RedScientistBase : Actor
 				Retreat();
 			}
 			Aura();
+			Taunt();
 			if (teleCooldown > 0) teleCooldown--;
 			else if ((level.maptime % 3) == 0) CheckThreats();
 			Hunt();
@@ -95,6 +99,27 @@ class CFzA_RedScientistBase : Actor
 				0, 0, frandom[CFzA_RedSciFx](0.4, 1.0),
 				0, 0, 0, 0.8, 0.04);
 		}
+	}
+
+	// De temps en temps pendant qu'il chasse sa cible : "noo", "interesting",
+	// "fascinating" (redscientist/chase, plus graves, SNDINFO.txt). La premiere
+	// arrive un moment apres sa replique de vue (SeeSound).
+	void Taunt()
+	{
+		Actor t = target;
+		if (!t || t.health <= 0 || InStateSequence(CurState, SpawnState))
+		{
+			nextTaunt = 0;
+			return;
+		}
+		if (nextTaunt == 0)
+		{
+			nextTaunt = level.maptime + random[CFzA_RedSciFx](TAUNT_MIN_TICS, TAUNT_MAX_TICS);
+			return;
+		}
+		if (level.maptime < nextTaunt) return;
+		nextTaunt = level.maptime + random[CFzA_RedSciFx](TAUNT_MIN_TICS, TAUNT_MAX_TICS);
+		if (!IsActorPlayingSound(CHAN_VOICE)) A_StartSound("redscientist/chase", CHAN_VOICE);
 	}
 
 	// Apres la piqure de seringue : il recule loin en se teleportant, a un
@@ -380,6 +405,7 @@ class CFzA_RedSciArrival : CFzA_Script
 			rs.target = pl;
 			rs.angle = rs.AngleTo(pl);
 			if (rs.SeeState) rs.SetState(rs.SeeState);
+			rs.A_StartSound(rs.SeeSound, CHAN_VOICE); // sa replique de vue (sans A_Look, elle ne partait pas)
 		}
 
 		Actor.Spawn("CFzA_RedSciTeleportFog", rs.pos, NO_REPLACE);
