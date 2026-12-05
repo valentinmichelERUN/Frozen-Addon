@@ -30,6 +30,7 @@ SETS = {
 }
 UPPER = {'HND4' + c for c in 'IJKLMNOPQ'}   # moitie haute de l'imp qui vole
 LYING = {'T6SWG0', 'TR08E0', 'TR08G0', 'TR09E0', 'TR97E0', 'TROHE0', 'TROOY0'}
+NOT_LYING = {'IZD4K0', 'IZD4L0', 'IZD4M0'}  # assis jambes ecartees : la tete resterait gelee
 NO_EYES = {'TR97B0', 'TR97C0', 'TR97D0'}  # gore sur le haut du corps
 FIRE = {'TRO1'}  # boule de feu dans les mains -> glace
 
@@ -67,10 +68,27 @@ def fire_to_ice(T, rot='1'):
     return core
 
 def blood_mask(T):
+    """Sang et chairs (rouge pur ou rose, sans la dominante jaune de la peau brune),
+    y compris le sang sombre des flaques : jamais gele."""
     r, g, b = T[..., 0], T[..., 1], T[..., 2]
-    blood = (T[..., 3] > 0) & (r > 70) & (r > 2.0*g) & (r > 2.0*b)
-    green = (T[..., 3] > 0) & (g > r + 8)   # armure du marine (fatalites)
-    return blood | green
+    return (T[..., 3] > 0) & (r >= 20) & (g < 0.62*r) & ((g - b) < 0.18*r)
+
+def count3(m):
+    n = np.zeros(m.shape, int)
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            n += base.shift(m, dx, dy)
+    return n
+
+def non_imp_mask(T):
+    """Ce qui n'est pas l'imp : marine des fatalites (armure verte, casque, peau, bottes),
+    os et piques gris. La peau de l'imp est nettement plus rouge que verte (r > 1.25 g)."""
+    a = T[..., 3] > 0; r, g, b = T[..., 0], T[..., 1], T[..., 2]
+    L = np.maximum(np.maximum(r, g), b)
+    green = a & (g > r + 8)
+    dull = a & (L > 40) & ((r < 1.25*g) | ((r < 1.4*g) & (g < 1.45*b)))   # + peau rose du marine
+    dull &= count3(dull | green) >= 5     # zones pleines seulement (pas les reflets isoles de l'imp)
+    return green | dull
 
 def ice_alpha(ta, mode, lying):
     H, W = ta.shape
@@ -80,10 +98,10 @@ def ice_alpha(ta, mode, lying):
         core = dilate(erode(ta))
         limb = np.clip((dist_from(core, ta) - 0.5) / 2.5, 0, 1)
         return blur(np.maximum(limb, 0.3)) * ta
-    if lying:  # corps couche : membres geles, le reste a moitie
+    if lying:  # corps couche : membres fins geles, le reste garde la peau (legerement givre)
         core = dilate(erode(ta))
         limb = np.clip((dist_from(core, ta) - 0.5) / 2.5, 0, 1)
-        return blur(np.maximum(limb, 0.75)) * ta
+        return blur(np.maximum(limb, 0.2)) * ta
     ys = np.nonzero(ta.any(1))[0]; top, h = ys[0], ys[-1] - ys[0]
     yn = (np.arange(H)[:, None] - top) / h * np.ones((1, W))
     core = dilate(erode(ta))
@@ -102,18 +120,21 @@ def make(src, out, newname, mode, eyes):
     T = np.array(Image.open(src).convert('RGBA')).astype(float)
     name = os.path.basename(src)[:-4]
     ta = T[..., 3] > 0
-    ys, xs = np.nonzero(ta)
+    non = non_imp_mask(T)
+    body = ta & ~non                      # silhouette de l'imp seul (sans le marine)
+    ys, xs = np.nonzero(body if body.sum() > 20 else ta)
     lying = name in LYING or mode == 'lying' or (mode == 'body' and (xs.max()-xs.min()) > 1.35*(ys.max()-ys.min()))
+    lying = lying and name not in NOT_LYING
     if name[:5] in UPPER: mode = 'upper'
     if eyes and name not in NO_EYES and not lying:
         eyes_to_ice(T, name[5])
     keep = fire_to_ice(T, name[5]) if name[:4] in FIRE else np.zeros_like(ta)
-    ta = T[..., 3] > 0
+    ta = T[..., 3] > 0; body &= ta
     if not lying:
         fix_red_eyes(T)  # yeux rouges restants (petits points rouge vif entoures de peau)
-    a = ice_alpha(ta, mode, lying)
-    a[blood_mask(T) | keep] = 0
-    ice = base.synth_ice(T[..., :3])
+    a = ice_alpha(body if body.sum() > 20 else ta, mode, lying)
+    a[blood_mask(T) | keep | non] = 0
+    ice = base.desaturate(base.synth_ice(T[..., :3]))
     O = T.copy()
     O[..., :3][ta] = T[..., :3][ta]*(1-a[ta, None]) + ice[ta]*a[ta, None]
     p = os.path.join(out, newname + '.png')
@@ -135,3 +156,11 @@ if __name__ == '__main__':
         newname = new + f[4:-4]
         make(os.path.join(sdir, f), out, newname, mode, eyes)
         print(f[:-4], '->', newname)
+    # mort "classique" (TROO I-M) : meme traitement que le gore (sang rouge garde, corps
+    # couche avec la peau), remplace la version tiree du set gele (flaque de glace)
+    for fr in 'IJKLM':
+        make(os.path.join(tdir, f'TROO{fr}0.png'), out, f'BZSN{fr}0', 'body', False)
+        print(f'TROO{fr}0 -> BZSN{fr}0')
+    # IMPC E n'existe pas dans Brutal Doom : copie de la jambe arrachee BZSL D0
+    import shutil
+    shutil.copy(os.path.join(out, 'BZSLD0.png'), os.path.join(out, 'BZSCE0.png'))
