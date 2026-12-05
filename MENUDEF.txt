@@ -165,7 +165,6 @@ Title "Frozen Addon Gameplay Options"
   Slider "Reward Rate", "CFzA_RewardRate", 1, 6, 1 , 0
   Slider "Blood sample drop rate", "CFzA_SampleDropMult", 0, 3, 0.25, 2
   Option "Inventory items", "CFzA_InventoryItems", "InventoryOption"
-  Option "Red scientist after killing him 3 times", "CFzA_RedScientistRevenge", "YesNo"
   Option "Red scientist instead of the scientist", "CFzA_RedScientistSpawn", "RedScientistSpawnValue"
   StaticText " "
   StaticText "------------------------------------------- Monsters ----------------------------------------------------"

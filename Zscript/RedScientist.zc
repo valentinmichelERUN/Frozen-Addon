@@ -11,8 +11,7 @@
 // - Seringue rouge au corps a corps : empoisonne (CFzA_RedSciPoison).
 // - Apparitions : remplace tres rarement le scientifique allie quand il
 //   apparait sur la map (CVar CFzA_RedScientistSpawn), et arrive 5 s apres le
-//   3e meurtre d'affilee du scientifique allie par un joueur (CVar
-//   CFzA_RedScientistRevenge).
+//   2e meurtre d'affilee du scientifique allie par un joueur (toujours actif).
 // - Jamais deux scientifiques (allie ou rouge) en meme temps : voir
 //   CFzA_RedScientistRules.
 // =============================================================================
@@ -33,6 +32,8 @@ class CFzA_RedScientistBase : Actor
 	const HUNT_COOLDOWN = 105;         // tics minimum entre deux teleportations de traque
 	const HUNT_MIN_DIST = 220;
 	const HUNT_MAX_DIST = 560;
+	const TAUNT_MIN_TICS = 8 * TICRATE;   // replique de chasse toutes les 8 a 16 s
+	const TAUNT_MAX_TICS = 16 * TICRATE;
 	const RETREAT_MIN_DIST = 450;      // apres la seringue
 	const RETREAT_MAX_DIST = 800;
 
@@ -40,6 +41,7 @@ class CFzA_RedScientistBase : Actor
 	int huntCooldown;
 	int lostSightTics;
 	bool tidChecked;
+	int nextTaunt;
 
 	override void Tick()
 	{
@@ -58,6 +60,7 @@ class CFzA_RedScientistBase : Actor
 				Retreat();
 			}
 			Aura();
+			Taunt();
 			if (teleCooldown > 0) teleCooldown--;
 			else if ((level.maptime % 3) == 0) CheckThreats();
 			Hunt();
@@ -95,6 +98,27 @@ class CFzA_RedScientistBase : Actor
 				0, 0, frandom[CFzA_RedSciFx](0.4, 1.0),
 				0, 0, 0, 0.8, 0.04);
 		}
+	}
+
+	// De temps en temps pendant qu'il chasse sa cible : "noo", "interesting",
+	// "fascinating", "ridiculous" (redscientist/chase, plus graves, SNDINFO.txt). La premiere
+	// arrive un moment apres sa replique de vue (SeeSound).
+	void Taunt()
+	{
+		Actor t = target;
+		if (!t || t.health <= 0 || InStateSequence(CurState, SpawnState))
+		{
+			nextTaunt = 0;
+			return;
+		}
+		if (nextTaunt == 0)
+		{
+			nextTaunt = level.maptime + random[CFzA_RedSciFx](TAUNT_MIN_TICS, TAUNT_MAX_TICS);
+			return;
+		}
+		if (level.maptime < nextTaunt) return;
+		nextTaunt = level.maptime + random[CFzA_RedSciFx](TAUNT_MIN_TICS, TAUNT_MAX_TICS);
+		if (!IsActorPlayingSound(CHAN_VOICE)) A_StartSound("redscientist/chase", CHAN_VOICE);
 	}
 
 	// Apres la piqure de seringue : il recule loin en se teleportant, a un
@@ -280,10 +304,10 @@ class CFzA_RedSciTeleportFog : Actor
 }
 
 // -----------------------------------------------------------------------------
-// "3 coups de grace d'affilee" : chaque fois qu'un joueur tue le scientifique
+// "2 coups de grace d'affilee" : chaque fois qu'un joueur tue le scientifique
 // allie, tous les joueurs recoivent un CFzA_SciKillCount (garde d'une map a
 // l'autre). Finir une quete (recompense a 5 echantillons) remet a zero
-// (CFzA_ResetSciKills, donne dans GiveReward de Scientist.dec). Au 3e,
+// (CFzA_ResetSciKills, donne dans GiveReward de Scientist.dec). Au 2e,
 // remise a zero et le scientifique rouge arrive 5 s plus tard.
 // -----------------------------------------------------------------------------
 class CFzA_SciKillCount : Inventory
@@ -314,13 +338,12 @@ class CFzA_ResetSciKills : Inventory
 
 class CFzA_RedScientistRevenge play
 {
-	const KILLS_NEEDED = 3;
+	const KILLS_NEEDED = 2;
 
 	// Appele par CFzA_ScientistBase.Die
 	static void ScientistKilled(Actor sci, Actor source)
 	{
 		if (!sci || !source || !source.player) return; // tue par un joueur seulement
-		if (CFzA_Script.CFzA_CVarInt('CFzA_RedScientistRevenge') == 0) return;
 
 		int kills = 0;
 		for (int i = 0; i < MAXPLAYERS; i++)
@@ -348,7 +371,7 @@ class CFzA_RedScientistRevenge play
 	}
 }
 
-// Arrivee du scientifique rouge, 5 s apres le 3e meurtre.
+// Arrivee du scientifique rouge, 5 s apres le 2e meurtre.
 // tracer = le joueur qui a tue ; position du script = la ou le scientifique est mort.
 class CFzA_RedSciArrival : CFzA_Script
 {
@@ -380,6 +403,7 @@ class CFzA_RedSciArrival : CFzA_Script
 			rs.target = pl;
 			rs.angle = rs.AngleTo(pl);
 			if (rs.SeeState) rs.SetState(rs.SeeState);
+			rs.A_StartSound(rs.SeeSound, CHAN_VOICE); // sa replique de vue (sans A_Look, elle ne partait pas)
 		}
 
 		Actor.Spawn("CFzA_RedSciTeleportFog", rs.pos, NO_REPLACE);

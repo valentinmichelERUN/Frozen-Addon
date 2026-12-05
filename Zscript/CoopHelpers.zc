@@ -138,7 +138,7 @@ class CFzA_ScientistBase : SwitchableDecoration
 		// a scientist who comes back later rolls a new element
 		CFzA_ScientistElement.Forget();
 		CFzA_ScientistTravel.Forget();
-		// 3e meurtre d'affilee par un joueur : le scientifique rouge arrive (RedScientist.zc)
+		// 2e meurtre d'affilee par un joueur : le scientifique rouge arrive (RedScientist.zc)
 		Actor killer = CFzA_PlayerBehind(source);
 		if (!killer) killer = CFzA_PlayerBehind(inflictor);
 		if (!killer && lastPlayerHit && level.maptime - lastPlayerHitTic <= KILL_CREDIT_TICS)

@@ -7,7 +7,6 @@ server int  CFzA_DisableFrostKnight = 0;
 server int  CFzA_DisableCryotron = 0;
 server int  CFzA_DisableIceImp = 0;
 server int  CFzA_RedScientistSpawn = 1;     // 0 = never, 1 = very rare (3 %), 2 = rare (8 %) instead of the scientist when he appears on a map
-server bool CFzA_RedScientistRevenge = true; // red scientist after the 3rd kill of the scientist in a row
 server int  CFzA_RewardOption = 0;
 server int  CFzA_InventoryItems = 1;
 server int  CFzA_StayFrozen = 0;
