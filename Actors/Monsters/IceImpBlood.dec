@@ -1,0 +1,14 @@
+// Sang de l'Ice Imp : eclats de glace + sang rouge de l'imp BD (Blood_Imp gere aussi
+// la detection tete / jambes pour les morts de BD).
+ACTOR IceImpBlood : Blood_Imp
+{
+	States
+	{
+	Spawn:
+		TNT1 A 0 NoDelay A_CustomMissile ("BlueFlareSpawn", 7, 0, random (0, 360), 2, random (0, 360))
+		TNT1 AA 0 A_CustomMissile ("XIceChunk1", 7, 0, random (0, 360), 2, random (0, 360))
+		TNT1 AA 0 A_CustomMissile ("XIceChunk2", 7, 0, random (0, 360), 2, random (0, 360))
+		TNT1 A 0 A_CustomMissile ("XIceChunk3", 7, 0, random (0, 360), 2, random (0, 360))
+		Goto Super::Spawn
+	}
+}

@@ -1,0 +1,53 @@
+
+ACTOR IceImp : DoomImp
+{
+
+	Scale 1.04
+	Health 80
+	Radius 16
+	Height 56
+	Mass 100
+	GibHealth 35
+	PainChance 255 
+	PainChance "Head", 256 
+	DamageFactor "Head", 1.3
+	damagefactor "HangingHook", 0 PainChance "Stealth", 255
+	PainChance "Taunt", 255	PainChance "Kick", 255	PainChance "Melee", 255
+	PainChance "Fatality", 255	PainChance "HelperMarineFatality", 255 Painchance "Slide", 256
+	damagefactor "TeleportRemover", 0.0	damagefactor "GibRemoving", 0.0
+	PainChance "ExplosiveImpact", 255 damagefactor "FallInLava", 500.0
+	damagefactor "Avoid", 0.0 DamageFactor "Fatality", 5.0 	DamageFactor "PussyGrab", 50.0	damagefactor "Trample", 1.5
+	damagefactor "KillMeBot", 0.0	damagefactor "SSG", 50.0	damagefactor "Crush", 10.0
+	DamageFactor "CauseSplash", 0.0 DamageFactor "CauseObjectsToSplashSlime", 0.0 DamageFactor "CauseObjectsToSplashNukage", 0.0
+	DamageFactor "CauseObjectsToSplashBlood", 0.0 DamageFactor "CauseObjectsToSplashLava", 0.0
+	DamageFactor "ExtremePunches", 2.0 DamageFactor "ExtremeKicks", 2.0
+	damagefactor "Shotgun", 1.8
+	PainChance "LowKick", 255
+	DamageFactor "Fire", 1.5
+	DamageFactor "Ice", 0
+	DamageFactor "Freeze", 0
+	Species "Imps"
+	DeathHeight 4
+	BurnHeight 0
+	damagefactor "Blood", 0.0 damagefactor "BlueBlood", 0.0 damagefactor "GreenBlood", 0.0
+	SeeSound "imp/sight"
+	PainSound "imp/pain"
+	DeathSound "imp/death"
+	ActiveSound "imp/active"
+	damagefactor "SSG", 5.0
+	damagefactor "explosiveimpact", 1.5
+	+FLOORCLIP
+	+MISSILEMORE
+	+SLIDESONWALLS
+	+RANDOMIZE
+	+MTHRUSPECIES
+	PainChance "Trample", 255
+	Speed 6
+	FastSpeed 12
+	+USEKILLSCRIPTS
+	BloodType "IceImpBlood", "Blood_Imp_Saw", "SawBlood"
+	Obituary "%o was taken down by an Ice Imp."
+	HitObituary "%o was lacerated by an Ice Imp."
+	Tag "Ice Imp"
+  
+}
