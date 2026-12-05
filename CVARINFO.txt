@@ -14,3 +14,5 @@ server int  CFzA_RewardRate = 3;
 server int  CFzA_DebrisAmount = 1;
 
 server float CFzA_SampleDropMult = 1.0;
+
+user int CFzA_SciHudPos = 0;          // scientist HUD bar (without CatsVisor): 0 = top centre, 1 = top right, 2 = top left
