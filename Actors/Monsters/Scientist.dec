@@ -25,7 +25,10 @@ ACTOR Scientist : CFzA_ScientistBase // ZScript (CoopHelpers.zc) : master = joue
 	PainChance "Kick", 255
 	PainChance "Lightning", 0
 	Monster
-	Species "Marines"
+	// Plus de l'espece "Marines" du joueur : avec MTHRUSPECIES (joueur), ses balles
+	// traversaient le scientifique ; seules les explosions le blessaient.
+	// Le joueur passe toujours a travers lui (CanCollideWith, CoopHelpers.zc).
+	Species "Scientist"
 	Scale 0.90
 	+FLOORCLIP
 	+QUICKTORETALIATE
@@ -37,7 +40,6 @@ ACTOR Scientist : CFzA_ScientistBase // ZScript (CoopHelpers.zc) : master = joue
 	+FIXMAPTHINGPOS
 	+USESPECIAL
 	-THRUSPECIES
-	+DONTHARMSPECIES
 	+NOTAUTOAIMED
 	+NOBLOCKMONST
 	+NOINFIGHTING

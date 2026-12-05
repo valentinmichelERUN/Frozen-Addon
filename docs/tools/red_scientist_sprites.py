@@ -6,8 +6,8 @@ from PIL import Image
 src='/home/user/Frozen-Addon/Sprites/Monsters/Scientist'
 dst='/home/user/Frozen-Addon/Sprites/Monsters/RedScientist'
 os.makedirs(dst, exist_ok=True)
-MAP={'SZTW':'XRSW','SZF1':'XRSF','SZTP':'XRSP'}
-FRAMES={'SZTW':'ABCD','SZF1':'ABF','SZTP':'A'}
+MAP={'SZTW':'XRSW','SZF1':'XRSF','SZTP':'XRSP','SZZH':'XRSH'}
+FRAMES={'SZTW':'ABCD','SZF1':'ABF','SZTP':'A','SZZH':'ABCD'}
 def lum(p): return (p[0]+p[1]+p[2])/3
 def headbox(im):
     px=im.load(); W,H=im.size
@@ -52,6 +52,12 @@ for pre,new in MAP.items():
                             pi[x,y]=pc[x,y]; n+=1
             else:
                 n=redeyes(im, headbox(im))
+        if pre=='SZZH':  # seringue : liquide bleu -> rouge (la chemise, bleu clair, n'est pas touchee)
+            pz=im.load()
+            for y in range(im.height):
+                for x in range(im.width):
+                    r,g,b,a=pz[x,y]
+                    if a and b-r>110: pz[x,y]=(b,int(g*0.4),r,a)
         im.save(f'{dst}/{new+name[4:]}'); print(new+name[4:],n)
 for f in sorted(glob.glob('/home/user/Frozen-Addon/Sprites/Effects/TELP*.png')):
     im=Image.open(f).convert('RGBA'); px=im.load()

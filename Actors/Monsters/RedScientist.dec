@@ -1,11 +1,12 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////
 //	RED SCIENTIST (enemy)
 //	Hostile version of the scientist: red eyes, red aura, lightning shots only, fast, 500 HP,
-//	teleports (red smoke) to dodge the player's shots and to get the player back in sight.
+//	teleports (red smoke) to dodge the player's shots and to get the player back in sight,
+//	stabs with a poisoned red syringe up close (CFzA_RedSciPoison).
 //	The aura particles, the dodge teleports and his spawning are in Zscript/RedScientist.zc
 //	(CFzA_RedScientistBase); the red light is in GLDEFS.txt.
-//	Sprites: Sprites/Monsters/RedScientist (XRSW walk, XRSF fire, XRSP pain = the scientist's
-//	SZTW / SZF1 / SZTP with red glasses; RTLP = red TELP). Corpses reuse the scientist's ones.
+//	Sprites: Sprites/Monsters/RedScientist (XRSW walk, XRSF fire, XRSP pain, XRSH syringe = the
+//	scientist's SZTW / SZF1 / SZTP / SZZH with red glasses and a red syringe; RTLP = red TELP). Corpses reuse the scientist's ones.
 ////////////////////////////////////////////////////////////////////////////////////////////////
 
 ACTOR CFzA_RedScientist : CFzA_RedScientistBase
@@ -60,6 +61,17 @@ ACTOR CFzA_RedScientist : CFzA_RedScientistBase
 		Goto MissileLoop
 	MissileEnd:
 		XRSF A 4
+		Goto See
+	Melee: // seringue rouge empoisonnee
+		XRSH A 4 A_FaceTarget
+		XRSH B 5 A_FaceTarget
+		XRSH D 3 A_CustomMeleeAttack(random(4, 8), "MedShot", "", "Melee")
+		TNT1 A 0 A_JumpIfCloser(80, "MeleePoison") // la piqure a porte : poison
+		Goto MeleeEnd
+	MeleePoison:
+		TNT1 A 0 A_GiveInventory("CFzA_RedSciPoison", 1, AAPTR_TARGET)
+	MeleeEnd:
+		XRSH C 6
 		Goto See
 	Pain:
 		XRSP A 3

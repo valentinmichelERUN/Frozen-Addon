@@ -146,6 +146,24 @@ class CFzA_ScientistBase : SwitchableDecoration
 		Super.Tick();
 	}
 
+	// Il n'est plus de l'espece "Marines" (pour que les balles des joueurs le
+	// touchent) : on garde sa protection d'avant contre les marines allies de
+	// Brutal Doom (meme espece que lui jusque-la, DONTHARMSPECIES).
+	override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle)
+	{
+		if (source && !source.player && source != self && source.Species == 'Marines')
+			return 0;
+		return Super.DamageMobj(inflictor, source, damage, mod, flags, angle);
+	}
+
+	// Les joueurs passent a travers lui comme avant (ils etaient de la meme
+	// espece), mais leurs tirs le touchent maintenant.
+	override bool CanCollideWith(Actor other, bool passive)
+	{
+		if (other && other.player) return false;
+		return Super.CanCollideWith(other, passive);
+	}
+
 	override void Activate(Actor activator)
 	{
 		if (IsValidLeader(activator)) master = activator;
