@@ -195,3 +195,23 @@ ACTOR CFzA_SciMuzzleLightning : CFzA_SciMuzzleBase
 		Stop
 	}
 }
+
+////////////////////////////////////////////////////////////////////////////////////////////////
+//	Red scientist (enemy, Actors/Monsters/RedScientist.dec): the same lightning tracer, same
+//	faint trail and same impact (shockwave + zaps), but never the small seeking arc
+//	(LightningMissile1 is friendly to the players' side).
+////////////////////////////////////////////////////////////////////////////////////////////////
+ACTOR CFzA_RedSciTracer : CFzA_SciTracerLightning
+{
+	States
+	{
+	Crash:
+	XDeath:
+	Death:
+		TNT1 A 0 A_SpawnItemEx("BlueRicoChet", 0, 0, 0, 0, 0, 0, 0, SXF_NOCHECKPOSITION)
+		TNT1 A 0 A_SpawnItemEx("MiniBlueShockWave", 0, 0, 0, 0, 0, 0, random(-180, 180), SXF_NOCHECKPOSITION)
+		TNT1 AA 0 A_SpawnItemEx("StunLightningsSmall", 0, 0, random(-6, 6), 0, 0, 0, random(-180, 180), SXF_NOCHECKPOSITION)
+		TNT1 A 1
+		Stop
+	}
+}

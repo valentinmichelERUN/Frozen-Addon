@@ -114,6 +114,8 @@ class CFzA_ScientistBase : SwitchableDecoration
 		// a scientist who comes back later rolls a new element
 		CFzA_ScientistElement.Forget();
 		CFzA_ScientistTravel.Forget();
+		// 3e meurtre d'affilee par un joueur : le scientifique rouge arrive (RedScientist.zc)
+		CFzA_RedScientistRevenge.ScientistKilled(self, source);
 		Super.Die(source, inflictor, dmgflags, MeansOfDeath);
 	}
 

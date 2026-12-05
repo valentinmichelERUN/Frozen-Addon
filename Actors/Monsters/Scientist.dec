@@ -609,6 +609,7 @@ ACTOR Scientist : CFzA_ScientistBase // ZScript (CoopHelpers.zc) : master = joue
 	GiveReward:
 		TNT1 A 0 A_GiveInventory("CFzA_TakeQuestGivenAll")
 		TNT1 A 0 A_TakeInventory("ScientistGaveQuest") // quete terminee : ne plus redonner QuestGiven
+		TNT1 A 0 A_GiveInventory("CFzA_ResetSciKills") // quete terminee : le compteur de meurtres du scientifique repart a zero (RedScientist.zc)
 		TNT1 A 0 A_SpawnItemEx("CFzA_RemoveScientistAlly", 0, 0, 0, 0, 0, 0, 0, SXF_SETMASTER|SXF_NOCHECKPOSITION|SXF_ORIGINATOR)
 		TNT1 A 0 A_ChangeFlag("PUSHABLE",0)
 		TNT1 A 0 A_FaceTarget

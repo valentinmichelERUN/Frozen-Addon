@@ -4,6 +4,7 @@ GameInfo
 	AddEventHandlers = "MonsterDetectionEvent"
 	AddEventHandlers = "FzA_DebrisHandler"
 	AddEventHandlers = "CFzA_PlayerScripts" // replaces the old ACS ENTER scripts
+	AddEventHandlers = "CFzA_RedScientistEvents" // red scientist: rare chaingunner replacement
 
 	menufontcolor_title = "CYAN"
 	menufontcolor_label = "LIGHTBLUE"

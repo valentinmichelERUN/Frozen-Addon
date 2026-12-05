@@ -6,6 +6,8 @@ server int  CFzA_DisableFrostBaron = 0;
 server int  CFzA_DisableFrostKnight = 0;
 server int  CFzA_DisableCryotron = 0;
 server int  CFzA_DisableIceImp = 0;
+server int  CFzA_RedScientistSpawn = 1;     // 0 = never, 1 = very rare (1.5 %), 2 = rare (5 %) instead of a chaingunner
+server bool CFzA_RedScientistRevenge = true; // red scientist after the 3rd kill of the scientist in a row
 server int  CFzA_RewardOption = 0;
 server int  CFzA_InventoryItems = 1;
 server int  CFzA_StayFrozen = 0;
