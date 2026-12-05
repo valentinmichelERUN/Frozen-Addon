@@ -227,6 +227,8 @@ redscientist/sight3	"Sounds/Scientist/advance.wav"
 redscientist/sight4	"Sounds/Scientist/stooop"
 redscientist/sight5	"Sounds/Scientist/dontwannadie"
 $random redscientist/sight	{ redscientist/sight1 redscientist/sight2 redscientist/sight3 redscientist/sight4 redscientist/sight5 }
+redscientist/inject	"Sounds/Scientist/medshot4.wav"
+$pitchset redscientist/inject 0.62
 $pitchset redscientist/pain 0.72
 $pitchset redscientist/death0 0.72
 $pitchset redscientist/death1 0.72

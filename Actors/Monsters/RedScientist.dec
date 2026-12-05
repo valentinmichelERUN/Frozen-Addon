@@ -65,13 +65,16 @@ ACTOR CFzA_RedScientist : CFzA_RedScientistBase
 	Melee: // seringue rouge empoisonnee
 		XRSH A 4 A_FaceTarget
 		XRSH B 5 A_FaceTarget
-		XRSH D 3 A_CustomMeleeAttack(random(4, 8), "MedShot", "", "Melee")
+		XRSH D 3 A_CustomMeleeAttack(random(4, 8), "redscientist/inject", "", "Melee")
 		TNT1 A 0 A_JumpIfCloser(80, "MeleePoison") // la piqure a porte : poison
 		Goto MeleeEnd
 	MeleePoison:
 		TNT1 A 0 A_GiveInventory("CFzA_RedSciPoison", 1, AAPTR_TARGET)
+		TNT1 A 0 A_PlaySound("FLECH4", CHAN_AUTO, 0.6) // petit bruit de chair a la piqure
 	MeleeEnd:
-		XRSH C 6
+		XRSH C 16
+		// puis il se teleporte plus loin, en gardant le joueur en vue (RedScientist.zc)
+		TNT1 A 0 A_GiveInventory("CFzA_RedSciRetreatToken")
 		Goto See
 	Pain:
 		XRSP A 3
