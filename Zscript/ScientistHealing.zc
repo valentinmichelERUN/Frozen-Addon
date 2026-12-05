@@ -3,7 +3,8 @@
 // - chaque echantillon donne le soigne de 30 % de sa vie max (un echantillon
 //   pur compte pour UN echantillon ici, meme s'il vaut 2 points de quete) ;
 // - sous 15 % de vie, il va ramasser un objet de soin proche (stimpack,
-//   medikit, sphere, berserk... y compris les versions de Brutal Doom) et
+//   medikit, bonus de vie... y compris les versions de Brutal Doom ; jamais
+//   les spheres ni le berserk) et
 //   repasse a 100 %, quel que soit l'objet.
 // Le soin quand le joueur le frappe (HealThing(30) dans Pain.Kick) est retire
 // dans Scientist.dec.
@@ -36,26 +37,44 @@ class CFzA_ScientistHealing play
 
 	// ---- Objets de soin -------------------------------------------------------
 
-	// Objet de soin, quel qu'il soit : Health / HealthPickup, ou une classe
-	// qui remplace (elle ou un parent) un objet de soin de Doom. Brutal Doom
-	// remplace la Soulsphere, la Megasphere et le Berserk par des
-	// CustomInventory (LifeSphere, EnergySphere, BerserkPack).
+	// Objet de soin : Health / HealthPickup, ou une classe qui remplace (elle
+	// ou un parent) un objet de soin de Doom (Stimpack2, Medikit2, HealthPlus
+	// de Brutal Doom...). Valentin (2026-12-05) : jamais les spheres
+	// (Soulsphere, Megasphere) ni le Berserk, ni leurs versions Brutal Doom
+	// (LifeSphere, EnergySphere, BerserkPack) : elles restent pour le joueur.
+	static bool IsForbiddenClass(class<Actor> c)
+	{
+		return (class<Soulsphere>)(c) != null || (class<Megasphere>)(c) != null
+			|| (class<MegasphereHealth>)(c) != null || (class<Berserk>)(c) != null;
+	}
+
+	// Filet de securite pour les spheres / berserk d'autres mods qui ne
+	// remplacent rien : on regarde aussi le nom de la classe.
+	static bool HasForbiddenName(Inventory it)
+	{
+		String n = it.GetClassName();
+		n = n.MakeLower();
+		return n.IndexOf("sphere") >= 0 || n.IndexOf("berserk") >= 0;
+	}
+
 	static bool IsHealthItem(Inventory it)
 	{
-		if (it is 'Health' || it is 'HealthPickup') return true;
+		if (HasForbiddenName(it)) return false;
+		bool heals = it is 'Health' || it is 'HealthPickup';
 		class<Actor> c = it.GetClass();
 		for (int i = 0; i < 8 && c; i++)
 		{
+			if (IsForbiddenClass(c)) return false;
 			class<Actor> rep = Actor.GetReplacee(c);
 			if (rep && rep != c)
 			{
-				if ((class<Health>)(rep) != null || (class<HealthPickup>)(rep) != null
-					|| (class<Megasphere>)(rep) != null || (class<Berserk>)(rep) != null)
-					return true;
+				if (IsForbiddenClass(rep)) return false;
+				if ((class<Health>)(rep) != null || (class<HealthPickup>)(rep) != null)
+					heals = true;
 			}
 			c = (class<Actor>)(c.GetParentClass());
 		}
-		return false;
+		return heals;
 	}
 
 	// Un objet pose au sol, ramassable (pas porte, pas en attente de respawn)
