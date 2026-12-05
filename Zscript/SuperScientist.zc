@@ -1,0 +1,518 @@
+// =============================================================================
+// Super scientifique (ALLIE) : logique ZScript.
+// L'acteur jouable est CFzA_SuperScientist (Actors/Monsters/SuperScientist.dec),
+// qui herite de CFzA_SuperScientistBase ci-dessous (meme principe que le
+// scientifique rouge). Le DECORATE n'appelle AUCUNE fonction d'ici : tout part
+// de Tick(), DamageMobj() et CanCollideWith().
+//
+// C'est le scientifique rouge en bleu clair, mais du cote du joueur :
+// - Arrivee : apres avoir donne sa recompense, le scientifique est parfois
+//   remplace par lui (CVar CFzA_SuperScientistChance, 5 % par defaut ; tirage
+//   dans GiveReward de Scientist.dec, script CFzA_SuperScientistSwap).
+// - Il suit son joueur (master), combat les monstres a ses cotes (tirs avec
+//   l'element du scientifique qu'il remplace : normal, glace, feu ou foudre ;
+//   seringue bleue qui gele de l'interieur), et repart au bout de
+//   4 minutes dans la fumee de teleportation d'origine, en bleu clair.
+// - Teleportations : esquive des projectiles de monstres, traque d'une cible
+//   perdue de vue (pas trop loin du joueur), retour pres du joueur s'il est
+//   trop loin ou hors de vue, et sortie d'un coin ou il serait coince.
+// - Les joueurs et leurs tirs passent a travers lui ; il ne prend aucun degat
+//   des joueurs ni des allies (espece "Marines", comme les Marines allies de
+//   Brutal Doom).
+// - Il compte comme "un scientifique" pour la regle "un seul a la fois"
+//   (CFzA_RedScientistRules) : le scientifique normal revient apres son depart.
+// =============================================================================
+
+class CFzA_SuperScientistBase : Actor
+{
+	// ---- Reglages ----------------------------------------------------------
+	const LIFE_TICS = 240 * TICRATE;   // 4 minutes a nos cotes
+	const TELE_COOLDOWN = 45;
+	const DODGE_MISSILE_CHANCE = 150;  // /256, projectile de monstre qui arrive sur lui
+	const DODGE_HIT_CHANCE = 80;       // /256, apres avoir ete touche par un monstre
+	const DODGE_MIN_DIST = 140;
+	const DODGE_MAX_DIST = 320;
+	const AURA_RADIUS = 20;
+	const HUNT_LOST_TICS = 35;         // cible hors de vue ~1 s : il se teleporte pres d'elle
+	const HUNT_COOLDOWN = 105;
+	const HUNT_MIN_DIST = 200;
+	const HUNT_MAX_DIST = 480;
+	const ENEMY_MAX_FROM_LEADER = 1200; // il ne part pas chasser plus loin que ca du joueur
+	const FOLLOW_NEAR = 110;           // il s'arrete a cette distance du joueur...
+	const FOLLOW_START = 200;          // ...et se remet a le suivre au-dela
+	const LEADER_TELE_DIST = 1400;     // trop loin du joueur : teleportation pres de lui
+	const LEADER_LOST_TICS = 5 * TICRATE; // joueur hors de vue 5 s (et a plus de 400) : idem
+	const STUCK_TICS = 70;
+
+	int lifeTics;
+	bool leaving;
+	int teleCooldown;
+	int huntCooldown;
+	int lostSightTics;
+	int leaderLostTics;
+	int stuckTics;
+	Vector2 lastXY;
+
+	override void Tick()
+	{
+		if (health > 0 && !bDormant && !IsFrozen() && !leaving)
+		{
+			lifeTics++;
+			if (lifeTics >= LIFE_TICS)
+			{
+				Leave();
+			}
+			else
+			{
+				UpdateLeader();
+				Aura();
+				if (teleCooldown > 0) teleCooldown--;
+				else if ((level.maptime % 3) == 0) CheckThreats();
+				Hunt();
+				Follow();
+				CheckStuck();
+			}
+		}
+		else if (leaving && health > 0)
+		{
+			Aura();
+		}
+		Super.Tick();
+	}
+
+	// ---- Joueur suivi ------------------------------------------------------
+	// master = le joueur qui a recu la recompense ; s'il est mort ou parti,
+	// le joueur vivant le plus proche.
+	void UpdateLeader()
+	{
+		if (master && master.player && master.health > 0) return;
+		if ((level.maptime % TICRATE) != 0 && master) return;
+		Actor pl = CFzA_Coop.ClosestLivingPlayer(self);
+		if (pl)
+		{
+			master = pl;
+			SetFriendPlayer(pl.player);
+		}
+	}
+
+	bool HasEnemy()
+	{
+		return target && target.health > 0 && target != master && !target.player
+			&& target.bShootable && !IsFriend(target);
+	}
+
+	// ---- Depart au bout de 4 minutes -------------------------------------
+	void Leave()
+	{
+		leaving = true;
+		target = null;
+		bInvulnerable = true;
+		bNoPain = true;
+		bShootable = false;
+		vel = (0, 0, 0);
+		if (master) angle = AngleTo(master);
+		SetStateLabel("Leave"); // pose de depart puis fumee (SuperScientist.dec)
+	}
+
+	// Particules bleu clair qui tournent et montent autour de lui
+	void Aura()
+	{
+		if (level.maptime % 2) return;
+		for (int i = 0; i < 2; i++)
+		{
+			double a = frandom[CFzA_SupSciFx](0, 360);
+			double r = AURA_RADIUS * frandom[CFzA_SupSciFx](0.7, 1.1);
+			A_SpawnParticle("7FD8FF", SPF_FULLBRIGHT, 20, frandom[CFzA_SupSciFx](2.5, 4.5), 0,
+				cos(a) * r, sin(a) * r, frandom[CFzA_SupSciFx](2, height - 4),
+				0, 0, frandom[CFzA_SupSciFx](0.4, 1.0),
+				0, 0, 0, 0.8, 0.04);
+		}
+	}
+
+	// ---- Suivre le joueur --------------------------------------------------
+	// Sans ennemi, l'etat See (A_Chase) le ferait errer : on le passe en
+	// "Follow" (il marche vers le joueur, pas a pas, ici) ou au repos (Spawn,
+	// A_Look qui cherche les monstres) quand il est pres du joueur.
+	void Follow()
+	{
+		Actor ld = master;
+		if (!ld || ld.health <= 0) return;
+		bool inSee = InStateSequence(CurState, SeeState);
+		bool inIdle = InStateSequence(CurState, SpawnState);
+		State followSt = FindState("Follow");
+		bool inFollow = followSt && InStateSequence(CurState, followSt);
+		if (!inSee && !inIdle && !inFollow) return; // tir, douleur, seringue...
+
+		double d = Distance2D(ld);
+
+		// Trop loin du joueur, ou hors de sa vue depuis un moment : il revient
+		bool seesLeader = CheckSight(ld, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY);
+		if (seesLeader || d < 400) leaderLostTics = 0;
+		else leaderLostTics++;
+		if (d > LEADER_TELE_DIST || (leaderLostTics > LEADER_LOST_TICS && !HasEnemy()))
+		{
+			if (TeleportToLeader()) return;
+		}
+
+		if (HasEnemy())
+		{
+			// la cible l'entraine trop loin du joueur : il la laisse
+			if (target.Distance2D(ld) > ENEMY_MAX_FROM_LEADER)
+			{
+				target = null;
+			}
+			else
+			{
+				if (!inSee) SetState(SeeState);
+				return;
+			}
+		}
+		target = null;
+
+		// cherche des monstres autour (A_Look le fait deja au repos)
+		if (inFollow && (level.maptime % 8) == 0 && LookForEnemies(true) && HasEnemy()
+			&& target.Distance2D(ld) <= ENEMY_MAX_FROM_LEADER)
+		{
+			SetState(SeeState);
+			return;
+		}
+		if (!HasEnemy()) target = null;
+
+		if (d > FOLLOW_START || (inFollow && d > FOLLOW_NEAR))
+		{
+			if (!inFollow) SetState(followSt);
+			if ((level.maptime % 2) == 0) FollowStep(ld);
+		}
+		else if (!inIdle)
+		{
+			angle = AngleTo(ld);
+			SetState(SpawnState);
+		}
+	}
+
+	// Un pas vers le joueur (vitesse de marche normale, comme A_Chase)
+	void FollowStep(Actor ld)
+	{
+		if (movecount > 0)
+		{
+			movecount--;
+			if (!MonsterMove()) movecount = 0;
+		}
+		else
+		{
+			double a = AngleTo(ld);
+			if (a < 0) a += 360;
+			movedir = int((a + 22.5) / 45) % 8;
+			if (!MonsterMove())
+			{
+				// bloque : on cherche un autre chemin (NewChaseDir vise 'target')
+				Actor old = target;
+				target = ld;
+				NewChaseDir();
+				target = old;
+			}
+		}
+		if (movedir < 8) angle = movedir * 45;
+	}
+
+	bool TeleportToLeader()
+	{
+		Actor ld = master;
+		if (!ld || teleCooldown > 0) return false;
+		Vector3 oldPos = pos;
+		for (int tries = 0; tries < 24; tries++)
+		{
+			double ang = ld.angle + 180 + frandom[CFzA_SupSci](-100, 100);
+			double dist = frandom[CFzA_SupSci](64, 200);
+			if (CFzA_RedScientistBase.TryMoveTo(self, ld.pos.xy + AngleToVector(ang, dist), ld, ld.floorz, 64))
+			{
+				TeleportFx(oldPos, pos);
+				angle = ld.angle;
+				leaderLostTics = 0;
+				teleCooldown = TELE_COOLDOWN;
+				return true;
+			}
+		}
+		teleCooldown = 20; // pas de place : on reessaie un peu plus tard
+		return false;
+	}
+
+	// ---- Combat --------------------------------------------------------------
+	override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle)
+	{
+		// rien des joueurs ni des allies (explosions, coups de pied, Marines
+		// allies de Brutal Doom...), ni de ses propres tirs
+		if (source && (source == self || source.player || source.bFriendly || source.species == 'Marines'))
+			return 0;
+		if (inflictor && inflictor != source && inflictor.target
+			&& (inflictor.target.player || inflictor.target == self))
+			return 0;
+		int dmg = Super.DamageMobj(inflictor, source, damage, mod, flags, angle);
+		if (health > 0 && source && source != self && teleCooldown <= 0
+			&& random[CFzA_SupSci](0, 255) < DODGE_HIT_CHANCE)
+		{
+			Dodge(source);
+		}
+		return dmg;
+	}
+
+	// Les joueurs passent a travers lui
+	override bool CanCollideWith(Actor other, bool passive)
+	{
+		if (other && other.player) return false;
+		return Super.CanCollideWith(other, passive);
+	}
+
+	override void Die(Actor source, Actor inflictor, int dmgflags, Name MeansOfDeath)
+	{
+		for (int c = CHAN_WEAPON; c <= 7; c++) A_StopSound(c);
+		Super.Die(source, inflictor, dmgflags, MeansOfDeath);
+	}
+
+	// Projectile d'un monstre qui arrive sur lui : il esquive
+	void CheckThreats()
+	{
+		let it = BlockThingsIterator.Create(self, 320);
+		while (it.Next())
+		{
+			let mo = it.thing;
+			if (!mo || !mo.bMissile || !mo.target || mo.target.player || mo.target.bFriendly
+				|| mo.target == self || mo.target.species == 'Marines')
+				continue;
+			double spd = mo.vel.Length();
+			if (spd < 1) continue;
+			Vector3 toMe = Vec3To(mo) * -1;
+			double d = toMe.Length();
+			if (d < 1 || d > 320) continue;
+			if ((mo.vel dot toMe) / (spd * d) < 0.9) continue;
+			if (random[CFzA_SupSci](0, 255) < DODGE_MISSILE_CHANCE)
+			{
+				Dodge(mo.target);
+				return;
+			}
+		}
+	}
+
+	// Teleportation sur le cote (par rapport a 'from'), fumee bleu clair
+	bool Dodge(Actor from)
+	{
+		Vector3 oldPos = pos;
+		double base = from ? from.AngleTo(self) : angle;
+		for (int t = 0; t < 16; t++)
+		{
+			double side = random[CFzA_SupSci](0, 1) ? 1 : -1;
+			double ang = base + side * frandom[CFzA_SupSci](55, 125);
+			double dist = frandom[CFzA_SupSci](DODGE_MIN_DIST, DODGE_MAX_DIST);
+			if (CFzA_RedScientistBase.TryMoveTo(self, pos.xy + AngleToVector(ang, dist), from, floorz, 96))
+			{
+				TeleportFx(oldPos, pos);
+				teleCooldown = TELE_COOLDOWN;
+				if (from && from.health > 0 && !from.player && !IsFriend(from)) target = from;
+				if (target) angle = AngleTo(target);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	// Cible hors de vue depuis un moment : teleportation pres d'elle, en vue
+	void Hunt()
+	{
+		if (huntCooldown > 0) huntCooldown--;
+		if (!HasEnemy() || !InStateSequence(CurState, SeeState))
+		{
+			lostSightTics = 0;
+			return;
+		}
+		if ((level.maptime % 5) != 0) return;
+		Actor t = target;
+		if (CheckSight(t, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY))
+		{
+			lostSightTics = 0;
+			return;
+		}
+		lostSightTics += 5;
+		if (lostSightTics < HUNT_LOST_TICS || huntCooldown > 0 || teleCooldown > 0) return;
+		if (master && t.Distance2D(master) > ENEMY_MAX_FROM_LEADER) return;
+
+		Vector3 oldPos = pos;
+		for (int tries = 0; tries < 24; tries++)
+		{
+			double ang = frandom[CFzA_SupSci](0, 360);
+			double dist = frandom[CFzA_SupSci](HUNT_MIN_DIST, HUNT_MAX_DIST);
+			if (CFzA_RedScientistBase.TryMoveTo(self, t.pos.xy + AngleToVector(ang, dist), t, t.floorz, 96))
+			{
+				TeleportFx(oldPos, pos);
+				angle = AngleTo(t);
+				lostSightTics = 0;
+				huntCooldown = HUNT_COOLDOWN;
+				teleCooldown = TELE_COOLDOWN / 2;
+				if (MissileState) SetState(MissileState);
+				return;
+			}
+		}
+		huntCooldown = 20;
+	}
+
+	// Coince (il marche mais ne bouge plus depuis ~2 s) : pres du joueur
+	void CheckStuck()
+	{
+		State followSt = FindState("Follow");
+		bool walking = InStateSequence(CurState, SeeState) || (followSt && InStateSequence(CurState, followSt));
+		if (!walking || !master)
+		{
+			stuckTics = 0;
+			lastXY = pos.xy;
+			return;
+		}
+		if ((pos.xy - lastXY).Length() < 0.5) stuckTics++;
+		else stuckTics = 0;
+		lastXY = pos.xy;
+		if (stuckTics < STUCK_TICS) return;
+		stuckTics = 0;
+		teleCooldown = 0;
+		TeleportToLeader();
+	}
+
+	static void TeleportFx(Vector3 from, Vector3 to)
+	{
+		Actor.Spawn("CFzA_SuperSciTeleportFog", from, NO_REPLACE);
+		Actor.Spawn("CFzA_SuperSciTeleportFog", to, NO_REPLACE);
+	}
+}
+
+// Fumee de teleportation d'origine du scientifique (TELP), en bleu clair (XSTP)
+class CFzA_SuperSciTeleportFog : Actor
+{
+	Default
+	{
+		+NOBLOCKMAP
+		+NOTELEPORT
+		+NOGRAVITY
+		+NOINTERACTION
+		+DONTSPLASH
+		RenderStyle "Add";
+		XScale 0.50;
+		YScale 0.85;
+	}
+	States
+	{
+	Spawn:
+		XSTP A 0 NoDelay A_StartSound("DSTELEP2", CHAN_BODY);
+		XSTP ABCCCCDEF 2 Bright;
+		Stop;
+	}
+}
+
+// -----------------------------------------------------------------------------
+// Seringue bleue : injection glacee. Donnee au monstre pique par le super
+// scientifique (SuperScientist.dec). 4 degats "Ice" toutes les 0,4 s pendant
+// 8 s : un monstre tue par l'injection gele (Death.Ice).
+// -----------------------------------------------------------------------------
+class CFzA_SuperSciCryo : Inventory
+{
+	const CRYO_TICS = 8 * TICRATE;
+	const CRYO_PERIOD = 14;
+	const CRYO_DAMAGE = 4;
+
+	int timeLeft;
+
+	Default
+	{
+		+INVENTORY.UNDROPPABLE
+		+INVENTORY.UNTOSSABLE
+		Inventory.MaxAmount 1;
+	}
+
+	override void AttachToOwner(Actor other)
+	{
+		Super.AttachToOwner(other);
+		timeLeft = CRYO_TICS;
+	}
+
+	override bool HandlePickup(Inventory item)
+	{
+		if (item.GetClass() == GetClass())
+		{
+			timeLeft = CRYO_TICS;
+			item.bPickupGood = true;
+			return true;
+		}
+		return Super.HandlePickup(item);
+	}
+
+	override void Tick()
+	{
+		if (!Owner || Owner.health <= 0 || timeLeft <= 0 || Owner.player)
+		{
+			Destroy();
+			return;
+		}
+		if ((timeLeft % CRYO_PERIOD) == 0)
+		{
+			Owner.A_SpawnParticle("9FE6FF", SPF_FULLBRIGHT, 16, 4, 0,
+				frandom[CFzA_SupSciFx](-8, 8), frandom[CFzA_SupSciFx](-8, 8), Owner.height * 0.6,
+				0, 0, 0.6);
+			Owner.DamageMobj(null, null, CRYO_DAMAGE, 'Ice', DMG_NO_ARMOR | DMG_THRUSTLESS);
+		}
+		timeLeft--;
+	}
+}
+
+// -----------------------------------------------------------------------------
+// Remplacement du scientifique par le super scientifique, lance par l'etat
+// SuperSwap de Scientist.dec (apres la recompense, a la place de la phrase de
+// depart). master = le scientifique, qui disparait dans sa fumee d'origine ;
+// le super scientifique apparait a sa place un instant plus tard.
+// -----------------------------------------------------------------------------
+class CFzA_SuperScientistSwap : CFzA_Script
+{
+	const APPEAR_DELAY = 14;
+	Actor leader;
+	class<Inventory> element; // element de tir du scientifique (ScientistElement.zc)
+
+	override bool Run()
+	{
+		if (scriptTics == 0)
+		{
+			if (master)
+			{
+				// le scientifique ne bloque plus la place
+				master.bSolid = false;
+				master.bShootable = false;
+				Actor t = master.target;
+				if (t && t.player && t.health > 0) leader = t;
+				else if (master.master && master.master.player && master.master.health > 0) leader = master.master;
+				angle = master.angle;
+				// classe exacte (Fire et Lightning heritent de Ice)
+				if (HasExact(master, "CFzA_SciElementIce")) element = "CFzA_SciElementIce";
+				else if (HasExact(master, "CFzA_SciElementFire")) element = "CFzA_SciElementFire";
+				else if (HasExact(master, "CFzA_SciElementLightning")) element = "CFzA_SciElementLightning";
+			}
+			return true;
+		}
+		if (scriptTics < APPEAR_DELAY) return true;
+
+		if (!leader || !leader.player || leader.health <= 0) leader = CFzA_Coop.ClosestLivingPlayer(self);
+		let ss = CFzA_SuperScientistBase(Actor.Spawn("CFzA_SuperScientist", pos, NO_REPLACE));
+		if (!ss) return false;
+		ss.angle = angle;
+		if (element) ss.GiveInventory(element, 1); // meme tir elementaire que le scientifique remplace
+		if (leader)
+		{
+			ss.master = leader;
+			ss.SetFriendPlayer(leader.player);
+			if (!ss.TestMobjLocation()) CFzA_ScientistTeleport.PlaceNear(ss, leader);
+			ss.angle = ss.AngleTo(leader);
+		}
+		Actor.Spawn("CFzA_SuperSciTeleportFog", ss.pos, NO_REPLACE);
+		A_PrintBold("\cHA super scientist fights by your side!");
+		return false;
+	}
+
+	static bool HasExact(Actor mo, class<Inventory> cls)
+	{
+		let inv = mo.FindInventory(cls);
+		return inv && inv.GetClass() == cls;
+	}
+}

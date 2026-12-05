@@ -784,3 +784,21 @@ Object CFzA_RedSciTracer
 {
 	Frame SZTR { Light CFzA_SciTracerLightningLight }
 }
+
+// Super scientifique (allie, SuperScientist.dec) : aura bleu clair qui pulse
+PulseLight CFzA_SuperSciAura
+{
+	color 0.45 0.8 1.0
+	size 40
+	secondarySize 52
+	interval 1.2
+	offset 0 32 0
+}
+Object CFzA_SuperScientist
+{
+	Frame XSSW { Light CFzA_SuperSciAura }
+	Frame XSSF { Light CFzA_SuperSciAura }
+	Frame XSSP { Light CFzA_SuperSciAura }
+	Frame XSSH { Light CFzA_SuperSciAura }
+	Frame XSST { Light CFzA_SuperSciAura }
+}

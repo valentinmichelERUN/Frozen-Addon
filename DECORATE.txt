@@ -60,6 +60,7 @@
 #include "Actors/Monsters/IceImpBlood.dec"
 #include "Actors/Monsters/Scientist.dec"
 #include "Actors/Monsters/RedScientist.dec"
+#include "Actors/Monsters/SuperScientist.dec"
 #include "Actors/Monsters/Rat.dec"
 #include "Actors/Monsters/Freezebot.txt"
 
