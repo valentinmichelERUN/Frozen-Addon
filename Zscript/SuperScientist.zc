@@ -509,6 +509,7 @@ class CFzA_SuperScientistSwap : CFzA_Script
 				ss.SetFriendPlayer(leader.player);
 			}
 			ss.ClearInterpolation();
+			ss.A_StartSound("scientist/leadtheway", CHAN_VOICE); // "Lead the way"
 			A_PrintBold("\cHA super scientist fights by your side!");
 		}
 

@@ -54,6 +54,7 @@ scientist/hope2		"Sounds/Scientist/okihope.wav"
 $random scientist/hope		{ scientist/hope1 scientist/hope2 }
 
 scientist/letsgo	"Sounds/Scientist/letsgo.wav"
+scientist/leadtheway	"Sounds/Scientist/leadtheway.wav" // super scientifique, a son arrivee (SuperScientist.zc)
 scientist/getout	"Sounds/Scientist/getoutalive.wav"
 scientist/canhelp	"Sounds/Scientist/icanhelp.wav"
 scientist/lethelp	"Sounds/Scientist/letmehelp.wav"
