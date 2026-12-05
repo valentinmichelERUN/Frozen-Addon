@@ -9,8 +9,8 @@
 // - Arrivee : apres avoir donne sa recompense, le scientifique est parfois
 //   remplace par lui (CVar CFzA_SuperScientistChance, 5 % par defaut ; tirage
 //   dans GiveReward de Scientist.dec, script CFzA_SuperScientistSwap).
-// - Il suit son joueur (master), combat les monstres a ses cotes (tirs avec
-//   l'element du scientifique qu'il remplace : normal, glace, feu ou foudre ;
+// - Il suit son joueur (master), combat les monstres a ses cotes (tirs de
+//   glace ou de foudre : ceux du scientifique remplace, sinon au hasard ;
 //   seringue bleue qui gele de l'interieur), et repart au bout de
 //   4 minutes dans la fumee de teleportation d'origine, en bleu clair.
 // - Teleportations : esquive des projectiles de monstres, traque d'une cible
@@ -484,13 +484,19 @@ class CFzA_SuperScientistSwap : CFzA_Script
 			else if (sci.master && sci.master.player && sci.master.health > 0) leader = sci.master;
 			// classe exacte (Fire et Lightning heritent de Ice)
 			if (HasExact(sci, "CFzA_SciElementIce")) element = "CFzA_SciElementIce";
-			else if (HasExact(sci, "CFzA_SciElementFire")) element = "CFzA_SciElementFire";
 			else if (HasExact(sci, "CFzA_SciElementLightning")) element = "CFzA_SciElementLightning";
 			// le scientifique ne bloque plus la place
 			sci.bSolid = false;
 			sci.bShootable = false;
 		}
 		if (!leader) leader = CFzA_Coop.ClosestLivingPlayer(self);
+		// Il tire toujours glace ou foudre (les plus puissants, Valentin) : celui
+		// du scientifique s'il avait l'un des deux, sinon l'un des deux au hasard
+		if (!element)
+		{
+			if (random[CFzA_SupSci](0, 1)) element = "CFzA_SciElementIce";
+			else element = "CFzA_SciElementLightning";
+		}
 
 		let ss = CFzA_SuperScientistBase(Actor.Spawn("CFzA_SuperScientist", spot, NO_REPLACE));
 		if (ss)
