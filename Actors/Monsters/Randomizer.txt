@@ -276,3 +276,42 @@ States
 		Stop	
 	}
 }
+
+// Frost Vile (Archvile de glace) : 1 = toujours l'Archvile, 2 = toujours le Frost Vile, 0 = au hasard
+ACTOR ArchvileRandomizer : BaseSpawner Replaces Archvile
+{
+	Scale 0.6
+	RenderStyle "Translucent"
+States
+    {
+	 Spawn:
+		TNT1 A 0
+		TNT1 A 1
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_DisableFrostVile") == 1, "Archvile")
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_DisableFrostVile") == 2, "FrostVile")
+		TNT1 A 0 A_JumpIf(GetCVar("CFzA_DisableFrostVile") != 0, "CFzA_Fallback")
+		TNT1 A 0 A_Jump(64, "FrostVile") // ~25 %
+		Goto Archvile
+	CFzA_Fallback:
+		TNT1 A 4
+		TNT1 A 0 A_Jump(128, "Archvile")
+		TNT1 A 0 A_Jump(64, "FrostVile")
+	 Archvile:
+		TNT1 A 0 A_SpawnItemEx ("TehArchvile",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION | SXF_TRANSFERAMBUSHFLAG | SXF_TRANSFERPOINTERS | SXF_ISTRACER, 0)
+		Goto Check
+	FrostVile:
+		TNT1 A 0 A_SpawnItemEx ("FrostVile",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION | SXF_TRANSFERAMBUSHFLAG | SXF_TRANSFERPOINTERS | SXF_ISTRACER, 0)
+		Goto Check
+	Check:
+		TNT1 A 0 A_JumpIf(IsPointerEqual(AAPTR_TRACER, AAPTR_NULL), "Execute")
+		TNT1 A 5 A_JumpIfHealthLower(1, "Execute", AAPTR_TRACER)
+		TNT1 A 5 A_Warp(AAPTR_TRACER, 0, 0, 0, angle, WARPF_ABSOLUTEANGLE)
+		Loop
+	Execute:
+		TNT1 A 2 A_Die
+		Goto Death
+	Death:
+		TNT1 A 5 A_Fall
+		Stop
+	}
+}

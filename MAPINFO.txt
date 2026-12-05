@@ -7,6 +7,7 @@ GameInfo
 	AddEventHandlers = "CFzA_RedScientistEvents" // red scientist: rarely replaces the scientist
 	AddEventHandlers = "CFzA_SuperScientistEvents" // super scientifique : revient au niveau suivant
 	AddEventHandlers = "CFzA_ScientistHudHandler" // HUD du scientifique (sans CatsVisor)
+	AddEventHandlers = "CFzA_FrostVileEvents" // Frost Vile : ressuscite les monstres en version de glace
 
 	menufontcolor_title = "CYAN"
 	menufontcolor_label = "LIGHTBLUE"

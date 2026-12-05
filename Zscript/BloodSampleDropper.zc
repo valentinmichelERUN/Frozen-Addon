@@ -90,7 +90,7 @@ class BloodSampleEvent : EventHandler
 		if (mo is "Cryotron") return true;
 		Name n = mo.GetClassName();
 		return n == 'Cryocubus' || n == 'Frostbrain' || n == 'FrostBaron'
-			|| n == 'FrostKnight' || n == 'IceImp';
+			|| n == 'FrostKnight' || n == 'IceImp' || n == 'FrostVile';
 	}
 
 	// Chance d'echantillon pur (0 pour les monstres normaux).

@@ -6,6 +6,7 @@ server int  CFzA_DisableFrostBaron = 0;
 server int  CFzA_DisableFrostKnight = 0;
 server int  CFzA_DisableCryotron = 0;
 server int  CFzA_DisableIceImp = 0;
+server int  CFzA_DisableFrostVile = 0;
 server int  CFzA_SuperScientistChance = 5;  // % de chances que le scientifique soit remplace par le super scientifique allie apres sa recompense
 server int  CFzA_RedScientistSpawn = 1;     // 0 = never, 1 = very rare (6 %), 2 = rare (15 %) instead of the scientist when he appears on a map
 server int  CFzA_RewardOption = 0;

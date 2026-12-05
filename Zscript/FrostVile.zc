@@ -1,0 +1,113 @@
+// =============================================================================
+// Frost Vile : les monstres qu'il ressuscite reviennent en version de glace.
+// L'acteur est en DECORATE (Actors/Monsters/FrostVile.dec) ; il ressuscite avec
+// A_VileChase comme l'Archvile. Ici, WorldThingRevived repere un monstre qui
+// vient d'etre releve a cote d'un Frost Vile ; au tic suivant (pour ne pas
+// detruire le monstre au milieu de la resurrection), on le remplace par sa
+// version de glace quand elle existe :
+//   Imp -> IceImp, Baron -> FrostBaron, Hell Knight -> FrostKnight,
+//   Mancubus -> Cryocubus, Arachnotron -> Cryotron1, Cacodemon -> Frostbrain.
+// Les autres monstres reviennent normalement.
+// =============================================================================
+
+class CFzA_FrostVileEvents : EventHandler
+{
+	const RAISER_DIST = 48;   // marge autour des rayons (A_VileChase releve un corps colle au vile)
+
+	Array<Actor> pending;
+	Array<Actor> raisers;
+
+	// Le monstre ou un de ses parents porte ce nom de classe (les classes de
+	// Brutal Doom et du mod sont en DECORATE : on compare les noms).
+	static bool InheritsName(Actor mo, Name n)
+	{
+		for (class<Object> c = mo.GetClass(); c; c = c.GetParentClass())
+			if (c.GetClassName() == n) return true;
+		return false;
+	}
+
+	static bool IsFrost(Actor mo)
+	{
+		if (mo is "Cryotron") return true;
+		Name n = mo.GetClassName();
+		return n == 'Cryocubus' || n == 'Frostbrain' || n == 'FrostBaron'
+			|| n == 'FrostKnight' || n == 'IceImp' || n == 'FrostVile'
+			|| InheritsName(mo, 'IceImp') || InheritsName(mo, 'FrostBaron')
+			|| InheritsName(mo, 'FrostKnight') || InheritsName(mo, 'Cryocubus');
+	}
+
+	static Name FrostVersion(Actor mo)
+	{
+		if (IsFrost(mo)) return 'None';
+		if (InheritsName(mo, 'Imp') || mo is 'DoomImp') return 'IceImp';
+		if (mo is 'BaronOfHell') return 'FrostBaron';
+		if (mo is 'HellKnight') return 'FrostKnight';
+		if (mo is 'Fatso') return 'Cryocubus';
+		if (mo is 'Arachnotron') return 'Cryotron1';
+		if (mo is 'Cacodemon' && !InheritsName(mo, 'CacoAsshole')) return 'Frostbrain';
+		return 'None';
+	}
+
+	static Actor FindRaiser(Actor mo)
+	{
+		let it = BlockThingsIterator.Create(mo, 160);
+		Actor best = null; double bestd = 1e9;
+		while (it.Next())
+		{
+			let a = it.thing;
+			if (!a || a == mo || a.health <= 0 || a.GetClassName() != 'FrostVile') continue;
+			double d = a.Distance2D(mo);
+			if (d <= a.radius + mo.radius + RAISER_DIST && d < bestd) { best = a; bestd = d; }
+		}
+		return best;
+	}
+
+	override void WorldThingRevived(WorldEvent e)
+	{
+		let mo = e.thing;
+		if (!mo || !mo.bIsMonster) return;
+		if (FrostVersion(mo) == 'None') return;
+		let vile = FindRaiser(mo);
+		if (!vile) return;
+		pending.Push(mo);
+		raisers.Push(vile);
+	}
+
+	override void WorldTick()
+	{
+		for (int i = 0; i < pending.Size(); i++)
+		{
+			let mo = pending[i];
+			if (mo && mo.health > 0) Convert(mo, raisers[i]);
+		}
+		pending.Clear();
+		raisers.Clear();
+	}
+
+	static void Convert(Actor mo, Actor vile)
+	{
+		class<Actor> cls = FrostVersion(mo);
+		if (!cls) return;
+		let fm = Actor.Spawn(cls, mo.pos, ALLOW_REPLACE);
+		if (!fm) return;
+		fm.angle = mo.angle;
+		fm.CopyFriendliness(vile ? vile : mo, false);
+		if (mo.target && mo.target.health > 0) fm.target = mo.target;
+		fm.bAmbush = mo.bAmbush;
+		// effet de glace a la resurrection
+		fm.A_StartSound("EnemyUnfreeze", CHAN_AUTO);
+		for (int k = 0; k < 6; k++)
+		{
+			let c = Actor.Spawn("XIceChunk3", fm.pos + (0, 0, frandom(8, 40)), ALLOW_REPLACE);
+			if (c)
+			{
+				c.angle = frandom(0, 360);
+				c.Vel3DFromAngle(frandom(3, 7), c.angle, -frandom(20, 70));
+			}
+		}
+		// l'ancien monstre disparait sans compter de kill ni fausser le total
+		mo.A_RemoveChildren(true, RMVF_EVERYTHING);
+		mo.ClearCounters();
+		mo.Destroy();
+	}
+}
