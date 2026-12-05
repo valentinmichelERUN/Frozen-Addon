@@ -88,7 +88,7 @@ class CFzA_RedScientistBase : Actor
 		// propre mort), et ce sera bien lui, pas un autre rouge. Avant, rien
 		// ne le relancait : un rouge qui avait pris sa place sur la map
 		// bloquait le scientifique jusqu'a la map suivante.
-		CFzA_RedScientistEvents.AllyOwed();
+		CFzA_RedScientistEvents.MarkAllyOwed();
 		Actor.Spawn("CFzA_SpawnScientist5", pos, NO_REPLACE);
 		CFzA_DropLoot();
 		Super.Die(source, inflictor, dmgflags, MeansOfDeath);
@@ -724,7 +724,7 @@ class CFzA_RedScientistEvents : EventHandler
 	}
 
 	// Un scientifique rouge vient de mourir (CFzA_RedScientistBase.Die)
-	static void AllyOwed()
+	static void MarkAllyOwed()
 	{
 		let h = CFzA_RedScientistEvents(EventHandler.Find("CFzA_RedScientistEvents"));
 		if (h) h.allyOwed = true;
