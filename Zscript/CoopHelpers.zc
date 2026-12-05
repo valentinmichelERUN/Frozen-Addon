@@ -90,6 +90,13 @@ class CFzA_ScientistBase : SwitchableDecoration
 	// helper de Brutal Doom sans tireur...)
 	Actor lastPlayerHit;
 	int lastPlayerHitTic;
+
+	// Coince en suivant le joueur (il marche mais ne bouge plus) : il se
+	// teleporte pres de lui (etat TeleportToPlayer de Scientist.dec).
+	const STUCK_TICS = 3 * TICRATE;
+	const STUCK_MIN_DIST = 160;
+	int stuckTics;
+	Vector2 lastXY;
 	const KILL_CREDIT_TICS = 3 * TICRATE;
 
 	// Le joueur derriere un degat : le joueur lui-meme, ou en remontant
@@ -161,6 +168,8 @@ class CFzA_ScientistBase : SwitchableDecoration
 			if ((level.maptime % 5) == 0 && CountInv("ScientistGaveQuest") > 0)
 				CFzA_Coop.GiveAll("QuestGiven", 1);
 
+			CFzA_CheckStuck();
+
 			// Keep his samples on the players for the next map (every tic:
 			// a sample given just before the exit must not be lost)
 			CFzA_ScientistTravel.Sync(self);
@@ -210,6 +219,24 @@ class CFzA_ScientistBase : SwitchableDecoration
 				return false;
 		}
 		return Super.CanCollideWith(other, passive);
+	}
+
+	void CFzA_CheckStuck()
+	{
+		// seulement quand il marche (SZTW) loin de son joueur
+		if (sprite != GetSpriteIndex('SZTW') || !master || Distance2D(master) < STUCK_MIN_DIST)
+		{
+			stuckTics = 0;
+			lastXY = pos.xy;
+			return;
+		}
+		if ((pos.xy - lastXY).Length() < 0.5) stuckTics++;
+		else stuckTics = 0;
+		lastXY = pos.xy;
+		if (stuckTics < STUCK_TICS) return;
+		stuckTics = 0;
+		let st = FindState("TeleportToPlayer");
+		if (st) SetState(st);
 	}
 
 	// Il attend sans bouger : debout (SZT1 A), il parle (SZT2) ou il soigne
