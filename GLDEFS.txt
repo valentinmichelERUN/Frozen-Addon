@@ -763,3 +763,23 @@ Object CFzA_SciTracerLightning
 {
 	Frame SZTR { Light CFzA_SciTracerLightningLight }
 }
+
+// Scientifique rouge (ennemi, RedScientist.dec) : aura rouge qui pulse, et ses traceurs de foudre
+PulseLight CFzA_RedSciAura
+{
+	color 1.0 0.1 0.05
+	size 40
+	secondarySize 52
+	interval 1.2
+	offset 0 32 0
+}
+Object CFzA_RedScientist
+{
+	Frame XRSW { Light CFzA_RedSciAura }
+	Frame XRSF { Light CFzA_RedSciAura }
+	Frame XRSP { Light CFzA_RedSciAura }
+}
+Object CFzA_RedSciTracer
+{
+	Frame SZTR { Light CFzA_SciTracerLightningLight }
+}

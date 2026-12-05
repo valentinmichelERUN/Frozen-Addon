@@ -1,0 +1,311 @@
+// =============================================================================
+// Scientifique rouge (ennemi) : logique ZScript.
+// L'acteur jouable est CFzA_RedScientist (Actors/Monsters/RedScientist.dec),
+// qui herite de CFzA_RedScientistBase ci-dessous (meme principe que
+// Scientist : CFzA_ScientistBase). Le DECORATE n'appelle AUCUNE fonction d'ici :
+// tout part de Tick() et DamageMobj().
+//
+// - Aura rouge : particules autour de lui (la lumiere rouge est dans GLDEFS).
+// - Teleportation pour esquiver : quand un joueur le vise en tirant, quand un
+//   projectile d'un joueur arrive sur lui, ou parfois quand il est touche.
+// - Apparitions : remplace tres rarement un ChaingunGuy (CVar
+//   CFzA_RedScientistSpawn), et arrive 5 s apres le 3e meurtre d'affilee du
+//   scientifique allie par un joueur (CVar CFzA_RedScientistRevenge).
+// =============================================================================
+
+class CFzA_RedScientistBase : Actor
+{
+	// ---- Reglages ----------------------------------------------------------
+	const TELE_COOLDOWN = 45;          // tics minimum entre deux teleportations
+	const DODGE_AIM_CHANCE = 90;       // /256, a chaque test (tous les 3 tics) quand un joueur le vise en tirant
+	const DODGE_MISSILE_CHANCE = 150;  // /256, projectile de joueur qui arrive sur lui
+	const DODGE_HIT_CHANCE = 100;      // /256, apres avoir ete touche par un joueur
+	const DODGE_MIN_DIST = 160;
+	const DODGE_MAX_DIST = 400;
+	const AURA_RADIUS = 20;
+
+	int teleCooldown;
+
+	override void Tick()
+	{
+		if (health > 0 && !bDormant && !IsFrozen())
+		{
+			Aura();
+			if (teleCooldown > 0) teleCooldown--;
+			else if ((level.maptime % 3) == 0) CheckThreats();
+		}
+		Super.Tick();
+	}
+
+	override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle)
+	{
+		int dmg = Super.DamageMobj(inflictor, source, damage, mod, flags, angle);
+		if (health > 0 && source && source.player && teleCooldown <= 0
+			&& random[CFzA_RedSci](0, 255) < DODGE_HIT_CHANCE)
+		{
+			Dodge(source);
+		}
+		return dmg;
+	}
+
+	// Particules rouges qui tournent et montent autour de lui
+	void Aura()
+	{
+		if (level.maptime % 2) return;
+		for (int i = 0; i < 2; i++)
+		{
+			double a = frandom[CFzA_RedSciFx](0, 360);
+			double r = AURA_RADIUS * frandom[CFzA_RedSciFx](0.7, 1.1);
+			A_SpawnParticle("FF1A10", SPF_FULLBRIGHT, 20, frandom[CFzA_RedSciFx](2.5, 4.5), 0,
+				cos(a) * r, sin(a) * r, frandom[CFzA_RedSciFx](2, height - 4),
+				0, 0, frandom[CFzA_RedSciFx](0.4, 1.0),
+				0, 0, 0, 0.8, 0.04);
+		}
+	}
+
+	// Un joueur le vise en tirant, ou un projectile d'un joueur arrive : on esquive
+	void CheckThreats()
+	{
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (!playeringame[i]) continue;
+			let pl = players[i].mo;
+			if (!pl || pl.health <= 0) continue;
+			if (!(players[i].cmd.buttons & (BT_ATTACK | BT_ALTATTACK))) continue;
+			double dist = Distance2D(pl);
+			if (dist > 2500) continue;
+			// angle de tolerance : sa largeur vue depuis le joueur (+ marge)
+			double tol = max(5., atan2(radius * 2.5, max(dist, 1.)));
+			if (abs(DeltaAngle(pl.angle, pl.AngleTo(self))) > tol) continue;
+			if (!pl.CheckSight(self, SF_IGNOREVISIBILITY)) continue;
+			if (random[CFzA_RedSci](0, 255) < DODGE_AIM_CHANCE)
+			{
+				Dodge(pl);
+				return;
+			}
+		}
+
+		let it = BlockThingsIterator.Create(self, 320);
+		while (it.Next())
+		{
+			let mo = it.thing;
+			if (!mo || !mo.bMissile || !mo.target || !mo.target.player) continue;
+			double spd = mo.vel.Length();
+			if (spd < 1) continue;
+			Vector3 toMe = Vec3To(mo) * -1;
+			double d = toMe.Length();
+			if (d < 1 || d > 320) continue;
+			// il vient vers lui ?
+			if ((mo.vel dot toMe) / (spd * d) < 0.9) continue;
+			if (random[CFzA_RedSci](0, 255) < DODGE_MISSILE_CHANCE)
+			{
+				Dodge(mo.target);
+				return;
+			}
+		}
+	}
+
+	// Teleportation sur le cote (par rapport a 'from'), avec la fumee rouge
+	bool Dodge(Actor from)
+	{
+		Vector3 oldPos = pos;
+		double base = from ? from.AngleTo(self) : angle;
+		for (int t = 0; t < 16; t++)
+		{
+			double side = random[CFzA_RedSci](0, 1) ? 1 : -1;
+			double ang = base + side * frandom[CFzA_RedSci](55, 125);
+			double dist = frandom[CFzA_RedSci](DODGE_MIN_DIST, DODGE_MAX_DIST);
+			if (TryMoveTo(self, pos.xy + AngleToVector(ang, dist), from, floorz, 96))
+			{
+				TeleportFx(oldPos, pos);
+				teleCooldown = TELE_COOLDOWN;
+				if (from && from.health > 0) target = from;
+				if (target) angle = AngleTo(target);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	// Met 'mo' en 'xy' si la place est libre (pas dans un mur ni dans un monstre),
+	// sol a moins de maxStep de refZ, et visible depuis 'viewer' (s'il y en a un).
+	// Sinon remet 'mo' ou il etait et renvoie false.
+	static bool TryMoveTo(Actor mo, Vector2 xy, Actor viewer, double refZ, double maxStep)
+	{
+		Sector sec = level.PointInSector(xy);
+		if (!sec) return false;
+		double fz = sec.floorplane.ZatPoint(xy);
+		double cz = sec.ceilingplane.ZatPoint(xy);
+		if (cz - fz < mo.height) return false;
+		if (abs(fz - refZ) > maxStep) return false;
+		Vector3 p = (xy.x, xy.y, fz);
+		if (!level.IsPointInLevel(p)) return false;
+
+		Vector3 oldPos = mo.pos;
+		mo.SetOrigin(p, false);
+		if (mo.TestMobjLocation()
+			&& (!viewer || viewer.CheckSight(mo, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY)))
+		{
+			mo.vel = (0, 0, 0);
+			mo.ClearInterpolation();
+			return true;
+		}
+		mo.SetOrigin(oldPos, false);
+		return false;
+	}
+
+	static void TeleportFx(Vector3 from, Vector3 to)
+	{
+		Actor.Spawn("CFzA_RedSciTeleportFog", from, NO_REPLACE);
+		Actor.Spawn("CFzA_RedSciTeleportFog", to, NO_REPLACE);
+	}
+}
+
+// Fumee de teleportation du scientifique, en rouge (sprites RTLP, d'apres TELP)
+class CFzA_RedSciTeleportFog : Actor
+{
+	Default
+	{
+		+NOBLOCKMAP
+		+NOTELEPORT
+		+NOGRAVITY
+		+NOINTERACTION
+		+DONTSPLASH
+		RenderStyle "Add";
+		XScale 0.50;
+		YScale 0.85;
+	}
+	States
+	{
+	Spawn:
+		RTLP A 0 NoDelay A_StartSound("DSTELEP2", CHAN_BODY);
+		RTLP ABCCCCDEF 2 Bright;
+		Stop;
+	}
+}
+
+// -----------------------------------------------------------------------------
+// "3 coups de grace d'affilee" : chaque fois qu'un joueur tue le scientifique
+// allie, tous les joueurs recoivent un CFzA_SciKillCount (garde d'une map a
+// l'autre). Finir une quete (recompense a 5 echantillons) remet a zero
+// (CFzA_ResetSciKills, donne dans GiveReward de Scientist.dec). Au 3e,
+// remise a zero et le scientifique rouge arrive 5 s plus tard.
+// -----------------------------------------------------------------------------
+class CFzA_SciKillCount : Inventory
+{
+	Default
+	{
+		+INVENTORY.UNDROPPABLE
+		+INVENTORY.UNTOSSABLE
+		Inventory.MaxAmount 3;
+		Inventory.InterHubAmount 3; // sinon ramene a 1 au changement de map
+	}
+}
+
+class CFzA_ResetSciKills : Inventory
+{
+	Default
+	{
+		+INVENTORY.AUTOACTIVATE
+		Inventory.MaxAmount 0;
+	}
+
+	override bool Use(bool pickup)
+	{
+		CFzA_Coop.TakeAll("CFzA_SciKillCount", 999);
+		return true;
+	}
+}
+
+class CFzA_RedScientistRevenge play
+{
+	const KILLS_NEEDED = 3;
+
+	// Appele par CFzA_ScientistBase.Die
+	static void ScientistKilled(Actor sci, Actor source)
+	{
+		if (!sci || !source || !source.player) return; // tue par un joueur seulement
+		if (CFzA_Script.CFzA_CVarInt('CFzA_RedScientistRevenge') == 0) return;
+
+		int kills = 0;
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (playeringame[i] && players[i].mo)
+				kills = max(kills, players[i].mo.CountInv("CFzA_SciKillCount"));
+		}
+		kills++;
+
+		if (kills >= KILLS_NEEDED)
+		{
+			CFzA_Coop.TakeAll("CFzA_SciKillCount", 999);
+			let s = CFzA_RedSciArrival(Actor.Spawn("CFzA_RedSciArrival", sci.pos, NO_REPLACE));
+			if (s) s.tracer = source;
+			return;
+		}
+
+		for (int i = 0; i < MAXPLAYERS; i++)
+		{
+			if (!playeringame[i] || !players[i].mo) continue;
+			let mo = players[i].mo;
+			int have = mo.CountInv("CFzA_SciKillCount");
+			if (have < kills) mo.GiveInventory("CFzA_SciKillCount", kills - have);
+		}
+	}
+}
+
+// Arrivee du scientifique rouge, 5 s apres le 3e meurtre.
+// tracer = le joueur qui a tue ; position du script = la ou le scientifique est mort.
+class CFzA_RedSciArrival : CFzA_Script
+{
+	const DELAY = 5 * TICRATE;
+
+	override bool Run()
+	{
+		if (scriptTics < DELAY) return true;
+
+		Actor pl = tracer;
+		if (!pl || !pl.player || pl.health <= 0) pl = CFzA_Coop.ClosestLivingPlayer(self);
+
+		let rs = Actor.Spawn("CFzA_RedScientist", pos, NO_REPLACE);
+		if (!rs) return false;
+
+		// Pres du joueur, a distance de combat et en vue ; sinon la ou le
+		// scientifique est mort.
+		if (pl)
+		{
+			for (int t = 0; t < 40; t++)
+			{
+				double ang = frandom[CFzA_RedSci](0, 360);
+				double dist = frandom[CFzA_RedSci](256, 640);
+				if (CFzA_RedScientistBase.TryMoveTo(rs, pl.pos.xy + AngleToVector(ang, dist), pl, pl.floorz, 64))
+					break;
+			}
+			rs.target = pl;
+			rs.angle = rs.AngleTo(pl);
+			if (rs.SeeState) rs.SetState(rs.SeeState);
+		}
+
+		Actor.Spawn("CFzA_RedSciTeleportFog", rs.pos, NO_REPLACE);
+		A_PrintBold("\cGThe red scientist has come for revenge...");
+		return false;
+	}
+}
+
+// -----------------------------------------------------------------------------
+// Remplacement tres rare des ChaingunGuy (CVar CFzA_RedScientistSpawn).
+// -----------------------------------------------------------------------------
+class CFzA_RedScientistEvents : EventHandler
+{
+	override void CheckReplacement(ReplaceEvent e)
+	{
+		class<Actor> cgGuy = "ChaingunGuy";
+		if (!cgGuy || e.Replacee != cgGuy) return;
+		int opt = CFzA_Script.CFzA_CVarInt('CFzA_RedScientistSpawn');
+		int chance; // sur 1000
+		if (opt == 1) chance = 15;       // tres rare : 1,5 %
+		else if (opt == 2) chance = 50;  // rare : 5 %
+		else return;
+		if (random[CFzA_RedSciSpawn](1, 1000) <= chance)
+			e.Replacement = "CFzA_RedScientist";
+	}
+}
