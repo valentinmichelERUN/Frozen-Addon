@@ -36,13 +36,15 @@ ACTOR ShotgunGold : Shot_gun
 		TNT1 AA 0
 		SHTN A 0 A_TakeInventory("DoInspect",1)
 		TNT1 A 0 A_TakeInventory("Reloading",1)
-		SHTN ABCDE 1 A_WeaponReady(WRF_ALLOWZOOM)
+		SHTN ABCDEFG 1 A_WeaponReady(WRF_ALLOWZOOM)
 		TNT1 A 0 A_Giveinventory("IsInspecting",1)
 	ContinueInspect2:
-		SHTN FG 1 A_WeaponReady(WRF_ALLOWZOOM|WRF_NOFIRE)
+		SHTN TU 1 A_WeaponReady(WRF_ALLOWZOOM|WRF_NOFIRE)
 		TNT1 A 0 A_PlaySound("Shotgun/Pump1", 5)
-		SHT6 AB 1 A_WeaponReady(WRF_ALLOWZOOM|WRF_NOFIRE)
-		S9T6 CDEFFF 1 A_WeaponReady(WRF_ALLOWZOOM|WRF_NOFIRE)
+		SHT6 A 1 A_WeaponReady(WRF_ALLOWZOOM|WRF_NOFIRE)
+		S9T6 B 1 A_WeaponReady(WRF_ALLOWZOOM|WRF_NOFIRE)
+		SHT6 C 1 A_WeaponReady(WRF_ALLOWZOOM|WRF_NOFIRE)
+		S9T6 DEFFF 1 A_WeaponReady(WRF_ALLOWZOOM|WRF_NOFIRE)
 		TNT1 A 0 A_GiveInventory("HoldInspect",1)
 	Inspect2:
 		S9T6 F 2 A_WeaponReady(WRF_ALLOWRELOAD|WRF_NOFIRE)
@@ -51,7 +53,7 @@ ACTOR ShotgunGold : Shot_gun
 		SHTN H 0 A_PlaySound("Shotgun/Pump2", 5)
 		S9T6 H 1 A_WeaponReady(WRF_ALLOWRELOAD|WRF_ALLOWZOOM|WRF_NOFIRE)
 		SHT6 I 1 A_WeaponReady(WRF_ALLOWRELOAD|WRF_ALLOWZOOM|WRF_NOFIRE)
-		SHTN FED 1 A_WeaponReady(WRF_ALLOWRELOAD|WRF_ALLOWZOOM|WRF_NOFIRE)
+		SHTN TFED 1 A_WeaponReady(WRF_ALLOWRELOAD|WRF_ALLOWZOOM|WRF_NOFIRE)
 		TNT1 A 0 A_Takeinventory("IsInspecting",1)
 		SHTN CBA 1 A_WeaponReady(WRF_ALLOWZOOM)
 		TNT1 A 0 A_TakeInventory("Reloading",1)
@@ -85,12 +87,13 @@ ACTOR ShotgunGold : Shot_gun
 	FirstSelectAnimation:
 		SHTN A 0 A_Takeinventory("NeverSelectedShotgun",1)
 		SHTN A 0 A_JumpIfInventory("IsRunning",1,"StartSprint")
-		SHTA MLK 1 A_WeaponReady(WRF_ALLOWZOOM|WRF_NOFIRE)
-		SHTN BCDEFG 1 A_WeaponReady(WRF_ALLOWZOOM|WRF_NOFIRE)
+		SHTA MLK 1 A_WeaponReady(WRF_ALLOWZOOM/*|WRF_NOFIRE*/)
+		SHTN BCDEFG 1 A_WeaponReady(WRF_ALLOWZOOM/*|WRF_NOFIRE*/)
 		SHTN H 1 A_PlaySound("Shotgun/Pump1", 5)
-		SHTN IJJKKLLLLLMMN 1 A_WeaponReady(WRF_ALLOWZOOM|WRF_NOFIRE)
+		SHTN IJJKKLLLLLMMN 1 A_WeaponReady(WRF_ALLOWZOOM/*|WRF_NOFIRE*/)
 		SHTN H 0 A_PlaySound("Shotgun/Pump2", 5)
-		SHTN PQRGGGFFEDCBA 1 A_WeaponReady(WRF_ALLOWZOOM|WRF_NOFIRE)
+		S9TN PQ 1 A_WeaponReady(WRF_ALLOWZOOM/*|WRF_NOFIRE*/)
+		SHTN RGGGFFEDCBA 1 A_WeaponReady(WRF_ALLOWZOOM/*|WRF_NOFIRE*/)
 		Goto Ready3
 
 	SelectFromOtherShell:
@@ -109,7 +112,7 @@ ACTOR ShotgunGold : Shot_gun
 		"####" "#" 0 A_JumpIfInventory("Zoomed", 1,"NoAim")
 		2HTN A 0 A_TakeInventory("Reloading", 1)
 		"####" "#" 0 A_JumpIfInventory("IsPlayingAsPurist", 1,"PuristWarning")
-		SHTN A 0 A_JumpIfInventory("AmmoShell", 1, 2)
+		SHTN A 0 A_JumpIfInventory("GoldAmmoShell", 1, 2)
 		Goto Ready
 		SHTN AA 0
 		SHTN A 0 A_Takeinventory("ADSmode",1)
@@ -148,7 +151,7 @@ ACTOR ShotgunGold : Shot_gun
 		TNT1 A 0 A_PlaySound("Shotgun/Reload",5)
 		SHTN X 1 A_WEAPONREADY(WRF_NOBOB|WRF_ALLOWZOOM)
 		SHTN YZ 1 A_WEAPONREADY(WRF_NOBOB|WRF_ALLOWZOOM)
-		SHTN "[]" 1 A_WEAPONREADY(WRF_NOBOB|WRF_ALLOWZOOM)
+		SHTN "[\" 1 A_WEAPONREADY(WRF_NOBOB|WRF_ALLOWZOOM)
 		SHTN AA 0 A_JumpIfInventory("Reloading", 1, "SwitchFinishedInsertingShells")
 		SHTN AA 0 A_JumpIfInventory("Kicking",1,"DoKickReloading")// Too inconsistent and unpolished for this beta,you'll work on this later!
 		SHTN AA 0 A_JumpIfInventory("IsRunning",1,"StartSprint")
@@ -180,14 +183,14 @@ ACTOR ShotgunGold : Shot_gun
 		TNT1 A 0 A_JumpIfInventory("SwitchShells", 1, "SelectFromOtherShell")
 		TNT1 A 0 A_Giveinventory("GoSpecial",1)
 		TNT1 A 0 A_GiveInventory("TokenCleaner")
-		SHTN A 0 A_Giveinventory("ShotgunSelected",1)
 		TNT1 A 0 A_SetCrosshair( CallACS("GetCrosshair", 5) )
 		TNT1 A 1
+		SHTN A 0 A_Giveinventory("ShotgunSelected",1)
 		SHTN A 0 A_JumpIfInventory("IsRunning",1,"StartSprint")
 		SHTN A 0 A_JumpIfInventory("NeverSelectedShotgun", 1, "FirstSelectAnimation")
-	SelectAnimation:
 		SHTN A 0 A_JumpIfInventory("ShotgunWasEmpty",1,2)
 		SHTN A 0 A_PlaySound("Shotgun/Pump2", 1)
+	SelectAnimation:
 		2HTN A 0 A_JumpIfInventory("IsPlayingAsPurist", 1,"SelectPurist")
 		SHTA MLKJ 1 A_WeaponReady(WRF_NOFIRE)
 		SHTN A 0 A_JumpIfInventory("ShotgunWasEmpty",1,"Pump1")
@@ -203,42 +206,42 @@ ACTOR ShotgunGold : Shot_gun
 		SHTN A 0 A_JumpIfInventory("Salute1", 1, "Salute")
 		SHTN A 0 A_JumpIfInventory("Salute2", 1, "Salute")
 		SHTN A 0 A_JumpIfInventory("Unloading",1,"Unload")
-		SHTN A 0 A_JumpIfInventory("Zoomed",1,"REady2")
+		SHT8 C 0 A_JumpIfInventory("Zoomed",1,"REady2")
 		TNT1 A 0 A_Takeinventory("ZoomHold",1)
-		RIFG A 0 A_ZoomFactor(1.0)
-		RIFG A 0 A_Takeinventory("Zoomed",1)
-		RIFG A 0 A_Takeinventory("ADSmode",1)
+		SHTN A 0 A_Takeinventory("Zoomed",1)
+		SHTN A 0 A_Takeinventory("ADSmode",1)
+		SHTN A 0 A_ZoomFactor(1.0)
 	OkToFire:
 		SHTN A 0 A_JumpIfInventory("AimMode_Toggle",1,2)
-		TNT1 A 0 A_JumpIfInventory("FiredSecondary",1,"AltFire")
-		TNT1 AAA 0
+		SHT8 C 0 A_JumpIfInventory("FiredSecondary",1,"AltFire")
+		"####" "###" 0
 		2HTN A 0 A_JumpIfInventory("IsPlayingAsPurist", 1,2)
 		SHTN A 0
 		"####" A 1 A_WeaponReady//(WRF_ALLOWRELOAD)
-		SHTN A 0 A_JumpIfInventory("TossGrenade",1,"TossGrenade")
+		"####" A 0 A_JumpIfInventory("TossGrenade",1,"TossGrenade")
 		SHTN A 0 A_JumpIfInventory("StartDualWield",1,"WeapSpecial")
 		SHTN A 0 A_JumpIfInventory("IsRunning",1,"StartSprint")
 		TNT1 A 0 A_SetCrosshair(0)
 		Goto Ready
 
 	Ready2:
-		TNT1 A 0 A_JumpIfInventory("ExecuteDownedEnemy", 1, "DoExecution")
-		SHTN A 0 A_JumpIfInventory("ShotgunWasEmpty", 1, "Pump3")
-		SHTN A 0 A_JumpIfInventory("Kicking",1,"DoKick")
-		SHTN A 0 A_JumpIfInventory("Taunting",1,"Taunt")
-		SHTN A 0 A_JumpIfInventory("Reloading",1,"Reload")
-		SHTN A 0 A_JumpIfInventory("Salute1", 1, "Salute")
-		SHTN A 0 A_JumpIfInventory("Salute2", 1, "Salute")
-		SHTN A 0 A_JumpIfInventory("TossGrenade",1,"TossGrenade")
+		SHT8 C 0 A_JumpIfInventory("ExecuteDownedEnemy", 1, "DoExecution")
+		SHT8 C 0 A_JumpIfInventory("ShotgunWasEmpty", 1, "Pump3")
+		SHT8 C 0 A_JumpIfInventory("Kicking",1,"DoKick")
+		SHT8 C 0 A_JumpIfInventory("Taunting",1,"Taunt")
+		SHT8 C 0 A_JumpIfInventory("Reloading",1,"Reload")
+		SHT8 C 0 A_JumpIfInventory("Salute1", 1, "Salute")
+		SHT8 C 0 A_JumpIfInventory("Salute2", 1, "Salute")
+		SHT8 C 0 A_JumpIfInventory("TossGrenade",1,"TossGrenade")
 		SHTN A 0 A_JumpIfInventory("StartDualWield",1,"WeapSpecial")
-		SHTN A 0 A_JumpIfInventory("Unloading",1,"Unload")
-		SHTN A 0 A_JumpIfInventory("IsRunning",1,"StartSprint")
+		SHT8 C 0 A_JumpIfInventory("Unloading",1,"Unload")
+		SHT8 C 0 A_JumpIfInventory("IsRunning",1,"StartSprint")
 		//SHTN A 0 A_JumpIfInventory("FiredPrimary",1,"Fire")
-		SHTN A 0 A_JumpIfInventory("AimMode_Toggle",1,4)
-		SHTN A 0 A_JumpIfInventory("AimMode_Hold",1,"HoldAim")
-		SHTN A 0 A_JumpIfInventory("ZoomHold", 1, "HoldAim")
-		TNT1 A 0 A_JumpIfInventory("FiredSecondary",1,"HoldAim")
-		TNT1 AAA 0
+		SHT8 C 0 A_JumpIfInventory("AimMode_Toggle",1,4)
+		SHT8 C 0 A_JumpIfInventory("AimMode_Hold",1,"HoldAim")
+		SHT8 C 0 A_JumpIfInventory("ZoomHold", 1, "HoldAim")
+		SHT8 C 0 A_JumpIfInventory("FiredSecondary",1,"HoldAim")
+		"####" "###" 0
 		SHT8 C 1 A_WeaponReady(WRF_ALLOWRELOAD)
 		Loop
 
@@ -259,6 +262,9 @@ ACTOR ShotgunGold : Shot_gun
 		Wait
 
 	Fire:
+		SHT8 C 0 A_JumpIfInventory("Zoomed",1,10)
+		2HTN A 0 A_JumpIfInventory("IsPlayingAsPurist", 1,2)
+		SHTN A 0
 		"####" "#" 0 A_JumpIfInventory("IsPlayingAsPurist", 1,"NoReload")
 		"####" "#" 0 A_JumpIfInventory("ShotgunWasEmpty", 1, "Pump2")
 		"####" "#" 0 A_JumpIfInventory("NoReloading",1,"NoReload")
@@ -266,6 +272,10 @@ ACTOR ShotgunGold : Shot_gun
 		Goto NoAmmo
 		"####" "#" 0 A_Takeinventory("GoldShotgunAmmo",1)
 		Goto ResumeFireFrame
+		"####" "#" 0 A_JumpIfInventory("GoldShotgunAmmo",1,1)
+		Goto NoAmmo
+		"####" "###" 0
+		Goto Fire+4
 
 	NoReload:
 		"####" "#" 0 A_Takeinventory("Reloading",1)
@@ -334,6 +344,23 @@ ACTOR ShotgunGold : Shot_gun
 		"####" AA 0
 		"####" PQFEDCB 1 A_WeaponReady(WRF_NOFIRE| WRF_NOBOB|WRF_ALLOWZOOM)
 		Goto ReadyToFireAgain
+	
+	DM:
+		"####" A 1 BRIGHT A_FireBullets (5, 1, 4, 13, "ShotgunPuffDM", FBF_NORANDOM)
+		"####" B 1 BRIGHT A_FireBullets (2.5, 2.5, 5, 13, "ShotgunPuff2DM", FBF_NORANDOM)
+		"####" A 0 A_JumpIfInventory("IsNOTTacticalClass", 1, 3)//Tactical Mode deals extra damage
+		"####" A 0 A_FireBullets (6, 3, 5, 13, "ShotgunPuff2DM", FBF_NORANDOM)
+		"####" A 0 A_SetPitch(pitch-10)
+		"####" A 0 A_ZoomFactor(1.0)
+		"####" C 1 A_SetPitch(-6.0 + pitch)
+		"####" DE 1 A_SetPitch(+2.5 + pitch)
+		"####" W 1 A_SetPitch(+1.0 + pitch)
+		2HTN A 0 A_JumpIfInventory("IsPlayingAsPurist", 1,2)
+		SHTN A 0
+		"####" A 0 A_JumpIfInventory("IsNOTTacticalClass", 1, 7)//Tactical Mode is slower to pump
+		"####" AAAAAA 1 A_SetPitch(pitch+0.6)
+		"####" A 1 A_WeaponReady(WRF_NOPRIMARY)
+		Goto Pump1
 
 	Pump2:
 		SHTN A 0
@@ -358,7 +385,7 @@ ACTOR ShotgunGold : Shot_gun
 		S9TN PQ 1 A_JumpIfInventory("Reloading",1,"ReloadFromPumping")
 		SHTN FEDCB 1 A_JumpIfInventory("Reloading",1,"ReloadFromPumping")
 		SHTN A 0 A_JumpIfInventory("FiredSecondary",1,"AltFire")
-		SHTN A 0 A_JumpIfInventory("AmmoShell",1,2)
+		SHTN A 0 A_JumpIfInventory("GoldAmmoShell",1,2)
 		Goto ReadyToFireAgain
 		SHTN AA 0
 		SHTN A 0 A_JumpIfInventory("Reloading",1,"InsertingShells")
@@ -379,8 +406,18 @@ ACTOR ShotgunGold : Shot_gun
 		Goto Ready3
 
 	IsHolding:
-		SHTN A 0 A_GiveInventory("ZoomHold", 1)
+		SHT8 C 0 A_JumpIfInventory("ZoomHold", 1, 4)
+		SHT8 C 0 A_GiveInventory("ZoomHold", 1)
 		Goto Fire2+21
+		"####" "###" 0
+		"####" "#" 0 A_TakeInventory("Reloading", 1)
+		//"####" "#" 0 A_TakeInventory("ShotgunWasEmpty", 1)
+		"####" "#" 0 A_JumpIfInventory("GoldShotgunAmmo",0,3)
+		Goto Reload+6//NoAim
+		"####" "###" 0
+		"####" "#" 0 A_TakeInventory("Reloading", 1)
+		//"####" "#" 0 A_TakeInventory("ShotgunWasEmpty", 1)
+		Goto HoldAim
 
 	Fire2:
 		SHTN A 0
@@ -396,7 +433,6 @@ ACTOR ShotgunGold : Shot_gun
 		SHTN A 0 A_JumpIfInventory("IsNOTTacticalClass", 1, 3)//Tactical Mode deals extra damage
 		SHTN A 0 A_FireBullets (6, 3, 6, 15, "ShotgunPuff2", FBF_NORANDOM)
 		SHTN A 0 A_SetPitch(pitch-10)
-		SHTN A 0 A_FireBullets (2.5, 2.5, 5, 13, "ShotgunPuff2", FBF_NORANDOM)
 		SHT8 E 1 A_SetPitch(-8.0 + pitch)
 		SHT8 F 1 A_SetPitch(+2.0 + pitch)
 		SHTN A 0 A_SetPitch(+2.0 + pitch)
@@ -408,11 +444,12 @@ ACTOR ShotgunGold : Shot_gun
 		SHT8 C 0 A_WeaponReady (WRF_NOFIRE)
 	Pump3:
 		SHT8 C 0
-		SHTN A 0 A_JumpIfInventory("GoldShotgunAmmo", 1, 2)
-		SHTN A 0 A_JumpIfInventory("FiredSecondary",1, 1)
-		Goto NoAmmo3
-		SHTN A 0 A_GiveInventory ("Pumping", 1)
-		SHTN A 0 A_PlaySound("Shotgun/Pump1", 5)
+		SHT8 C 0 A_JumpIfInventory("GoldShotgunAmmo", 1, 2)
+		//SHTN A 0 A_JumpIfInventory("FiredSecondary",1, 1)
+		Goto NoAmmo//NoAmmo3
+		SHT8 C 0 
+		SHT8 C 0 A_GiveInventory ("Pumping", 1)
+		SHT8 C 0 A_PlaySound("Shotgun/Pump1", 5)
 		SHT8 GHIIJJ 1
 		SHTN A 0 A_JumpIfInventory("ShotgunWasEmpty", 1, 1)
 		SHTN A 0 A_TakeInventory("ShotgunWasEmpty", 1)
@@ -429,6 +466,23 @@ ACTOR ShotgunGold : Shot_gun
 		SHTN A 0 A_JumpIfInventory("AimMode_Hold",1,"HoldAim")
 		SHTN A 0 A_JumpIfInventory("ZoomHold",1,"HoldAim")
 		Goto Ready2
+	
+	DM2:
+		SHT8 D 1 BRIGHT A_FireBullets (5, 1, 4, 13, "ShotgunPuffDM", FBF_NORANDOM)
+		SHTN A 0 A_FireBullets (2.5, 2.5, 5, 13, "ShotgunPuff2DM", FBF_NORANDOM)
+		SHTN A 0 A_JumpIfInventory("IsNOTTacticalClass", 1, 3)//Tactical Mode deals extra damage
+		SHTN A 0 A_FireBullets (6, 3, 5, 13, "ShotgunPuff2DM", FBF_NORANDOM)
+		SHTN A 0 A_SetPitch(pitch-10)
+		SHT8 E 1 A_SetPitch(-8.0 + pitch)
+		SHT8 F 1 A_SetPitch(+2.0 + pitch)
+		SHTN A 0 A_SetPitch(+2.0 + pitch)
+		SHTN A 0 A_JumpIfInventory("AimMode_Toggle",1,3)
+		SHTN A 0 A_JumpIfInventory("ZoomHold", 1, 2)
+		SHTN A 0 A_JumpIfInventory("FiredSecondary", 1, "IsHolding")
+		SHTN AAA 0
+		SHT8 GC 1 A_SetPitch(+2.0 + pitch)
+		SHT8 C 0 A_WeaponReady (WRF_NOFIRE)
+		Goto Pump3
 
 	AltFire:
 		SHTN A 0
@@ -441,7 +495,7 @@ ACTOR ShotgunGold : Shot_gun
 		SHTN A 0 A_Giveinventory("ADSmode",1)
 		TNT1 A 0 A_PlaySound("ads/in", 5)
 		SHTN A 0 A_JumpIfInventory("AimMode_Toggle",1,"ToggleAim")
-		SHT8 AB 1 A_WeaponReady(WRF_ALLOWRELOAD|WRF_NOSECONDARY|WRF_NOBOB)
+		SHT8 AB 1 A_WeaponReady(/*WRF_ALLOWRELOAD|*/WRF_NOSECONDARY|WRF_NOBOB)
 		//TNT1 A 0 A_PlayWeaponSound("Shotgun/Fire/move")
 		SHTN A 0 A_JumpIfInventory("AimMode_Toggle",1,3)
 		SHTN A 0 A_JumpIfInventory("AimMode_Hold",1,"HoldAim")
@@ -460,54 +514,56 @@ ACTOR ShotgunGold : Shot_gun
 		Goto Ready2
 
 	HoldAim:
-		SHTN AA 0
-		SHTN A 0 A_GiveInventory("ZoomHold",1)
-		SHTN A 0 A_JumpIfInventory("ShotgunWasEmpty", 1, "Pump3")
-		TNT1 A 0 A_JumpIfInventory("Kicking",1,"DoKick")
-		TNT1 A 0 A_JumpIfInventory("Taunting",1,"Taunt")
-		TNT1 A 0 A_JumpIfInventory("Salute1", 1, "Salute")
-		TNT1 A 0 A_JumpIfInventory("Salute2", 1, "Salute")
-		TNT1 A 0 A_JumpIfInventory("Reloading",1,"Reload")
-		TNT1 A 0 A_JumpIfInventory("Unloading",1,"Unload")
-		TNT1 A 0 A_JumpIfInventory("TossGrenade",1,"TossGrenade")
+		SHT8 CC 0
+		SHT8 C 0 A_GiveInventory("ZoomHold",1)
+		SHT8 C 0 A_JumpIfInventory("ShotgunWasEmpty", 1, "Pump3")
+		SHT8 C 0 A_JumpIfInventory("Kicking",1,"DoKick")
+		SHT8 C 0 A_JumpIfInventory("Taunting",1,"Taunt")
+		SHT8 C 0 A_JumpIfInventory("Salute1", 1, "Salute")
+		SHT8 C 0 A_JumpIfInventory("Salute2", 1, "Salute")
+		SHT8 C 0 A_JumpIfInventory("Reloading",1,"Reload")
+		SHT8 C 0 A_JumpIfInventory("Unloading",1,"Unload")
+		SHT8 C 0 A_JumpIfInventory("TossGrenade",1,"TossGrenade")
 		SHTN A 0 A_JumpIfInventory("StartDualWield",1,"WeapSpecial")
-		TNT1 A 0 A_JumpIfInventory("IsRunning",1,"StartSprint")
-		SHTN A 0 A_JumpIfInventory("FiredPrimary",1,"Fire")
+		SHT8 C 0 A_JumpIfInventory("IsRunning",1,"StartSprint")
+		SHT8 C 0 A_JumpIfInventory("FiredPrimary",1,"Fire")
 		SHT8 C 1 A_WeaponReady(WRF_ALLOWRELOAD|WRF_NOSECONDARY)
-		SHTN A 0 A_JumpIfInventory("FiredPrimary",1,"Fire")
+		SHT8 C 0 A_JumpIfInventory("FiredPrimary",1,"Fire")
 		SHT8 C 1 A_WeaponReady(WRF_ALLOWRELOAD|WRF_NOSECONDARY)
-		SHTN A 0 A_JumpIfInventory("FiredPrimary",1,"Fire")
+		SHT8 C 0 A_JumpIfInventory("FiredPrimary",1,"Fire")
 		SHT8 C 1 A_WeaponReady(WRF_ALLOWRELOAD|WRF_NOSECONDARY)
-		SHTN A 0 A_JumpIfInventory("FiredPrimary",1,"Fire")
-		SHTN AA 0 A_JumpIfInventory("FiredSecondary",1,"HoldAim")
+		SHT8 C 0 A_JumpIfInventory("FiredPrimary",1,"Fire")
+		SHT8 C 0 A_JumpIfInventory("FiredSecondary",1,"HoldAim")
 	NoAim:
 		TNT1 A 0 A_SetCrosshair( CallACS("GetCrosshair", 5) )
 		TNT1 AAAAAA 0
 		SHTN A 0 A_Takeinventory("Zoomed",1)
+		SHTN A 0 A_Takeinventory("ZoomHold",1)
 		SHTN A 0 A_ZoomFactor(1.0)
 		SHTN A 0 A_Takeinventory("ADSmode",1)
 		SHTN A 0 A_Giveinventory("GoSpecial",1)
 		TNT1 A 0 A_PlaySound("ads/out", 5)
 		SHTN A 0 A_JumpIfInventory("AimMode_Toggle",1,"ToggleNoAim")
 		SHT8 BA 1 A_WeaponReady(WRF_ALLOWRELOAD|WRF_NOSECONDARY|WRF_NOBOB)
+		"####" "#" 0 A_JumpIfInventory("IsRunning",1,"StartSprint")
 		"####" "#" 0 A_JumpIfInventory("Reloading",1,"Reload")
+		"####" "#" 0 A_JumpIfInventory("Unloading",1,"Unload")
 		SHTN A 5 A_WeaponReady(WRF_ALLOWRELOAD|WRF_NOSECONDARY)
 		Goto Ready
 
 	ToggleNoAim:
 		SHT8 BA 1 //A_WeaponReady(WRF_ALLOWRELOAD|WRF_NOSECONDARY|WRF_NOBOB)
+		"####" "#" 0 A_JumpIfInventory("IsRunning",1,"StartSprint")
 		"####" "#" 0 A_JumpIfInventory("Reloading",1,"Reload")
+		"####" "#" 0 A_JumpIfInventory("Unloading",1,"Unload")
 		SHTN A 5 A_WeaponReady(1)//A_WeaponReady(WRF_ALLOWRELOAD|WRF_NOSECONDARY)
 		Goto Ready
 
 	StartSprint:
 		SHTN A 0 A_Takeinventory("NeverSelectedShotgun",1)
+		SHTN A 0 A_JumpIfInventory("Zoomed", 1, "NoAim")
 		SHTN A 0 A_JumpIfInventory("UsedStamina", 40, "StopSprintTired")
 		SHTA RST 1 A_WeaponReady(WRF_NOFIRE)
-		SHTN A 0 A_Takeinventory("Zoomed",1)
-		SHTN A 0 A_Takeinventory("ADSmode",1)
-		SHTN A 0 A_ZoomFactor(1.0)
-		TNT1 A 0 A_SetCrosshair( CallACS("GetCrosshair", 5) )
 	Sprinting:
 		SHTA R 0 offset(-9,32)
 		//SHTN A 0 offset(-9,32) A_JumpIfInventory("IsStandingStill", 1, "Ready3")
@@ -548,8 +604,8 @@ ACTOR ShotgunGold : Shot_gun
 
 	ReloadFromPumping:
 		SHTN A 0 A_Takeinventory("Reloading",1)
-		SHTN AA 0 A_JumpIfInventory("ShotgunAmmo",0,"Pump2")
-		SHTN A 0 A_JumpIfInventory("AmmoShell", 1, 2)
+		SHTN AA 0 A_JumpIfInventory("GoldShotgunAmmo",0,"Pump2")
+		SHTN A 0 A_JumpIfInventory("GoldAmmoShell", 1, 2)
 		Goto Pump2+38
 		SHTN AA 0
 		SHTN ST 1
@@ -557,23 +613,27 @@ ACTOR ShotgunGold : Shot_gun
 
 	ReloadWithNoAmmoLeft:
 	Reload:
-		2HTN A 0
+		"####" "#" 0
+		"####" "#" 0 A_JumpIfInventory("ZoomHold", 1,"IsHolding")
 		"####" "#" 0 A_JumpIfInventory("Zoomed", 1,"NoAim")
-		2HTN A 0 A_TakeInventory("Reloading", 1)
+		"####" "#" 0 A_TakeInventory("Reloading", 1)
 		"####" "#" 0 A_JumpIfInventory("IsPlayingAsPurist", 1,"PuristWarning")
-		SHTN A 0 A_JumpIfInventory("GoldAmmoShell", 1, 2)
+		"####" "#" 0 A_JumpIfInventory("NoReloading", 1, "Ready")
+		"####" "#" 0 A_JumpIfInventory("GoldAmmoShell", 1, 3)
+		"####" "#" 0 A_JumpIfInventory("ZoomHold", 1, "HoldAim")
 		Goto Ready
 		SHTN AA 0
 		SHTN AA 0 A_JumpIfInventory("NoReloading", 1, "Ready")
 		SHTN AA 0 A_JumpIfInventory("TurboReload", 1, "TurboReload")//Check if reloads are disabled.
+		SHTN A 0 A_JumpIfInventory("HoldInspect",1,"Inspect2")
+		SHTN A 0 A_JumpIfInventory("IsInspecting",1,"ContinueInspect2")
+		SHTN A 0 A_JumpIfInventory("GoldShotgunAmmo",0,"Inspect")
+		SHTN A 0 A_TakeInventory("Reloading", 1)
 		SHTN A 0 A_Takeinventory("ADSmode",1)
 		SHTN A 0 A_Takeinventory("Zoomed",1)
 		SHTN A 0 A_Takeinventory("ZoomHold",1)
 		SHTN A 0 A_ZoomFactor(1.0)
 		TNT1 A 0 A_SetCrosshair( CallACS("GetCrosshair", 5) )
-		SHTN A 0 A_JumpIfInventory("HoldInspect",1,"Inspect2")
-		SHTN A 0 A_JumpIfInventory("IsInspecting",1,"ContinueInspect2")
-		SHTN A 0 A_JumpIfInventory("GoldShotgunAmmo",0,"Inspect")
 		SHTN A 0 A_JumpIfInventory("GoldShotgunAmmo", 1, "ReloadNormally")//Check if there is a shell in the chamber
 		SHTN A 0 A_GiveInventory("ShotgunWasEmpty", 1)//This means there is no shell in the chamber
 	ReloadNormally:
@@ -600,12 +660,12 @@ ACTOR ShotgunGold : Shot_gun
 		SHTN A 0 A_Takeinventory("GoldAmmoShell",1,TIF_NOTAKEINFINITE)
 	InsertShellAnimation:
 		SHTN A 0
-		SHTN UUUVW 1 A_WEAPONREADY(WRF_NOBOB|WRF_NOFIRE|WRF_ALLOWZOOM)
+		SHTN UUUV 1 A_WEAPONREADY(WRF_NOBOB|WRF_NOFIRE|WRF_ALLOWZOOM)
 		S9TN W 1 A_WEAPONREADY(WRF_NOBOB|WRF_NOFIRE|WRF_ALLOWZOOM)
 		TNT1 A 0 A_PlaySound("Shotgun/Reload",5)
 		SHTN X 1 A_WEAPONREADY(WRF_NOBOB|WRF_ALLOWZOOM)
 		SHTN YZ 1 A_WEAPONREADY(WRF_NOBOB|WRF_ALLOWZOOM)
-		SHTN "[]" 1 A_WEAPONREADY(WRF_NOBOB|WRF_ALLOWZOOM)
+		SHTN "[\" 1 A_WEAPONREADY(WRF_NOBOB|WRF_ALLOWZOOM)
 		SHTN AA 0 A_JumpIfInventory("Reloading", 1, "FinishedInsertingShells")
 		SHTN AA 0 A_JumpIfInventory("Kicking",1,"DoKickReloading")// Too inconsistent and unpolished for this beta,you'll work on this later!
 		SHTN AA 0 A_JumpIfInventory("IsRunning",1,"StartSprint")
@@ -751,7 +811,7 @@ ACTOR ShotgunGold : Shot_gun
 		RIFG A 0 A_JumpIfInventory("Reloading",1,"Reload")
 		RIFG A 0 A_JumpIfInventory("TurboReload",1,"TurboReload2")
 		TNT1 A 0 A_JumpIfInventory("NoAutoReload", 1, "NoAmmo3")
-		RIFG A 0 A_JumpIfInventory("AmmoShell",1,"Reload")
+		RIFG A 0 A_JumpIfInventory("GoldAmmoShell",1,"Reload")
 		RIFG A 0 A_JumpIfInventory("FiredPrimary",1,"NoAmmo3")
 		Goto Ready3
 
